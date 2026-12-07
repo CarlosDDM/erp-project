@@ -25,8 +25,7 @@ public sealed class CompanyConfiguration : IEntityTypeConfiguration<Company>
             .HasConversion<string>();
 
         builder.Property(c => c.Cnpj)
-            .IsRequired()
-            .HasMaxLength(18);
+            .HasMaxLength(14);
 
         builder.Property(c => c.IsDisabled)
             .HasDefaultValue(false);

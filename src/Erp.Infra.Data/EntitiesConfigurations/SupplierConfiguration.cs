@@ -20,7 +20,7 @@ public sealed class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
 
         builder.Property(s => s.Cnpj)
             .IsRequired()
-            .HasMaxLength(18);
+            .HasMaxLength(14);
 
         builder.Property(s => s.Phone)
             .IsRequired()
