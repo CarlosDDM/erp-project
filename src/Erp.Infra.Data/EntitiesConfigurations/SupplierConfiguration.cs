@@ -22,9 +22,13 @@ public sealed class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
             .IsRequired()
             .HasMaxLength(18);
 
-        builder.Property(s => s.Phone);
+        builder.Property(s => s.Phone)
+            .IsRequired()
+            .HasMaxLength(20);
 
-        builder.Property(s => s.Email);
+        builder.Property(s => s.Email)
+            .IsRequired()
+            .HasMaxLength(150);
 
         builder.Property(s => s.CreatedAt)
             .IsRequired();
@@ -32,10 +36,11 @@ public sealed class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
         builder.Property(s => s.UpdatedAt);
 
         builder.HasIndex(s => s.Cnpj)
-            .HasDatabaseName("Suppliers_Cnpj");
+            .IsUnique()
+            .HasDatabaseName("IX_Suppliers_Cnpj");
 
         builder.HasIndex(s => s.Name)
-            .HasDatabaseName("Suppliers_Name");
+            .HasDatabaseName("IX_Suppliers_Name");
 
         builder.HasMany(s => s.SupplierPurchasings)
             .WithOne()

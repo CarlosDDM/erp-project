@@ -38,6 +38,7 @@ public sealed class DevolutionItemConfiguration : IEntityTypeConfiguration<Devol
         builder.HasIndex(di => di.OrderItemId)
             .HasDatabaseName("IX_DevolutionItems_OrderItemId");
 
-        builder.HasIndex(di => new { di.Status, di.CreatedAt });
+        builder.HasIndex(di => new { di.Status, di.CreatedAt })
+            .HasDatabaseName("IX_DevolutionItems_Status_CreatedAt");
     }
 }

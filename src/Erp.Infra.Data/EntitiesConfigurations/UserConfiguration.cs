@@ -18,6 +18,10 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
             .IsRequired()
             .HasMaxLength(60);
 
+        builder.Property(u => u.HashedPassword)
+            .IsRequired()
+            .HasMaxLength(255);
+
         builder.Property(u => u.CompanyId)
             .IsRequired();
 

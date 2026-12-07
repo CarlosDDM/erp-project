@@ -14,7 +14,9 @@ public sealed class RoleConfiguration : IEntityTypeConfiguration<Role>
         builder.Property(r => r.Id)
             .ValueGeneratedOnAdd();
 
-        builder.Property(r => r.Type);
+        builder.Property(r => r.Type)
+            .IsRequired()
+            .HasMaxLength(30);
 
         builder.HasMany(r => r.Users)
             .WithOne()
