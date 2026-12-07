@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Erp.Api/Erp.Api.csproj" />
+    <Project Path="src/Erp.Application/Erp.Application.csproj" />
+    <Project Path="src/Erp.Domain/Erp.Domain.csproj" />
+    <Project Path="src/Erp.Infra.Data/Erp.Infra.Data.csproj" />
+    <Project Path="src/Erp.Infra.Ioc/Erp.Infra.Ioc.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Erp.Application.Tests/Erp.Application.Tests.csproj" Id="6cc7aed7-6c57-4f5d-b6b5-b03a1be24262" />
+    <Project Path="tests/Erp.Domain.Tests/Erp.Domain.Tests.csproj" Id="e7b76a33-33f4-4399-ac75-fa6f7d9a2c4d" />
+    <Project Path="tests/Erp.Infra.Data.Tests/Erp.Infra.Data.Tests.csproj" Id="6bc3d6f6-f7fc-4245-84b5-676705711c48" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+  </Folder>
+</Solution>

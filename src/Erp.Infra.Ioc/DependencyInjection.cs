@@ -1,0 +1,51 @@
+﻿using Amazon.Runtime;
+using Amazon.S3;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Erp.Application.Interfaces;
+using Erp.Domain.Interfaces;
+using Erp.Infra.Data.Context;
+using Erp.Infra.Data.Repositories;
+using Erp.Infra.Data.Storage;
+
+namespace Erp.Infra.Ioc;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        //DbContext
+        services.AddDbContext<ErpDbContext>(opt =>
+        {
+            opt.UseNpgsql(configuration.GetConnectionString("DefaultConnection"),
+                sqlOpt => sqlOpt.MigrationsAssembly(typeof(ErpDbContext).Assembly.FullName));
+        });
+
+
+        services.AddSingleton<IAmazonS3>(sp =>
+        {
+            var s3Config = new AmazonS3Config
+            {
+                ServiceURL = configuration["AWS:S3:ServiceURL"],
+                ForcePathStyle = false,
+                AuthenticationRegion = configuration["AWS:S3:Region"],
+                RequestChecksumCalculation = RequestChecksumCalculation.WHEN_REQUIRED,
+                ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED
+            };
+
+            return new AmazonS3Client(
+                configuration["AWS:S3:AccessKey"],
+                configuration["AWS:S3:SecretKey"],
+                s3Config);
+        });
+
+        services.AddScoped<ICompanyRepository, CompanyRepository>();
+        services.AddScoped<IProductRepository, ProductRepository>();
+        services.AddScoped<ISellingPriceRepository, SellingPriceRepository>();
+        services.AddScoped<IStorageService, S3StorageService>();
+
+
+        return services;
+    }
+}
