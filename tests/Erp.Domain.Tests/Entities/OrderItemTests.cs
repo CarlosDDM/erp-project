@@ -91,4 +91,27 @@ public sealed class OrderItemTests
         Assert.True(result.IsFailure);
         Assert.Equal("Discount precisa ser um valor positivo.", result.Error);
     }
+
+    [Theory]
+    [InlineData("1", "10", "0", "10.00")]
+    [InlineData("0.350", "20.50", "1.50", "5.68")]
+    [InlineData("0.125", "0.20", "0", "0.03")]
+    [InlineData("2", "5", "10", "0")]
+    public void Total_DeveArredondarOValorBrutoEDescontar(string quantidade, string preco, string desconto, string total)
+    {
+        var item = OrderItem.Create(1, 2, Decimal(quantidade), Decimal(preco), Decimal(desconto)).Value!;
+
+        Assert.Equal(Decimal(total), item.Total);
+    }
+
+    [Theory]
+    [InlineData("10.01", "O desconto não pode ser maior que o valor do item.")]
+    [InlineData("0.001", "Discount deve ter no máximo 2 casas decimais.")]
+    public void Create_OrderItemComDiscountInvalido_DeveRetornarError(string desconto, string erro)
+    {
+        var result = OrderItem.Create(1, 2, 1m, 10m, Decimal(desconto));
+
+        Assert.True(result.IsFailure);
+        Assert.Equal(erro, result.Error);
+    }
 }

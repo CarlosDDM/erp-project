@@ -43,6 +43,14 @@ public sealed class ProductRepository : IProductRepository
             .ToListAsync(ct);
     }
 
+    public async Task<List<Product>> ListForSaleAsync(IReadOnlyCollection<int> ids, IReadOnlyCollection<string> barcodes,
+        Company company, CancellationToken ct = default)
+    {
+        return await ProductsWithCompanyPrice(company)
+            .Where(x => ids.Contains(x.Id) || (x.Barcode != null && barcodes.Contains(x.Barcode)))
+            .ToListAsync(ct);
+    }
+
     public async Task<bool> ExistsBarcodeAsync(string barcode, CancellationToken ct = default)
     {
         return await _context.Products.AnyAsync(x => x.Barcode == barcode, ct);

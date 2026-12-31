@@ -27,6 +27,12 @@ public sealed class OrderPaymentConfiguration : IEntityTypeConfiguration<OrderPa
             .IsRequired()
             .HasPrecision(18, 2);
 
+        builder.Property(op => op.ReceivedAmount)
+            .IsRequired()
+            .HasPrecision(18, 2);
+
+        builder.Ignore(op => op.Change);
+
         builder.Property(op => op.CreatedAt)
             .IsRequired();
 

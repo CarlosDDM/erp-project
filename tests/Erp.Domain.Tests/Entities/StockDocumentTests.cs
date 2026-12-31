@@ -8,7 +8,7 @@ public sealed class StockDocumentTests
 {
     private static Order Pedido(int id = 0)
     {
-        var order = Order.Create(1, 1, 10m, OrderStatus.Approved).Value!;
+        var order = Order.Create(1, 1).Value!;
         typeof(Order).GetProperty(nameof(Order.Id))!.SetValue(order, id);
         return order;
     }

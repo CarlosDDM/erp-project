@@ -5,6 +5,11 @@ namespace Erp.Domain.Entities;
 
 public sealed class Order
 {
+    /// <summary>Teto do total, dentro do que a coluna numeric(18,2) comporta.</summary>
+    public const decimal MaxAmount = 999_999_999_999.99m;
+
+    public const int CancelReasonMaxLength = 500;
+
     public int Id { get; private set; }
     public int CompanyId { get; private set; }
     public int UserId { get; private set; }
@@ -12,6 +17,9 @@ public sealed class Order
     public OrderStatus Status { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
+    public DateTime? PaidAt { get; private set; }
+    public DateTime? CanceledAt { get; private set; }
+    public string? CancelReason { get; private set; }
 
     private readonly List<OrderItem> _orderItems = [];
     private readonly List<OrderPayment> _orderPayments = [];
@@ -23,16 +31,15 @@ public sealed class Order
 
     private Order() { }
 
-    private Order(int companyId, int userId, decimal amount, OrderStatus status)
+    private Order(int companyId, int userId)
     {
         this.CompanyId = companyId;
         this.UserId = userId;
-        this.Amount = amount;
-        this.Status = status;
+        this.Status = OrderStatus.Pending;
         this.CreatedAt = DateTime.UtcNow;
     }
 
-    public static Result<Order> Create(int companyId, int userId, decimal amount, OrderStatus status)
+    public static Result<Order> Create(int companyId, int userId)
     {
         if (companyId <= 0)
             return Result<Order>.Fail("O Id da empresa não pode ser zerado ou negativo.");
@@ -40,12 +47,216 @@ public sealed class Order
         if (userId <= 0)
             return Result<Order>.Fail("UserId não pode ser negativo.");
 
-        if (amount < 0)
-            return Result<Order>.Fail("Amount precisa ser um valor positivo.");
+        return Result<Order>.Ok(new Order(companyId, userId));
+    }
 
-        if (!Enum.IsDefined<OrderStatus>(status))
-            return Result<Order>.Fail($"Esse estado não é valido: {status}");
+    /// <summary>
+    /// Uma linha por produto: se o produto já está no pedido, soma a quantidade e o desconto
+    /// e mantém o preço unitário original.
+    /// </summary>
+    public Result AddItem(int productId, decimal quantity, decimal unitPrice, decimal discount)
+    {
+        var pending = EnsurePending();
 
-        return Result<Order>.Ok(new Order(companyId, userId, amount, status));
+        if (pending.IsFailure)
+            return pending;
+
+        // Valida o acréscimo antes da soma, para uma parcela inválida não se esconder no total da linha.
+        var increment = OrderItem.ValidateValues(quantity, discount);
+
+        if (increment.IsFailure)
+            return increment;
+
+        var item = FindItem(productId);
+        var lineQuantity = (item?.Quantity ?? 0) + quantity;
+        var linePrice = item?.UnitPrice ?? unitPrice;
+        var lineDiscount = (item?.Discount ?? 0) + discount;
+
+        if (linePrice <= 0)
+            return Result.Fail("O preço unitário deve ser maior que zero.");
+
+        var line = ValidateLine(item, lineQuantity, linePrice, lineDiscount);
+
+        if (line.IsFailure)
+            return line;
+
+        if (item is null)
+        {
+            var created = OrderItem.CreateLine(this.Id, productId, quantity, unitPrice, discount);
+
+            if (created.IsFailure)
+                return created;
+
+            _orderItems.Add(created.Value!);
+        }
+        else
+        {
+            item.Change(lineQuantity, lineDiscount);
+        }
+
+        Recalculate();
+        return Result.Ok();
+    }
+
+    public Result UpdateItem(int productId, decimal quantity, decimal discount)
+    {
+        var pending = EnsurePending();
+
+        if (pending.IsFailure)
+            return pending;
+
+        var item = FindItem(productId);
+
+        if (item is null)
+            return ItemNotFound(productId);
+
+        var values = OrderItem.ValidateValues(quantity, discount);
+
+        if (values.IsFailure)
+            return values;
+
+        var line = ValidateLine(item, quantity, item.UnitPrice, discount);
+
+        if (line.IsFailure)
+            return line;
+
+        item.Change(quantity, discount);
+        Recalculate();
+        return Result.Ok();
+    }
+
+    public Result RemoveItem(int productId)
+    {
+        var pending = EnsurePending();
+
+        if (pending.IsFailure)
+            return pending;
+
+        var item = FindItem(productId);
+
+        if (item is null)
+            return ItemNotFound(productId);
+
+        _orderItems.Remove(item);
+        Recalculate();
+        return Result.Ok();
+    }
+
+    /// <summary>
+    /// Recebe os valores entregues pelo cliente e grava o líquido aplicado à venda,
+    /// de modo que os pagamentos sempre somem o total. O troco sai apenas do dinheiro.
+    /// </summary>
+    public Result Checkout(IReadOnlyCollection<PaymentInput> payments)
+    {
+        var pending = EnsurePending();
+
+        if (pending.IsFailure)
+            return pending;
+
+        if (_orderItems.Count == 0)
+            return Result.Fail("O pedido deve ter pelo menos um item.");
+
+        if (this.Amount <= 0)
+            return Result.Fail("O total do pedido deve ser maior que zero.");
+
+        if (payments is null || payments.Count == 0)
+            return Result.Fail("Informe pelo menos um pagamento.");
+
+        foreach (var payment in payments)
+        {
+            if (payment is null)
+                return Result.Fail("Pagamento inválido.");
+
+            if (!Enum.IsDefined(payment.Method))
+                return Result.Fail($"Forma de pagamento inválida: {payment.Method}");
+
+            if (payment.Amount <= 0)
+                return Result.Fail("O valor do pagamento deve ser maior que zero.");
+
+            if (payment.Amount > MaxAmount)
+                return Result.Fail("O valor do pagamento está fora do limite permitido.");
+
+            if (decimal.Round(payment.Amount, 2) != payment.Amount)
+                return Result.Fail("O valor do pagamento deve ter no máximo 2 casas decimais.");
+        }
+
+        if (payments.Count(p => p.Method == OrderPaymentMethod.Cash) > 1)
+            return Result.Fail("Informe apenas um pagamento em dinheiro.");
+
+        var tendered = payments.Sum(p => p.Amount);
+
+        if (tendered < this.Amount)
+            return Result.Fail("Os pagamentos não cobrem o total do pedido.");
+
+        var nonCash = payments.Where(p => p.Method != OrderPaymentMethod.Cash).Sum(p => p.Amount);
+
+        if (nonCash > this.Amount)
+            return Result.Fail("Pagamentos sem ser em dinheiro não podem ultrapassar o total do pedido.");
+
+        if (nonCash == this.Amount && payments.Any(p => p.Method == OrderPaymentMethod.Cash))
+            return Result.Fail("O pagamento em dinheiro é desnecessário: os demais já cobrem o total do pedido.");
+
+        var change = tendered - this.Amount;
+
+        foreach (var payment in payments)
+        {
+            var applied = payment.Method == OrderPaymentMethod.Cash ? payment.Amount - change : payment.Amount;
+            _orderPayments.Add(new OrderPayment(this.Id, payment.Method, applied, payment.Amount));
+        }
+
+        this.Status = OrderStatus.Approved;
+        this.PaidAt = DateTime.UtcNow;
+        this.UpdatedAt = this.PaidAt;
+        return Result.Ok();
+    }
+
+    /// <summary>Exige as devoluções e seus itens carregados.</summary>
+    public Result Cancel(string reason)
+    {
+        if (this.Status is not (OrderStatus.Pending or OrderStatus.Approved))
+            return Result.Fail("Apenas pedidos pendentes ou aprovados podem ser cancelados.", ErrorType.Conflict);
+
+        if (string.IsNullOrWhiteSpace(reason))
+            return Result.Fail("O motivo do cancelamento é obrigatório.");
+
+        if (reason.Length > CancelReasonMaxLength)
+            return Result.Fail($"O motivo deve ter no máximo {CancelReasonMaxLength} caracteres.");
+
+        if (_devolutions.SelectMany(d => d.DevolutionItems).Any(i => i.Status != DevolutionItemStatus.Canceled))
+            return Result.Fail("O pedido possui devoluções e não pode ser cancelado.", ErrorType.Conflict);
+
+        this.Status = OrderStatus.Canceled;
+        this.CanceledAt = DateTime.UtcNow;
+        this.CancelReason = reason;
+        this.UpdatedAt = this.CanceledAt;
+        return Result.Ok();
+    }
+
+    private Result EnsurePending() => this.Status == OrderStatus.Pending
+        ? Result.Ok()
+        : Result.Fail("Apenas pedidos pendentes podem ser alterados.", ErrorType.Conflict);
+
+    private OrderItem? FindItem(int productId) => _orderItems.FirstOrDefault(i => i.ProductId == productId);
+
+    private static Result ItemNotFound(int productId)
+        => Result.Fail($"O produto {productId} não está no pedido.", ErrorType.NotFound);
+
+    private Result ValidateLine(OrderItem? current, decimal quantity, decimal unitPrice, decimal discount)
+    {
+        var line = OrderItem.ValidateLine(quantity, unitPrice, discount);
+
+        if (line.IsFailure)
+            return line;
+
+        if (this.Amount - (current?.Total ?? 0) + OrderItem.CalculateTotal(quantity, unitPrice, discount) > MaxAmount)
+            return Result.Fail("O total do pedido está fora do limite permitido.");
+
+        return Result.Ok();
+    }
+
+    private void Recalculate()
+    {
+        this.Amount = _orderItems.Sum(i => i.Total);
+        this.UpdatedAt = DateTime.UtcNow;
     }
 }

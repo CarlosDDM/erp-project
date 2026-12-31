@@ -99,7 +99,7 @@ public sealed class StockLedgerTests
     public async Task Apply_PedidoAindaSemId_DeveLigarMovimentacaoAInstancia()
     {
         _repository.Com(1, 1, 10m);
-        var order = Order.Create(1, 1, 10m, OrderStatus.Approved).Value!;
+        var order = Order.Create(1, 1).Value!;
 
         await _ledger.ApplyAsync(new StockChange(1, 1, 1, StockMovementType.Sale, -1m) { Order = order });
 

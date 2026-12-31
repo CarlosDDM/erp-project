@@ -37,8 +37,11 @@ public sealed class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
         builder.HasIndex(oi => oi.ProductId)             
             .HasDatabaseName("IX_OrderItems_ProductId");
 
-        builder.HasIndex(oi => oi.OrderId)
-            .HasDatabaseName("IX_OrderItems_OrderId");
+        builder.HasIndex(oi => new { oi.OrderId, oi.ProductId })
+            .IsUnique()
+            .HasDatabaseName("IX_OrderItems_OrderId_ProductId");
+
+        builder.Ignore(oi => oi.Total);
 
         builder.HasMany(oi => oi.DevolutionItems)
             .WithOne()

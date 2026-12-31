@@ -1,0 +1,70 @@
+using Erp.Domain.Common;
+using Erp.Domain.Entities;
+using Erp.Domain.Enums;
+
+namespace Erp.Application.DTOs.Responses;
+
+public sealed record OrderItemResponse(
+    int Id,
+    int ProductId,
+    string ProductName,
+    string? Barcode,
+    decimal Quantity,
+    decimal UnitPrice,
+    decimal Discount,
+    decimal Total);
+
+/// <summary>Amount é o líquido aplicado à venda e ReceivedAmount o valor entregue.</summary>
+public sealed record OrderPaymentResponse(int Id, OrderPaymentMethod Method, decimal Amount, decimal ReceivedAmount, decimal Change);
+
+public sealed record OrderResponse(
+    int Id,
+    int CompanyId,
+    string CompanyName,
+    int UserId,
+    string UserName,
+    decimal Amount,
+    OrderStatus Status,
+    DateTime CreatedAt,
+    DateTime? UpdatedAt,
+    DateTime? PaidAt,
+    DateTime? CanceledAt,
+    string? CancelReason,
+    decimal Change,
+    List<OrderItemResponse> Items,
+    List<OrderPaymentResponse> Payments)
+{
+    public static OrderResponse From(OrderDetail detail)
+    {
+        var order = detail.Order;
+
+        var items = detail.Items
+            .Select(i => new OrderItemResponse(i.Id, i.ProductId, i.ProductName, i.Barcode, i.Quantity, i.UnitPrice,
+                i.Discount, OrderItem.CalculateTotal(i.Quantity, i.UnitPrice, i.Discount)))
+            .ToList();
+
+        var payments = detail.Payments
+            .Select(p => new OrderPaymentResponse(p.Id, p.Method, p.Amount, p.ReceivedAmount, p.ReceivedAmount - p.Amount))
+            .ToList();
+
+        return new OrderResponse(order.Id, order.CompanyId, order.CompanyName, order.UserId, order.UserName, order.Amount,
+            order.Status, order.CreatedAt, order.UpdatedAt, order.PaidAt, order.CanceledAt, order.CancelReason,
+            payments.Sum(p => p.Change), items, payments);
+    }
+}
+
+public sealed record OrderSummaryResponse(
+    int Id,
+    int CompanyId,
+    string CompanyName,
+    int UserId,
+    string UserName,
+    decimal Amount,
+    OrderStatus Status,
+    DateTime CreatedAt,
+    DateTime? PaidAt,
+    DateTime? CanceledAt)
+{
+    public static OrderSummaryResponse From(OrderSummary order) => new(order.Id, order.CompanyId, order.CompanyName,
+        order.UserId, order.UserName, order.Amount, order.Status, order.CreatedAt, order.PaidAt, order.CanceledAt);
+}

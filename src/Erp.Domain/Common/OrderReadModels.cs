@@ -1,0 +1,30 @@
+using Erp.Domain.Enums;
+
+namespace Erp.Domain.Common;
+
+public sealed record OrderSummary(
+    int Id,
+    int CompanyId,
+    string CompanyName,
+    int UserId,
+    string UserName,
+    decimal Amount,
+    OrderStatus Status,
+    DateTime CreatedAt,
+    DateTime? UpdatedAt,
+    DateTime? PaidAt,
+    DateTime? CanceledAt,
+    string? CancelReason);
+
+public sealed record OrderItemDetail(
+    int Id,
+    int ProductId,
+    string ProductName,
+    string? Barcode,
+    decimal Quantity,
+    decimal UnitPrice,
+    decimal Discount);
+
+public sealed record OrderPaymentDetail(int Id, OrderPaymentMethod Method, decimal Amount, decimal ReceivedAmount);
+
+public sealed record OrderDetail(OrderSummary Order, List<OrderItemDetail> Items, List<OrderPaymentDetail> Payments);

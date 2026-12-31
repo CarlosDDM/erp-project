@@ -39,6 +39,13 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
 
         builder.Property(o => o.UpdatedAt);
 
+        builder.Property(o => o.PaidAt);
+
+        builder.Property(o => o.CanceledAt);
+
+        builder.Property(o => o.CancelReason)
+            .HasMaxLength(Order.CancelReasonMaxLength);
+
         builder.HasIndex(o => o.UserId)
             .HasDatabaseName("IX_Orders_UserId");
 
@@ -61,7 +68,8 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.HasMany(o => o.OrderItems)
             .WithOne()
             .HasForeignKey(oi => oi.OrderId)
-            .OnDelete(DeleteBehavior.NoAction);
+            // Item retirado do pedido é apagado pelo EF; no banco a FK continua sem cascata.
+            .OnDelete(DeleteBehavior.ClientCascade);
 
         builder.HasMany(o => o.OrderPayments)
             .WithOne()
