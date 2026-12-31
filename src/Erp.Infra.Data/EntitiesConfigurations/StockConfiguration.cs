@@ -21,7 +21,8 @@ public sealed class StockConfiguration : IEntityTypeConfiguration<Stock>
             .IsRequired();
 
         builder.Property(s => s.Quantity)
-            .IsRequired();
+            .IsRequired()
+            .HasPrecision(18, 3);
 
         builder.Property(s => s.CreatedAt)
             .IsRequired();
