@@ -3,11 +3,11 @@
 public sealed class Role
 {
     public int Id { get; private set; }
-    public string Type { get; private set; }
+    public string Type { get; private set; } = string.Empty;
 
-    private readonly List<User> _users = [];
+    private readonly List<UserCompany> _userCompanies = [];
 
-    public IReadOnlyCollection<User> Users => _users.AsReadOnly();
+    public IReadOnlyCollection<UserCompany> UserCompanies => _userCompanies.AsReadOnly();
 
     private Role() { }
 }

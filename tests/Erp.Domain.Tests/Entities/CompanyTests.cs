@@ -1,4 +1,5 @@
-﻿using Erp.Domain.Entities;
+﻿using Erp.Domain.Common;
+using Erp.Domain.Entities;
 using Erp.Domain.Enums;
 
 namespace Erp.Domain.Tests.Entities;
@@ -102,7 +103,7 @@ public sealed class CompanyTests
     {
         var parentCompanyId = 1;
 
-        var result = Company.Create(name, CompanyType.Matriz, parentCompanyId: parentCompanyId);
+        var result = Company.Create(name, CompanyType.Filial, parentCompanyId: parentCompanyId);
 
         Assert.True(result.IsSuccess);
         Assert.Equal(parentCompanyId, result.Value!.ParentCompanyId);
@@ -128,11 +129,11 @@ public sealed class CompanyTests
     }
 
     [Fact]
-    public void Create_CompanyValida_UsersEStocksDevemIniciarVazios()
+    public void Create_CompanyValida_UserCompaniesEStocksDevemIniciarVazios()
     {
         var company = CriarCompanyValido();
 
-        Assert.Empty(company.Users);
+        Assert.Empty(company.UserCompanies);
         Assert.Empty(company.Stocks);
     }
 
@@ -146,13 +147,13 @@ public sealed class CompanyTests
         var cnpj = new string('2', 14);
         var start = DateTime.UtcNow;
 
-        var result = company.Update("Novo nome", CompanyType.Matriz, cnpj, parentCompanyId);
+        var result = company.Update("Novo nome", CompanyType.Filial, cnpj, parentCompanyId);
 
         var finished = DateTime.UtcNow;
 
         Assert.True(result.IsSuccess);
         Assert.Equal("Novo nome", company.Name);
-        Assert.Equal(CompanyType.Matriz, company.Type);
+        Assert.Equal(CompanyType.Filial, company.Type);
         Assert.Equal(cnpj, company.Cnpj);
         Assert.Equal(parentCompanyId, company.ParentCompanyId);
         Assert.NotNull(company.UpdatedAt);
@@ -220,7 +221,7 @@ public sealed class CompanyTests
     [Fact]
     public void Update_SemCnpjEParentCompanyId_DeveLimparValoresAnteriores()
     {
-        var company = Company.Create(name, CompanyType.Matriz, new string('1', 14), 1).Value!;
+        var company = Company.Create(name, CompanyType.Filial, new string('1', 14), 1).Value!;
 
         var result = company.Update(name, CompanyType.Matriz);
 
@@ -326,5 +327,169 @@ public sealed class CompanyTests
         Assert.Equal(CompanyType.Filial, company.Type);
         Assert.Equal(2, company.ParentCompanyId);
         Assert.NotNull(company.UpdatedAt);
+    }
+
+    [Fact]
+    public void Create_MatrizComParentCompanyId_DeveFalharERetornarError()
+    {
+        var result = Company.Create(name, CompanyType.Matriz, parentCompanyId: 1);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("Matriz não pode possuir uma empresa matriz vinculada.", result.Error);
+    }
+
+    [Fact]
+    public void Update_MatrizComParentCompanyId_DeveFalharENaoAlterarEstado()
+    {
+        var company = CriarCompanyValido();
+
+        var result = company.Update("Novo nome", CompanyType.Matriz, parentCompanyId: 1);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("Matriz não pode possuir uma empresa matriz vinculada.", result.Error);
+        Assert.Equal(name, company.Name);
+        Assert.Null(company.ParentCompanyId);
+        Assert.Null(company.UpdatedAt);
+    }
+
+    [Fact]
+    public void ValidateParent_MatrizAtiva_DeveRetornarSucesso()
+    {
+        var result = Company.ValidateParent(CriarCompanyValido());
+
+        Assert.True(result.IsSuccess);
+    }
+
+    [Fact]
+    public void ValidateParent_Nulo_DeveRetornarError()
+    {
+        var result = Company.ValidateParent(null);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("Empresa matriz não encontrada.", result.Error);
+    }
+
+    [Fact]
+    public void ValidateParent_Filial_DeveRetornarError()
+    {
+        var filial = Company.Create(name, CompanyType.Filial, parentCompanyId: 1).Value!;
+
+        var result = Company.ValidateParent(filial);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("A empresa vinculada deve ser uma matriz.", result.Error);
+    }
+
+    [Fact]
+    public void ValidateParent_MatrizDesabilitada_DeveRetornarError()
+    {
+        var matriz = CriarCompanyValido();
+        matriz.DisableCompany();
+
+        var result = Company.ValidateParent(matriz);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("A empresa matriz está desabilitada.", result.Error);
+    }
+
+    private static Address CriarEndereco()
+        => Address.Create("Rua A", "10", null, "Centro", "São Paulo", "3550308", "SP", "01001000").Value!;
+
+    private static void AssertSemDadosFiscais(Company company)
+    {
+        Assert.Null(company.LegalName);
+        Assert.Null(company.StateRegistration);
+        Assert.Null(company.TaxRegime);
+        Assert.Null(company.Address);
+        Assert.Null(company.UpdatedAt);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("ISENTO")]
+    [InlineData("1")]
+    [InlineData("12345678901234")]
+    public void SetFiscalData_DadosValidos_DevePersistirEDefinirUpdatedAt(string? stateRegistration)
+    {
+        var company = CriarCompanyValido();
+        var address = CriarEndereco();
+        var legalName = new string('a', 150);
+
+        var result = company.SetFiscalData(legalName, stateRegistration, TaxRegime.Mei, address);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(legalName, company.LegalName);
+        Assert.Equal(stateRegistration, company.StateRegistration);
+        Assert.Equal(TaxRegime.Mei, company.TaxRegime);
+        Assert.Equal(address, company.Address);
+        Assert.NotNull(company.UpdatedAt);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(" ")]
+    [InlineData(null)]
+    public void SetFiscalData_RazaoSocialVazia_DeveFalharENaoAlterarEstado(string? legalName)
+    {
+        var company = CriarCompanyValido();
+
+        var result = company.SetFiscalData(legalName!, null, TaxRegime.RegimeNormal, CriarEndereco());
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("A razão social deve ter entre 1 e 150 caracteres.", result.Error);
+        AssertSemDadosFiscais(company);
+    }
+
+    [Fact]
+    public void SetFiscalData_RazaoSocialMuitoGrande_DeveFalharENaoAlterarEstado()
+    {
+        var company = CriarCompanyValido();
+
+        var result = company.SetFiscalData(new string('a', 151), null, TaxRegime.RegimeNormal, CriarEndereco());
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("A razão social deve ter entre 1 e 150 caracteres.", result.Error);
+        AssertSemDadosFiscais(company);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("123456789012345")]
+    [InlineData("12.345")]
+    [InlineData("isento")]
+    [InlineData("١٢٣")]
+    public void SetFiscalData_InscricaoEstadualInvalida_DeveFalharENaoAlterarEstado(string stateRegistration)
+    {
+        var company = CriarCompanyValido();
+
+        var result = company.SetFiscalData("Razão", stateRegistration, TaxRegime.RegimeNormal, CriarEndereco());
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("A inscrição estadual deve ter até 14 dígitos ou ser \"ISENTO\".", result.Error);
+        AssertSemDadosFiscais(company);
+    }
+
+    [Fact]
+    public void SetFiscalData_RegimeInvalido_DeveFalharENaoAlterarEstado()
+    {
+        var company = CriarCompanyValido();
+
+        var result = company.SetFiscalData("Razão", null, (TaxRegime)999, CriarEndereco());
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("Regime tributário inválido.", result.Error);
+        AssertSemDadosFiscais(company);
+    }
+
+    [Fact]
+    public void SetFiscalData_EnderecoNulo_DeveFalharENaoAlterarEstado()
+    {
+        var company = CriarCompanyValido();
+
+        var result = company.SetFiscalData("Razão", null, TaxRegime.RegimeNormal, null!);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("O endereço é obrigatório.", result.Error);
+        AssertSemDadosFiscais(company);
     }
 }

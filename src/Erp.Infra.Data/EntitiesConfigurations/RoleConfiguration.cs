@@ -18,9 +18,9 @@ public sealed class RoleConfiguration : IEntityTypeConfiguration<Role>
             .IsRequired()
             .HasMaxLength(30);
 
-        builder.HasMany(r => r.Users)
+        builder.HasMany(r => r.UserCompanies)
             .WithOne()
-            .HasForeignKey(u => u.RoleId)
+            .HasForeignKey(uc => uc.RoleId)
             .OnDelete(DeleteBehavior.NoAction);
     }
 }

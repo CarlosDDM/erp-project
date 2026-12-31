@@ -13,11 +13,15 @@ public sealed class Company
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
     public bool IsDisabled { get; private set; }
+    public string? LegalName { get; private set; }
+    public string? StateRegistration { get; private set; }
+    public TaxRegime? TaxRegime { get; private set; }
+    public Address? Address { get; private set; }
 
-    private readonly List<User> _users = [];
+    private readonly List<UserCompany> _userCompanies = [];
     private readonly List<Stock> _stocks = [];
 
-    public IReadOnlyCollection<User> Users => _users.AsReadOnly();
+    public IReadOnlyCollection<UserCompany> UserCompanies => _userCompanies.AsReadOnly();
     public IReadOnlyCollection<Stock> Stocks => _stocks.AsReadOnly();
 
     private Company() { }
@@ -58,6 +62,9 @@ public sealed class Company
         if (parentCompanyId is not null && parentCompanyId <= 0)
             return Result<Company>.Fail("Id inválido.");
 
+        if (type == CompanyType.Matriz && parentCompanyId is not null)
+            return Result<Company>.Fail("Matriz não pode possuir uma empresa matriz vinculada.");
+
         return Result<Company>.Ok(new Company(name, type, cnpj, parentCompanyId));
     }
 
@@ -81,7 +88,48 @@ public sealed class Company
         if (this.Id > 0 && parentCompanyId == this.Id)
             return Result.Fail("A empresa não pode ser matriz de si mesma.");
 
+        if (type == CompanyType.Matriz && parentCompanyId is not null)
+            return Result.Fail("Matriz não pode possuir uma empresa matriz vinculada.");
+
         UpdateCompany(name, type, cnpj, parentCompanyId);
+
+        return Result.Ok();
+    }
+
+    public static Result ValidateParent(Company? parent)
+    {
+        if (parent is null)
+            return Result.Fail("Empresa matriz não encontrada.");
+
+        if (parent.Type != CompanyType.Matriz)
+            return Result.Fail("A empresa vinculada deve ser uma matriz.");
+
+        if (parent.IsDisabled)
+            return Result.Fail("A empresa matriz está desabilitada.");
+
+        return Result.Ok();
+    }
+
+    public Result SetFiscalData(string legalName, string? stateRegistration, TaxRegime taxRegime, Address address)
+    {
+        if (string.IsNullOrWhiteSpace(legalName) || legalName.Length > 150)
+            return Result.Fail("A razão social deve ter entre 1 e 150 caracteres.");
+
+        if (stateRegistration is not null && stateRegistration != "ISENTO"
+            && (stateRegistration.Length is < 1 or > 14 || !stateRegistration.All(char.IsAsciiDigit)))
+            return Result.Fail("A inscrição estadual deve ter até 14 dígitos ou ser \"ISENTO\".");
+
+        if (!Enum.IsDefined(taxRegime))
+            return Result.Fail("Regime tributário inválido.");
+
+        if (address is null)
+            return Result.Fail("O endereço é obrigatório.");
+
+        this.LegalName = legalName;
+        this.StateRegistration = stateRegistration;
+        this.TaxRegime = taxRegime;
+        this.Address = address;
+        this.UpdatedAt = DateTime.UtcNow;
 
         return Result.Ok();
     }
