@@ -16,7 +16,7 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231144017_AddMultiCompanyOperations";
+    public override string LastMigrationId => "20261231154535_AddMvpFlows";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -113,10 +113,22 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<int>("UserId")
+                    .HasColumnType("integer");
+
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
                 b.HasKey("Id");
 
                 b.HasIndex("OrderId")
                     .HasDatabaseName("IX_Devolutions_OrderId");
+
+                b.HasIndex("UserId")
+                    .HasDatabaseName("IX_Devolutions_UserId");
 
                 b.HasIndex("CompanyId", "CreatedAt")
                     .HasDatabaseName("IX_Devolutions_CompanyId_CreatedAt");
@@ -147,6 +159,13 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.Property<decimal>("Quantity")
                     .HasPrecision(18, 3)
                     .HasColumnType("numeric(18,3)");
+
+                b.Property<decimal>("RefundAmount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<bool>("ReturnToStock")
+                    .HasColumnType("boolean");
 
                 b.Property<string>("Status")
                     .IsRequired()
@@ -179,10 +198,20 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasPrecision(18, 2)
                     .HasColumnType("numeric(18,2)");
 
+                b.Property<string>("CancelReason")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<DateTime?>("CanceledAt")
+                    .HasColumnType("timestamp with time zone");
+
                 b.Property<int>("CompanyId")
                     .HasColumnType("integer");
 
                 b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime?>("PaidAt")
                     .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("Status")
@@ -195,6 +224,12 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("UserId")
                     .HasColumnType("integer");
+
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
 
                 b.HasKey("Id");
 
@@ -241,11 +276,12 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("OrderId")
-                    .HasDatabaseName("IX_OrderItems_OrderId");
-
                 b.HasIndex("ProductId")
                     .HasDatabaseName("IX_OrderItems_ProductId");
+
+                b.HasIndex("OrderId", "ProductId")
+                    .IsUnique()
+                    .HasDatabaseName("IX_OrderItems_OrderId_ProductId");
 
                 b.ToTable("OrderItems");
             });
@@ -272,6 +308,10 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(20)
                     .HasColumnType("character varying(20)");
+
+                b.Property<decimal>("ReceivedAmount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
                 b.HasKey("Id");
 
@@ -356,6 +396,10 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("Type")
+                    .IsUnique()
+                    .HasDatabaseName("IX_Roles_Type");
+
                 b.ToTable("Roles");
             });
 
@@ -414,6 +458,12 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
                 b.HasKey("Id");
 
                 b.HasIndex("CompanyId");
@@ -454,6 +504,9 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("ProductId")
                     .HasColumnType("integer");
 
+                b.Property<int?>("PurchasingId")
+                    .HasColumnType("integer");
+
                 b.Property<decimal>("Quantity")
                     .HasPrecision(18, 3)
                     .HasColumnType("numeric(18,3)");
@@ -480,6 +533,9 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("OrderId");
 
                 b.HasIndex("ProductId");
+
+                b.HasIndex("PurchasingId")
+                    .HasDatabaseName("IX_StockMovements_PurchasingId");
 
                 b.HasIndex("TransferId");
 
@@ -518,6 +574,12 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("UserId")
                     .HasColumnType("integer");
+
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
 
                 b.HasKey("Id");
 
@@ -582,6 +644,11 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(150)
                     .HasColumnType("character varying(150)");
 
+                b.Property<bool>("IsDisabled")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false);
+
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(100)
@@ -624,6 +691,10 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("ProductId")
                     .HasColumnType("integer");
 
+                b.Property<decimal>("Quantity")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("numeric(18,3)");
+
                 b.Property<int>("SupplierId")
                     .HasColumnType("integer");
 
@@ -631,10 +702,16 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasPrecision(18, 2)
                     .HasColumnType("numeric(18,2)");
 
+                b.Property<int>("UserId")
+                    .HasColumnType("integer");
+
                 b.HasKey("Id");
 
                 b.HasIndex("SupplierId")
                     .HasDatabaseName("IX_SuppliersPurchasing_SupplierId");
+
+                b.HasIndex("UserId")
+                    .HasDatabaseName("IX_SuppliersPurchasing_UserId");
 
                 b.HasIndex("CompanyId", "CreatedAt")
                     .HasDatabaseName("IX_SuppliersPurchasing_CompanyId_CreatedAt");
@@ -660,6 +737,11 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(255)
                     .HasColumnType("character varying(255)");
+
+                b.Property<bool>("IsDisabled")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("boolean")
+                    .HasDefaultValue(false);
 
                 b.Property<string>("Login")
                     .IsRequired()
@@ -794,6 +876,12 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("OrderId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
+
+                b.HasOne("Erp.Domain.Entities.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
             });
 
         modelBuilder.Entity("Erp.Domain.Entities.DevolutionItem", b =>
@@ -831,7 +919,7 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Erp.Domain.Entities.Order", null)
                     .WithMany("OrderItems")
                     .HasForeignKey("OrderId")
-                    .OnDelete(DeleteBehavior.NoAction)
+                    .OnDelete(DeleteBehavior.ClientCascade)
                     .IsRequired();
 
                 b.HasOne("Erp.Domain.Entities.Product", null)
@@ -887,12 +975,12 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
-                b.HasOne("Erp.Domain.Entities.Devolution", null)
+                b.HasOne("Erp.Domain.Entities.Devolution", "Devolution")
                     .WithMany()
                     .HasForeignKey("DevolutionId")
                     .OnDelete(DeleteBehavior.NoAction);
 
-                b.HasOne("Erp.Domain.Entities.Order", null)
+                b.HasOne("Erp.Domain.Entities.Order", "Order")
                     .WithMany()
                     .HasForeignKey("OrderId")
                     .OnDelete(DeleteBehavior.NoAction);
@@ -902,6 +990,11 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("ProductId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
+
+                b.HasOne("Erp.Domain.Entities.SupplierPurchasing", "Purchasing")
+                    .WithMany()
+                    .HasForeignKey("PurchasingId")
+                    .OnDelete(DeleteBehavior.NoAction);
 
                 b.HasOne("Erp.Domain.Entities.StockTransfer", null)
                     .WithMany()
@@ -913,6 +1006,12 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
+
+                b.Navigation("Devolution");
+
+                b.Navigation("Order");
+
+                b.Navigation("Purchasing");
             });
 
         modelBuilder.Entity("Erp.Domain.Entities.StockTransfer", b =>
@@ -968,6 +1067,12 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Erp.Domain.Entities.Supplier", null)
                     .WithMany("SupplierPurchasings")
                     .HasForeignKey("SupplierId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Erp.Domain.Entities.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
             });
