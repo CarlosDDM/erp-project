@@ -5,5 +5,6 @@ using Erp.Domain.Common;
 namespace Erp.Application.Queries.FindProductByBarcode;
 
 public sealed record FindProductByBarcodeQuery(
-    string Barcode
+    string Barcode,
+    int? CompanyId = null
 ) : IRequest<Result<ProductResponse>>;

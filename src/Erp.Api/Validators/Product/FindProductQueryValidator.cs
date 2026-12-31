@@ -10,5 +10,7 @@ public class FindProductQueryValidator : AbstractValidator<FindProductQuery>
         RuleFor(x => x.Id)
             .NotEmpty().WithMessage("O Id do produto é obrigatório.")
             .GreaterThan(0).WithMessage("O Id do produto é obrigatório e não pode ser zerado ou negativo.");
+        RuleFor(x => x.CompanyId)
+            .GreaterThan(0).WithMessage("O Id da empresa não pode ser zerado ou negativo.");
     }
 }

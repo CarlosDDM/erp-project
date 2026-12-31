@@ -6,6 +6,7 @@ using Erp.Application.Commands.Product.DeleteProduct;
 using Erp.Application.Commands.Product.UpdateProduct;
 using Erp.Application.Commands.Product.UpdateProductImage;
 using Erp.Application.DTOs.Requests;
+using Erp.Application.Queries;
 using Erp.Application.Queries.FindAllProduct;
 using Erp.Application.Queries.FindProduct;
 using Erp.Application.Queries.FindProductByBarcode;
@@ -103,7 +104,7 @@ public sealed class ProductController : Controller
     [HttpGet]
     public async Task<IActionResult> GetAllProducts([FromQuery] FindAllProductRequest request, CancellationToken ct = default)
     {
-        var query = new FindAllProductQuery { Page = request.Page, PageSize = request.PageSize };
+        var query = new FindAllProductQuery { Page = request.Page, PageSize = request.PageSize, CompanyId = request.CompanyId };
 
         var validationResult = await _findAllValidator.ValidateAsync(query, ct);
 
@@ -119,15 +120,21 @@ public sealed class ProductController : Controller
         }
 
         var result = await _mediator.Send(query, ct);
-        return Ok(result);
+
+        if (result.IsFailure)
+        {
+            return QueryFailure(result.Error);
+        }
+
+        return Ok(result.Value);
     }
 
     [HttpGet("barcode/{barcode}")]
-    public async Task<IActionResult> GetProductByBarcode([FromRoute] string barcode, CancellationToken ct = default)
+    public async Task<IActionResult> GetProductByBarcode([FromRoute] string barcode, [FromQuery] int? companyId = null, CancellationToken ct = default)
     {
         _logger.LogInformation("Recebida a requisição para buscar o product com Código de Barras: {ProductBarcode}", barcode);
         
-        var query = new FindProductByBarcodeQuery(barcode);
+        var query = new FindProductByBarcodeQuery(barcode, companyId);
 
         var validationResult = await _findByBarcodeValidator.ValidateAsync(query, ct);
 
@@ -146,22 +153,18 @@ public sealed class ProductController : Controller
 
         if (result.IsFailure)
         {
-            return NotFound(new
-            {
-                status = 404,
-                message = result.Error
-            });
+            return QueryFailure(result.Error);
         }
 
         return Ok(result.Value);
     }
 
     [HttpGet("{id:int}")]
-    public async Task<IActionResult> GetProductById([FromRoute] int id, CancellationToken ct = default)
+    public async Task<IActionResult> GetProductById([FromRoute] int id, [FromQuery] int? companyId = null, CancellationToken ct = default)
     {
         _logger.LogInformation("Recebida a requisição para buscar o product com Id: {ProductId}", id);
 
-        var query = new FindProductQuery(id);
+        var query = new FindProductQuery(id, companyId);
 
         var validationResult = await _findValidator.ValidateAsync(query, ct);
 
@@ -180,14 +183,23 @@ public sealed class ProductController : Controller
 
         if (result.IsFailure)
         {
-            return NotFound(new
-            {
-                status = 404,
-                message = result.Error
-            });
+            return QueryFailure(result.Error);
         }
 
         return Ok(result.Value);
+    }
+
+    private ObjectResult QueryFailure(string error)
+    {
+        var status = error == CompanyPriceLookup.CompanyDisabled
+            ? StatusCodes.Status400BadRequest
+            : StatusCodes.Status404NotFound;
+
+        return StatusCode(status, new
+        {
+            status,
+            message = error
+        });
     }
 
     [HttpPut("{id:int}")]

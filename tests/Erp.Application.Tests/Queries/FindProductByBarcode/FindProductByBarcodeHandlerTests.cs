@@ -13,13 +13,14 @@ public sealed class FindProductByBarcodeHandlerTests
     private readonly IStorageService _storage = Substitute.For<IStorageService>();
     private readonly IProductRepository _repository = Substitute.For<IProductRepository>();
     private readonly ILogger<FindProductByBarcodeHandler> _logger = Substitute.For<ILogger<FindProductByBarcodeHandler>>();
+    private readonly ICompanyRepository _companyRepository = Substitute.For<ICompanyRepository>();
     private readonly FindProductByBarcodeHandler _handler;
 
     private const string BarcodeValido = "7891234567890";
 
     public FindProductByBarcodeHandlerTests()
     {
-        _handler = new FindProductByBarcodeHandler(_repository, _logger, _storage);
+        _handler = new FindProductByBarcodeHandler(_repository, _logger, _storage, _companyRepository);
     }
 
     private static FindProductByBarcodeQuery CriarQueryValida() => new(Barcode: BarcodeValido);
@@ -113,5 +114,99 @@ public sealed class FindProductByBarcodeHandlerTests
         _storage
             .DidNotReceive()
             .GetPublicUrl(Arg.Any<string>());
+    }
+
+    [Fact]
+    public async Task Handle_SemCompanyId_DeveUsarPrecoDaRedeSemConsultarEmpresa()
+    {
+        var query = CriarQueryValida();
+        var product = CompanyPriceData.CriarProductComPrecoDaFilialMaisRecente();
+
+        _repository
+            .FirstOrDefaultByBarcodeAsync(query.Barcode, Arg.Any<CancellationToken>())
+            .Returns(product);
+
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(10.00m, result.Value!.CurrentPrice!.Price);
+        Assert.Null(result.Value!.CurrentPrice!.CompanyId);
+        Assert.Empty(_companyRepository.ReceivedCalls());
+    }
+
+    [Fact]
+    public async Task Handle_ComPrecoDaFilialMaisRecente_DeveRetornarPrecoDaFilial()
+    {
+        var query = CriarQueryValida() with { CompanyId = CompanyPriceData.FilialId };
+        var company = CompanyPriceData.CriarFilial();
+        var product = CompanyPriceData.CriarProductComPrecoDaFilialMaisRecente();
+
+        _companyRepository
+            .FirstOrDefaultAsync(CompanyPriceData.FilialId, Arg.Any<CancellationToken>())
+            .Returns(company);
+
+        _repository
+            .FirstOrDefaultByBarcodeAsync(query.Barcode, company, Arg.Any<CancellationToken>())
+            .Returns(product);
+
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(9.00m, result.Value!.CurrentPrice!.Price);
+        Assert.Equal(CompanyPriceData.FilialId, result.Value!.CurrentPrice!.CompanyId);
+    }
+
+    [Fact]
+    public async Task Handle_ComPrecoDaMatriz_DeveHerdarNaFilial()
+    {
+        var query = CriarQueryValida() with { CompanyId = CompanyPriceData.FilialId };
+        var company = CompanyPriceData.CriarFilial();
+        var product = CompanyPriceData.CriarProductComPrecoDaMatriz();
+
+        _companyRepository
+            .FirstOrDefaultAsync(CompanyPriceData.FilialId, Arg.Any<CancellationToken>())
+            .Returns(company);
+
+        _repository
+            .FirstOrDefaultByBarcodeAsync(query.Barcode, company, Arg.Any<CancellationToken>())
+            .Returns(product);
+
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(11.00m, result.Value!.CurrentPrice!.Price);
+        Assert.Equal(CompanyPriceData.MatrizId, result.Value!.CurrentPrice!.CompanyId);
+    }
+
+    [Fact]
+    public async Task Handle_ComEmpresaInexistente_DeveFalhar()
+    {
+        var query = CriarQueryValida() with { CompanyId = CompanyPriceData.FilialId };
+
+        _companyRepository
+            .FirstOrDefaultAsync(CompanyPriceData.FilialId, Arg.Any<CancellationToken>())
+            .Returns((Company?)null);
+
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("Empresa não encontrada.", result.Error);
+        Assert.Empty(_repository.ReceivedCalls());
+    }
+
+    [Fact]
+    public async Task Handle_ComEmpresaDesabilitada_DeveFalhar()
+    {
+        var query = CriarQueryValida() with { CompanyId = CompanyPriceData.FilialId };
+
+        _companyRepository
+            .FirstOrDefaultAsync(CompanyPriceData.FilialId, Arg.Any<CancellationToken>())
+            .Returns(CompanyPriceData.CriarFilialDesabilitada());
+
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("A empresa está desabilitada.", result.Error);
+        Assert.Empty(_repository.ReceivedCalls());
     }
 }

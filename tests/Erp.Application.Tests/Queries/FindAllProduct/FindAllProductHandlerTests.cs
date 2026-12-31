@@ -14,11 +14,12 @@ public sealed class FindAllProductHandlerTests
     private readonly IProductRepository _repository = Substitute.For<IProductRepository>();
     private readonly ILogger<FindAllProductHandler> _logger = Substitute.For<ILogger<FindAllProductHandler>>();
     private readonly IStorageService _storage = Substitute.For<IStorageService>();
+    private readonly ICompanyRepository _companyRepository = Substitute.For<ICompanyRepository>();
     private readonly FindAllProductHandler _handler;
 
     public FindAllProductHandlerTests()
     {
-        _handler = new FindAllProductHandler(_repository, _logger, _storage);
+        _handler = new FindAllProductHandler(_repository, _logger, _storage, _companyRepository);
     }
 
     private static FindAllProductQuery CriarQueryValida(
@@ -44,7 +45,10 @@ public sealed class FindAllProductHandlerTests
             .ListAllAsync(query.Page, query.PageSize, Arg.Any<CancellationToken>())
             .Returns(pagedResult);
 
-        var response = await _handler.Handle(query, CancellationToken.None);
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        var response = result.Value!;
 
         Assert.Empty(response.Items);
         Assert.Equal(query.Page, response.Page);
@@ -68,7 +72,10 @@ public sealed class FindAllProductHandlerTests
             .ListAllAsync(query.Page, query.PageSize, Arg.Any<CancellationToken>())
             .Returns(pagedResult);
 
-        var response = await _handler.Handle(query, CancellationToken.None);
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        var response = result.Value!;
 
         Assert.Single(response.Items);
 
@@ -101,7 +108,10 @@ public sealed class FindAllProductHandlerTests
             .GetPublicUrl("product/arroz.jpg")
             .Returns("https://teste.com/product/arroz.jpg");
 
-        var response = await _handler.Handle(query, CancellationToken.None);
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        var response = result.Value!;
 
         Assert.Equal("https://teste.com/product/arroz.jpg", response.Items[0].ImageUrl);
 
@@ -125,11 +135,108 @@ public sealed class FindAllProductHandlerTests
             .ListAllAsync(query.Page, query.PageSize, Arg.Any<CancellationToken>())
             .Returns(pagedResult);
 
-        var response = await _handler.Handle(query, CancellationToken.None);
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        var response = result.Value!;
 
         Assert.Equal(2, response.Items.Count);
         Assert.Equal("Arroz 1Kg", response.Items[0].Name);
         Assert.Equal("Feijão 1Kg", response.Items[1].Name);
         Assert.Equal(2, response.TotalCount);
+    }
+
+    [Fact]
+    public async Task Handle_SemCompanyId_DeveUsarPrecoDaRedeSemConsultarEmpresa()
+    {
+        var query = CriarQueryValida();
+        var product = CompanyPriceData.CriarProductComPrecoDaFilialMaisRecente();
+
+        _repository
+            .ListAllAsync(query.Page, query.PageSize, Arg.Any<CancellationToken>())
+            .Returns(CriarPagedResultValido([product]));
+
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(10.00m, result.Value!.Items[0].CurrentPrice!.Price);
+        Assert.Null(result.Value!.Items[0].CurrentPrice!.CompanyId);
+        Assert.Empty(_companyRepository.ReceivedCalls());
+    }
+
+    [Fact]
+    public async Task Handle_ComPrecoDaFilialMaisRecente_DeveRetornarPrecoDaFilial()
+    {
+        var query = CriarQueryValida() with { CompanyId = CompanyPriceData.FilialId };
+        var company = CompanyPriceData.CriarFilial();
+        var product = CompanyPriceData.CriarProductComPrecoDaFilialMaisRecente();
+
+        _companyRepository
+            .FirstOrDefaultAsync(CompanyPriceData.FilialId, Arg.Any<CancellationToken>())
+            .Returns(company);
+
+        _repository
+            .ListAllAsync(query.Page, query.PageSize, company, Arg.Any<CancellationToken>())
+            .Returns(CriarPagedResultValido([product]));
+
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(9.00m, result.Value!.Items[0].CurrentPrice!.Price);
+        Assert.Equal(CompanyPriceData.FilialId, result.Value!.Items[0].CurrentPrice!.CompanyId);
+    }
+
+    [Fact]
+    public async Task Handle_ComPrecoDaMatriz_DeveHerdarNaFilial()
+    {
+        var query = CriarQueryValida() with { CompanyId = CompanyPriceData.FilialId };
+        var company = CompanyPriceData.CriarFilial();
+        var product = CompanyPriceData.CriarProductComPrecoDaMatriz();
+
+        _companyRepository
+            .FirstOrDefaultAsync(CompanyPriceData.FilialId, Arg.Any<CancellationToken>())
+            .Returns(company);
+
+        _repository
+            .ListAllAsync(query.Page, query.PageSize, company, Arg.Any<CancellationToken>())
+            .Returns(CriarPagedResultValido([product]));
+
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(11.00m, result.Value!.Items[0].CurrentPrice!.Price);
+        Assert.Equal(CompanyPriceData.MatrizId, result.Value!.Items[0].CurrentPrice!.CompanyId);
+    }
+
+    [Fact]
+    public async Task Handle_ComEmpresaInexistente_DeveFalhar()
+    {
+        var query = CriarQueryValida() with { CompanyId = CompanyPriceData.FilialId };
+
+        _companyRepository
+            .FirstOrDefaultAsync(CompanyPriceData.FilialId, Arg.Any<CancellationToken>())
+            .Returns((Company?)null);
+
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("Empresa não encontrada.", result.Error);
+        Assert.Empty(_repository.ReceivedCalls());
+    }
+
+    [Fact]
+    public async Task Handle_ComEmpresaDesabilitada_DeveFalhar()
+    {
+        var query = CriarQueryValida() with { CompanyId = CompanyPriceData.FilialId };
+
+        _companyRepository
+            .FirstOrDefaultAsync(CompanyPriceData.FilialId, Arg.Any<CancellationToken>())
+            .Returns(CompanyPriceData.CriarFilialDesabilitada());
+
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("A empresa está desabilitada.", result.Error);
+        Assert.Empty(_repository.ReceivedCalls());
     }
 }

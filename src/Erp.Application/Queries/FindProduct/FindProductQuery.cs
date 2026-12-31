@@ -4,4 +4,4 @@ using Erp.Domain.Common;
 
 namespace Erp.Application.Queries.FindProduct;
 
-public sealed record FindProductQuery(int Id) : IRequest<Result<ProductResponse>>;
+public sealed record FindProductQuery(int Id, int? CompanyId = null) : IRequest<Result<ProductResponse>>;

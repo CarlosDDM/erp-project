@@ -27,19 +27,12 @@ public sealed class ProductRepository : IProductRepository
 
     public async Task<PagedResult<Product>> ListAllAsync(int pageNumber, int pageSize, CancellationToken ct = default)
     {
+        return await ListPageAsync(ProductsWithNetworkPrice(), pageNumber, pageSize, ct);
+    }
 
-        var query = _context.Products
-            .AsNoTracking()
-            .Include(x => x.SellingPrices
-                .Where(p => p.CompanyId == null)
-                .OrderByDescending(p => p.CreatedAt)
-                .ThenByDescending(p => p.Id)
-                .Take(1))
-            .OrderBy(x => x.Name)
-            .ThenBy(x => x.Id);
-
-        return await PaginationHelper.CreatePaginationResponseAsync(query, pageNumber, pageSize, ct);
-
+    public async Task<PagedResult<Product>> ListAllAsync(int pageNumber, int pageSize, Company company, CancellationToken ct = default)
+    {
+        return await ListPageAsync(ProductsWithCompanyPrice(company), pageNumber, pageSize, ct);
     }
 
     public async Task<bool> ExistsBarcodeAsync(string barcode, CancellationToken ct = default)
@@ -49,27 +42,62 @@ public sealed class ProductRepository : IProductRepository
 
     public async Task<Product?> FirstOrDefaultAsync(int id, CancellationToken ct = default)
     {
-      return await _context.Products
-            .AsNoTracking()
-            .Include(x => x.SellingPrices
-                .Where(p => p.CompanyId == null)
-                .OrderByDescending(p => p.CreatedAt)
-                .ThenByDescending(p => p.Id)
-                .Take(1))
+        return await ProductsWithNetworkPrice()
             .FirstOrDefaultAsync(x => x.Id == id, ct);
+    }
 
+    public async Task<Product?> FirstOrDefaultAsync(int id, Company company, CancellationToken ct = default)
+    {
+        return await ProductsWithCompanyPrice(company)
+            .FirstOrDefaultAsync(x => x.Id == id, ct);
     }
 
     public async Task<Product?> FirstOrDefaultByBarcodeAsync(string barcode, CancellationToken ct = default)
     {
-        return await _context.Products
+        return await ProductsWithNetworkPrice()
+            .FirstOrDefaultAsync(x => x.Barcode == barcode, ct);
+    }
+
+    public async Task<Product?> FirstOrDefaultByBarcodeAsync(string barcode, Company company, CancellationToken ct = default)
+    {
+        return await ProductsWithCompanyPrice(company)
+            .FirstOrDefaultAsync(x => x.Barcode == barcode, ct);
+    }
+
+    private IQueryable<Product> ProductsWithNetworkPrice()
+    {
+        return _context.Products
             .AsNoTracking()
             .Include(x => x.SellingPrices
                 .Where(p => p.CompanyId == null)
                 .OrderByDescending(p => p.CreatedAt)
                 .ThenByDescending(p => p.Id)
-                .Take(1))
-            .FirstOrDefaultAsync(x => x.Barcode == barcode, ct);
+                .Take(1));
+    }
+
+    private IQueryable<Product> ProductsWithCompanyPrice(Company company)
+    {
+        var companyId = company.Id;
+        var parentCompanyId = company.ParentCompanyId;
+
+        return _context.Products
+            .AsNoTracking()
+            .Include(x => x.SellingPrices
+                .Where(p => p.CompanyId == null
+                    || p.CompanyId == companyId
+                    || (parentCompanyId != null && p.CompanyId == parentCompanyId))
+                .OrderByDescending(p => p.CreatedAt)
+                .ThenByDescending(p => p.Id)
+                .Take(1));
+    }
+
+    private static Task<PagedResult<Product>> ListPageAsync(IQueryable<Product> products, int pageNumber, int pageSize, CancellationToken ct)
+    {
+        var query = products
+            .OrderBy(x => x.Name)
+            .ThenBy(x => x.Id);
+
+        return PaginationHelper.CreatePaginationResponseAsync(query, pageNumber, pageSize, ct);
     }
 
     public async Task<Product> UpdateAsync(Product product, CancellationToken ct = default)

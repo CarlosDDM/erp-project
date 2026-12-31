@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Erp.Application.DTOs.Responses;
 using Erp.Application.Interfaces;
 using Erp.Domain.Common;
+using Erp.Domain.Entities;
 using Erp.Domain.Interfaces;
 
 namespace Erp.Application.Queries.FindProductByBarcode;
@@ -12,18 +13,34 @@ public sealed class FindProductByBarcodeHandler : IRequestHandler<FindProductByB
     private readonly IProductRepository _repository;
     private readonly ILogger<FindProductByBarcodeHandler> _logger;
     private readonly IStorageService _storage;
+    private readonly ICompanyRepository _companyRepository;
 
-    public FindProductByBarcodeHandler(IProductRepository repository, ILogger<FindProductByBarcodeHandler> logger, IStorageService storage)
+    public FindProductByBarcodeHandler(IProductRepository repository, ILogger<FindProductByBarcodeHandler> logger, IStorageService storage, ICompanyRepository companyRepository)
     {
         _repository = repository;
         _logger = logger;
         _storage = storage;
+        _companyRepository = companyRepository;
     }
 
     public async Task<Result<ProductResponse>> Handle(FindProductByBarcodeQuery query, CancellationToken ct)
     {
         _logger.LogInformation("Buscando produto. Barcode: {Barcode}", query.Barcode);
-        var product = await _repository.FirstOrDefaultByBarcodeAsync(query.Barcode, ct);
+        Company? company = null;
+
+        if (query.CompanyId is int companyId)
+        {
+            var companyResult = await _companyRepository.FindActiveCompanyAsync(companyId, _logger, ct);
+
+            if (companyResult.IsFailure)
+                return Result<ProductResponse>.Fail(companyResult.Error);
+
+            company = companyResult.Value;
+        }
+
+        var product = company is null
+            ? await _repository.FirstOrDefaultByBarcodeAsync(query.Barcode, ct)
+            : await _repository.FirstOrDefaultByBarcodeAsync(query.Barcode, company, ct);
 
         if (product is null)
         {
@@ -31,7 +48,9 @@ public sealed class FindProductByBarcodeHandler : IRequestHandler<FindProductByB
             return Result<ProductResponse>.Fail("Produto não encontrado.");
         }
 
-        var current = product.CurrentPrice;
+        var current = company is null
+            ? product.CurrentPrice
+            : product.GetCurrentPriceForCompany(company);
 
         var response = new ProductResponse(
             Id: product.Id,
