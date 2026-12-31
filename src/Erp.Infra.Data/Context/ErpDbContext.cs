@@ -11,6 +11,16 @@ public sealed class ErpDbContext: DbContext
     public DbSet<Product> Products => Set<Product>();
     public DbSet<SellingPrice> SellingPrices => Set<SellingPrice>(); 
     public DbSet<Company> Companies => Set<Company>();
+    public DbSet<User> Users => Set<User>();
+    public DbSet<UserCompany> UserCompanies => Set<UserCompany>();
+    public DbSet<Role> Roles => Set<Role>();
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+    public DbSet<SupplierPurchasing> SuppliersPurchasing => Set<SupplierPurchasing>();
+    public DbSet<Stock> Stocks => Set<Stock>();
+    public DbSet<StockMovement> StockMovements => Set<StockMovement>();
+    public DbSet<StockTransfer> StockTransfers => Set<StockTransfer>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<Devolution> Devolutions => Set<Devolution>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

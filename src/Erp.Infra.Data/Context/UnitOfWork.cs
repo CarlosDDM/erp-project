@@ -1,0 +1,33 @@
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using Erp.Domain.Common;
+using Erp.Domain.Interfaces;
+
+namespace Erp.Infra.Data.Context;
+
+public sealed class UnitOfWork : IUnitOfWork
+{
+    private readonly ErpDbContext _context;
+
+    public UnitOfWork(ErpDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<Result> SaveChangesAsync(CancellationToken ct = default)
+    {
+        try
+        {
+            await _context.SaveChangesAsync(ct);
+            return Result.Ok();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Result.Fail("O registro foi alterado por outra operação. Tente novamente.", ErrorType.Conflict);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            return Result.Fail("Já existe um registro com os mesmos dados.", ErrorType.Conflict);
+        }
+    }
+}

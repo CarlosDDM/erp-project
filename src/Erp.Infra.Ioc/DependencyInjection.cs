@@ -40,6 +40,7 @@ public static class DependencyInjection
                 s3Config);
         });
 
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<ICompanyRepository, CompanyRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<ISellingPriceRepository, SellingPriceRepository>();
