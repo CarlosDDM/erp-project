@@ -10,6 +10,10 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
     {
         builder.ToTable("Orders");
 
+        // Token de concorrência otimista: mapeia para a coluna de sistema xmin do PostgreSQL.
+        builder.Property<uint>("Version")
+            .IsRowVersion();
+
         builder.HasKey(o => o.Id);
 
         builder.Property(o => o.Id)

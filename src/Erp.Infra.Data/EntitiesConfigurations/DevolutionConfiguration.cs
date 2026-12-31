@@ -10,6 +10,10 @@ public sealed class DevolutionConfiguration : IEntityTypeConfiguration<Devolutio
     {
         builder.ToTable("Devolutions");
 
+        // Token de concorrência otimista: mapeia para a coluna de sistema xmin do PostgreSQL.
+        builder.Property<uint>("Version")
+            .IsRowVersion();
+
         builder.HasKey(d => d.Id);
 
         builder.Property(d => d.Id)

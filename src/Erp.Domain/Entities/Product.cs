@@ -124,6 +124,15 @@ public sealed class Product
         return Result.Ok();
     }
 
+    /// <summary>Regra única de quantidade para estoque, compra, venda e devolução.</summary>
+    public Result ValidateQuantity(decimal quantity)
+    {
+        if (this.Type == ProductType.Unit && decimal.Truncate(quantity) != quantity)
+            return Result.Fail($"O produto '{this.Name}' é vendido por unidade e exige quantidade inteira.");
+
+        return Result.Ok();
+    }
+
     public Result AddSellingPrice(SellingPrice sellingPrice)
     {
         if (sellingPrice is null)

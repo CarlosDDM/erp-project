@@ -38,6 +38,19 @@ internal static class UserRules
         return Result.Ok();
     }
 
+    public static async Task<Result> ValidateActiveUserAsync(this IUserRepository repository, int userId, CancellationToken ct)
+    {
+        var user = await repository.FirstOrDefaultAsync(userId, ct);
+
+        if (user is null)
+            return Result.Fail($"Usuário {userId} não encontrado.", ErrorType.NotFound);
+
+        if (user.IsDisabled)
+            return Result.Fail($"O usuário {userId} está desabilitado.");
+
+        return Result.Ok();
+    }
+
     public static async Task<Result> ValidateRoleAsync(this IRoleRepository repository, int roleId, CancellationToken ct)
     {
         if (await repository.FirstOrDefaultAsync(roleId, ct) is null)

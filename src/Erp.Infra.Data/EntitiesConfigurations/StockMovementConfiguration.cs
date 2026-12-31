@@ -62,12 +62,12 @@ public sealed class StockMovementConfiguration : IEntityTypeConfiguration<StockM
             .HasForeignKey(m => m.UserId)
             .OnDelete(DeleteBehavior.NoAction);
 
-        builder.HasOne<Order>()
+        builder.HasOne(m => m.Order)
             .WithMany()
             .HasForeignKey(m => m.OrderId)
             .OnDelete(DeleteBehavior.NoAction);
 
-        builder.HasOne<Devolution>()
+        builder.HasOne(m => m.Devolution)
             .WithMany()
             .HasForeignKey(m => m.DevolutionId)
             .OnDelete(DeleteBehavior.NoAction);

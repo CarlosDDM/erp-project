@@ -11,5 +11,6 @@ public enum StockMovementType
     Devolution = 3,
     Adjustment = 4,
     TransferIn = 5,
-    TransferOut = 6
+    TransferOut = 6,
+    SaleCancellation = 7
 }

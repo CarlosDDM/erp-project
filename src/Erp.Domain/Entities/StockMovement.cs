@@ -17,6 +17,12 @@ public sealed class StockMovement
     public string? Reason { get; private set; }
     public DateTime CreatedAt { get; private set; }
 
+    /// <summary>Preenchido quando o pedido é gravado junto com a movimentação.</summary>
+    public Order? Order { get; private set; }
+
+    /// <summary>Preenchida quando a devolução é gravada junto com a movimentação.</summary>
+    public Devolution? Devolution { get; private set; }
+
     private StockMovement() { }
 
     private StockMovement(int companyId, int productId, int userId, StockMovementType type, decimal quantity,
@@ -36,7 +42,47 @@ public sealed class StockMovement
 
     public static Result<StockMovement> Create(int companyId, int productId, int userId, StockMovementType type, decimal quantity,
         int? orderId = null, int? devolutionId = null, int? transferId = null, string? reason = null)
+        => Build(companyId, productId, userId, type, quantity, orderId, devolutionId, transferId, reason, null, null);
+
+    /// <summary>Cria a movimentação de um pedido que pode ainda não ter Id (gravado na mesma transação).</summary>
+    public static Result<StockMovement> CreateForOrder(int companyId, int productId, int userId, StockMovementType type,
+        decimal quantity, Order order, string? reason = null)
     {
+        if (order is null)
+            return Result<StockMovement>.Fail("O pedido é obrigatório.");
+
+        return Build(companyId, productId, userId, type, quantity, null, null, null, reason, order, null);
+    }
+
+    /// <summary>Cria a movimentação de uma devolução que pode ainda não ter Id (gravada na mesma transação).</summary>
+    public static Result<StockMovement> CreateForDevolution(int companyId, int productId, int userId, StockMovementType type,
+        decimal quantity, Devolution devolution, string? reason = null)
+    {
+        if (devolution is null)
+            return Result<StockMovement>.Fail("A devolução é obrigatória.");
+
+        return Build(companyId, productId, userId, type, quantity, null, null, null, reason, null, devolution);
+    }
+
+    private static Result<StockMovement> Build(int companyId, int productId, int userId, StockMovementType type, decimal quantity,
+        int? orderId, int? devolutionId, int? transferId, string? reason, Order? order, Devolution? devolution)
+    {
+        // Documento já gravado entra só pelo Id, para o EF não tentar inseri-lo de novo.
+        if (order is { Id: > 0 })
+        {
+            orderId = order.Id;
+            order = null;
+        }
+
+        if (devolution is { Id: > 0 })
+        {
+            devolutionId = devolution.Id;
+            devolution = null;
+        }
+
+        var hasOrder = orderId is not null || order is not null;
+        var hasDevolution = devolutionId is not null || devolution is not null;
+
         if (companyId <= 0)
             return Result<StockMovement>.Fail("O Id da empresa é obrigatório e não pode ser negativo.");
 
@@ -64,7 +110,7 @@ public sealed class StockMovement
         if (decimal.Round(quantity, 3) != quantity)
             return Result<StockMovement>.Fail("A quantidade deve ter no máximo 3 casas decimais.");
 
-        if (type is StockMovementType.Purchase or StockMovementType.Devolution or StockMovementType.TransferIn && quantity < 0)
+        if (type is StockMovementType.Purchase or StockMovementType.Devolution or StockMovementType.TransferIn or StockMovementType.SaleCancellation && quantity < 0)
             return Result<StockMovement>.Fail("A quantidade deve ser positiva para movimentações de entrada.");
 
         if (type is StockMovementType.Sale or StockMovementType.TransferOut && quantity > 0)
@@ -76,16 +122,23 @@ public sealed class StockMovement
         if (reason is not null && reason.Length > 500)
             return Result<StockMovement>.Fail("O motivo não pode ter mais que 500 caracteres.");
 
-        if (type == StockMovementType.Sale && orderId is null)
+        if (type == StockMovementType.Sale && !hasOrder)
             return Result<StockMovement>.Fail("O Id do pedido é obrigatório para vendas.");
 
-        if (type == StockMovementType.Devolution && devolutionId is null)
+        if (type == StockMovementType.SaleCancellation && !hasOrder)
+            return Result<StockMovement>.Fail("O Id do pedido é obrigatório para cancelamentos de venda.");
+
+        if (type == StockMovementType.Devolution && !hasDevolution)
             return Result<StockMovement>.Fail("O Id da devolução é obrigatório para devoluções.");
 
         if (type is StockMovementType.TransferIn or StockMovementType.TransferOut && transferId is null)
             return Result<StockMovement>.Fail("O Id da transferência é obrigatório para transferências.");
 
         return Result<StockMovement>.Ok(new StockMovement(companyId, productId, userId, type, quantity,
-            orderId, devolutionId, transferId, reason));
+            orderId, devolutionId, transferId, reason)
+        {
+            Order = order,
+            Devolution = devolution
+        });
     }
 }

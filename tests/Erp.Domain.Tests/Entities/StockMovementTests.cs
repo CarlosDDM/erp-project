@@ -105,7 +105,7 @@ public sealed class StockMovementTests
 
     [Theory]
     [InlineData(0)]
-    [InlineData(7)]
+    [InlineData(8)]
     public void Create_TipoInvalido_DeveRetornarError(int type)
     {
         var result = StockMovement.Create(1, 1, 1, (StockMovementType)type, 1m);

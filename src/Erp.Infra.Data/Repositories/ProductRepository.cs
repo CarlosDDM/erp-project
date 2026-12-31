@@ -35,6 +35,14 @@ public sealed class ProductRepository : IProductRepository
         return await ListPageAsync(ProductsWithCompanyPrice(company), pageNumber, pageSize, ct);
     }
 
+    public async Task<List<Product>> ListByIdsAsync(IReadOnlyCollection<int> ids, CancellationToken ct = default)
+    {
+        return await _context.Products
+            .AsNoTracking()
+            .Where(x => ids.Contains(x.Id))
+            .ToListAsync(ct);
+    }
+
     public async Task<bool> ExistsBarcodeAsync(string barcode, CancellationToken ct = default)
     {
         return await _context.Products.AnyAsync(x => x.Barcode == barcode, ct);

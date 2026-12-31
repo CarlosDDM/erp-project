@@ -10,6 +10,10 @@ public sealed class StockConfiguration : IEntityTypeConfiguration<Stock>
     {
         builder.ToTable("Stocks");
 
+        // Token de concorrência otimista: mapeia para a coluna de sistema xmin do PostgreSQL.
+        builder.Property<uint>("Version")
+            .IsRowVersion();
+
         builder.HasKey(s => s.Id);
         builder.Property(s => s.Id)
             .ValueGeneratedOnAdd();

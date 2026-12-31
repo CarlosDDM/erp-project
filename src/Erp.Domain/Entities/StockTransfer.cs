@@ -47,7 +47,7 @@ public sealed class StockTransfer
     public Result AddItem(int productId, decimal quantity)
     {
         if (this.Status != StockTransferStatus.Pending)
-            return Result.Fail("Só é possível adicionar itens em transferências pendentes.");
+            return Result.Fail("Só é possível adicionar itens em transferências pendentes.", ErrorType.Conflict);
 
         if (_items.Any(i => i.ProductId == productId))
             return Result.Fail("Produto já adicionado na transferência.");
@@ -65,7 +65,7 @@ public sealed class StockTransfer
     public Result Send()
     {
         if (this.Status != StockTransferStatus.Pending)
-            return Result.Fail("Só é possível enviar transferências pendentes.");
+            return Result.Fail("Só é possível enviar transferências pendentes.", ErrorType.Conflict);
 
         if (_items.Count == 0)
             return Result.Fail("A transferência deve ter pelo menos um item.");
@@ -76,7 +76,7 @@ public sealed class StockTransfer
     public Result Receive()
     {
         if (this.Status != StockTransferStatus.Sent)
-            return Result.Fail("Só é possível receber transferências enviadas.");
+            return Result.Fail("Só é possível receber transferências enviadas.", ErrorType.Conflict);
 
         return ChangeStatus(StockTransferStatus.Received);
     }
@@ -84,7 +84,7 @@ public sealed class StockTransfer
     public Result Cancel()
     {
         if (this.Status != StockTransferStatus.Pending)
-            return Result.Fail("Só é possível cancelar transferências pendentes.");
+            return Result.Fail("Só é possível cancelar transferências pendentes.", ErrorType.Conflict);
 
         return ChangeStatus(StockTransferStatus.Canceled);
     }
