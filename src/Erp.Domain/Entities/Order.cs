@@ -232,6 +232,75 @@ public sealed class Order
         return Result.Ok();
     }
 
+    /// <summary>
+    /// Registra uma devolução pendente, sem efeito no estoque. A alteração de UpdatedAt faz o token de
+    /// concorrência do pedido serializar devoluções e cancelamento simultâneos.
+    /// Exige os itens, as devoluções e os itens destas carregados.
+    /// </summary>
+    public Result<Devolution> AddDevolution(int companyId, int userId, string? reason,
+        IReadOnlyCollection<DevolutionLineInput> items)
+    {
+        if (this.Status != OrderStatus.Approved)
+            return DevolutionFail("Apenas pedidos aprovados aceitam devolução.", ErrorType.Conflict);
+
+        var created = Devolution.CreateForOrder(this.Id, companyId, userId, reason);
+
+        if (created.IsFailure)
+            return created;
+
+        if (items is null || items.Count == 0)
+            return DevolutionFail("A devolução deve ter pelo menos um item.");
+
+        if (items.Any(i => i is null))
+            return DevolutionFail("Item inválido.");
+
+        if (items.Select(i => i.OrderItemId).Distinct().Count() != items.Count)
+            return DevolutionFail("Informe cada item do pedido apenas uma vez.");
+
+        var devolution = created.Value!;
+
+        foreach (var input in items)
+        {
+            var line = _orderItems.FirstOrDefault(i => i.Id == input.OrderItemId);
+
+            if (line is null)
+                return DevolutionFail($"O item {input.OrderItemId} não pertence ao pedido.", ErrorType.NotFound);
+
+            // Pendentes também contam: já reservam parte da linha.
+            var returned = _devolutions
+                .SelectMany(d => d.DevolutionItems)
+                .Where(i => i.OrderItemId == line.Id && i.Status != DevolutionItemStatus.Canceled)
+                .ToList();
+
+            var alreadyReturned = returned.Sum(i => i.Quantity);
+            var returnable = line.Quantity - alreadyReturned;
+
+            if (input.Quantity > returnable)
+                return DevolutionFail(
+                    $"A quantidade do item {line.Id} ultrapassa o que ainda pode ser devolvido: {returnable:0.###}.",
+                    ErrorType.Conflict);
+
+            var item = DevolutionItem.CreateLine(0, line.Id, input.Quantity, input.ReturnToStock, 0);
+
+            if (item.IsFailure)
+                return DevolutionFail(item.Error, item.ErrorType);
+
+            // Calculado sobre o acumulado, para que devolver a linha em partes some exatamente o total dela.
+            var accumulated = decimal.Round(line.Total * (alreadyReturned + input.Quantity) / line.Quantity, 2,
+                MidpointRounding.AwayFromZero);
+
+            item.Value!.SetRefund(Math.Max(0, accumulated - returned.Sum(i => i.RefundAmount)));
+            devolution.AddItem(item.Value!);
+        }
+
+        _devolutions.Add(devolution);
+        this.UpdatedAt = DateTime.UtcNow;
+        return Result<Devolution>.Ok(devolution);
+    }
+
+    private static Result<Devolution> DevolutionFail(string error, ErrorType type = ErrorType.Validation)
+        => Result<Devolution>.Fail(error, type);
+
     private Result EnsurePending() => this.Status == OrderStatus.Pending
         ? Result.Ok()
         : Result.Fail("Apenas pedidos pendentes podem ser alterados.", ErrorType.Conflict);

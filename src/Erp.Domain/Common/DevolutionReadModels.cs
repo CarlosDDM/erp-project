@@ -1,0 +1,30 @@
+using Erp.Domain.Enums;
+
+namespace Erp.Domain.Common;
+
+/// <summary>RefundTotal soma apenas os itens aprovados.</summary>
+public sealed record DevolutionSummary(
+    int Id,
+    int OrderId,
+    int CompanyId,
+    string CompanyName,
+    int UserId,
+    string UserName,
+    string? Reason,
+    decimal RefundTotal,
+    DateTime CreatedAt,
+    DateTime? UpdatedAt);
+
+public sealed record DevolutionItemDetail(
+    int Id,
+    int OrderItemId,
+    int ProductId,
+    string ProductName,
+    string? Barcode,
+    decimal Quantity,
+    bool ReturnToStock,
+    decimal RefundAmount,
+    DevolutionItemStatus Status,
+    DateTime CreatedAt);
+
+public sealed record DevolutionDetail(DevolutionSummary Devolution, IReadOnlyList<DevolutionItemDetail> Items);

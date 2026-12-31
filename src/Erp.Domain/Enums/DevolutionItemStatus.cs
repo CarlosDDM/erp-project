@@ -1,5 +1,8 @@
-﻿namespace Erp.Domain.Enums;
+﻿using System.Text.Json.Serialization;
 
+namespace Erp.Domain.Enums;
+
+[JsonConverter(typeof(JsonStringEnumConverter))]
 public enum DevolutionItemStatus
 {
     Pending = 1,

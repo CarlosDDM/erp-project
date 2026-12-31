@@ -43,6 +43,16 @@ public sealed class ProductRepository : IProductRepository
             .ToListAsync(ct);
     }
 
+    public async Task<List<Product>> ListByIdsIncludingDeletedAsync(IReadOnlyCollection<int> ids,
+        CancellationToken ct = default)
+    {
+        return await _context.Products
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .Where(x => ids.Contains(x.Id))
+            .ToListAsync(ct);
+    }
+
     public async Task<List<Product>> ListForSaleAsync(IReadOnlyCollection<int> ids, IReadOnlyCollection<string> barcodes,
         Company company, CancellationToken ct = default)
     {

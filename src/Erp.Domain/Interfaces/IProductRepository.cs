@@ -14,6 +14,8 @@ public interface IProductRepository
     Task<Product?> FirstOrDefaultByBarcodeAsync(string barcode, Company company, CancellationToken ct = default);
     /// <summary>Produtos não excluídos, em uma única consulta, sem preços.</summary>
     Task<List<Product>> ListByIdsAsync(IReadOnlyCollection<int> ids, CancellationToken ct = default);
+    /// <summary>Inclui os excluídos, para operações sobre vendas já feitas.</summary>
+    Task<List<Product>> ListByIdsIncludingDeletedAsync(IReadOnlyCollection<int> ids, CancellationToken ct = default);
     /// <summary>
     /// Produtos não excluídos com qualquer um dos Ids ou códigos de barras, cada um com o preço
     /// vigente para a empresa, sem consultar produto a produto.

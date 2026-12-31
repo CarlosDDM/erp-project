@@ -283,7 +283,7 @@ public sealed class OrderTests
     public void Cancel_PedidoComDevolucao_SoPermiteSeTodosOsItensCancelados(DevolutionItemStatus status, bool permitido)
     {
         var order = PedidoAprovado();
-        var devolution = Devolution.Create(1, 1).Value!;
+        var devolution = Devolution.Create(1, 1, 1).Value!;
         var item = DevolutionItem.Create(1, 1, 1m).Value!;
         typeof(DevolutionItem).GetProperty(nameof(DevolutionItem.Status))!.SetValue(item, status);
         Lista<DevolutionItem>(devolution, "_devolutionItems").Add(item);

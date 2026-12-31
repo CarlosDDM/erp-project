@@ -40,7 +40,7 @@ public sealed class StockDocumentTests
     [Fact]
     public void CreateForDevolution_DevolucaoSemId_DeveGuardarAInstancia()
     {
-        var devolution = Devolution.Create(1, 1).Value!;
+        var devolution = Devolution.Create(1, 1, 1).Value!;
 
         var movement = StockMovement.CreateForDevolution(1, 1, 1, StockMovementType.Devolution, 1m, devolution).Value!;
 

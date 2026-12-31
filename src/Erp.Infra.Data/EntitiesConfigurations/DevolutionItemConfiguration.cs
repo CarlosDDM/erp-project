@@ -25,6 +25,13 @@ public sealed class DevolutionItemConfiguration : IEntityTypeConfiguration<Devol
             .IsRequired()
             .HasPrecision(18, 3);
 
+        builder.Property(di => di.ReturnToStock)
+            .IsRequired();
+
+        builder.Property(di => di.RefundAmount)
+            .IsRequired()
+            .HasPrecision(18, 2);
+
         builder.Property(di => di.Status)
             .IsRequired()
             .HasConversion<string>()
