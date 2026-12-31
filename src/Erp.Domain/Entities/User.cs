@@ -10,6 +10,7 @@ public sealed class User
     public string HashedPassword { get; private set; } = string.Empty;
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
+    public bool IsDisabled { get; private set; }
 
     private readonly List<UserCompany> _userCompanies = [];
 
@@ -27,27 +28,68 @@ public sealed class User
 
     public static Result<User> Create(string name, string login, string hashedPassword)
     {
-        if (string.IsNullOrWhiteSpace(name) || name.Length > 60)
-            return Result<User>.Fail("O nome deve ter entre 1 e 60 caracteres.");
+        var normalizedLogin = ValidateProfile(name, login);
 
-        var normalizedLogin = login?.Trim().ToLowerInvariant();
+        if (normalizedLogin.IsFailure)
+            return Result<User>.Fail(normalizedLogin.Error);
 
-        if (string.IsNullOrEmpty(normalizedLogin) || normalizedLogin.Length > 60)
-            return Result<User>.Fail("O login deve ter entre 1 e 60 caracteres.");
+        var password = ValidateHashedPassword(hashedPassword);
 
-        if (normalizedLogin.Any(char.IsWhiteSpace))
-            return Result<User>.Fail("O login não pode conter espaços.");
+        if (password.IsFailure)
+            return Result<User>.Fail(password.Error);
 
-        if (string.IsNullOrWhiteSpace(hashedPassword) || hashedPassword.Length > 255)
-            return Result<User>.Fail("A senha é obrigatória e não pode ter mais de 255 caracteres.");
+        return Result<User>.Ok(new User(name, normalizedLogin.Value!, hashedPassword));
+    }
 
-        return Result<User>.Ok(new User(name, normalizedLogin, hashedPassword));
+    public Result Update(string name, string login)
+    {
+        var normalizedLogin = ValidateProfile(name, login);
+
+        if (normalizedLogin.IsFailure)
+            return Result.Fail(normalizedLogin.Error);
+
+        this.Name = name;
+        this.Login = normalizedLogin.Value!;
+        this.UpdatedAt = DateTime.UtcNow;
+        return Result.Ok();
+    }
+
+    public Result ChangePassword(string hashedPassword)
+    {
+        var password = ValidateHashedPassword(hashedPassword);
+
+        if (password.IsFailure)
+            return password;
+
+        this.HashedPassword = hashedPassword;
+        this.UpdatedAt = DateTime.UtcNow;
+        return Result.Ok();
+    }
+
+    public Result Disable()
+    {
+        if (this.IsDisabled)
+            return Result.Fail("Usuário já desabilitado.");
+
+        this.IsDisabled = true;
+        this.UpdatedAt = DateTime.UtcNow;
+        return Result.Ok();
+    }
+
+    public Result Enable()
+    {
+        if (!this.IsDisabled)
+            return Result.Fail("Usuário já habilitado.");
+
+        this.IsDisabled = false;
+        this.UpdatedAt = DateTime.UtcNow;
+        return Result.Ok();
     }
 
     public Result AddCompany(int companyId, int roleId)
     {
         if (_userCompanies.Any(uc => uc.CompanyId == companyId))
-            return Result.Fail("Usuário já vinculado a esta empresa.");
+            return Result.Fail("Usuário já vinculado a esta empresa.", ErrorType.Conflict);
 
         var userCompany = UserCompany.CreateForUser(this.Id, companyId, roleId);
 
@@ -59,18 +101,58 @@ public sealed class User
         return Result.Ok();
     }
 
+    public Result ChangeRole(int companyId, int roleId)
+    {
+        var userCompany = _userCompanies.FirstOrDefault(uc => uc.CompanyId == companyId);
+
+        if (userCompany is null)
+            return Result.Fail("Usuário não está vinculado a esta empresa.", ErrorType.NotFound);
+
+        var changed = userCompany.ChangeRole(roleId);
+
+        if (changed.IsSuccess)
+            this.UpdatedAt = DateTime.UtcNow;
+
+        return changed;
+    }
+
     public Result RemoveCompany(int companyId)
     {
         var userCompany = _userCompanies.FirstOrDefault(uc => uc.CompanyId == companyId);
 
         if (userCompany is null)
-            return Result.Fail("Usuário não está vinculado a esta empresa.");
+            return Result.Fail("Usuário não está vinculado a esta empresa.", ErrorType.NotFound);
 
         if (_userCompanies.Count == 1)
             return Result.Fail("O usuário deve estar vinculado a pelo menos uma empresa.");
 
         _userCompanies.Remove(userCompany);
         this.UpdatedAt = DateTime.UtcNow;
+        return Result.Ok();
+    }
+
+    /// <summary>Valida nome e login e devolve o login normalizado.</summary>
+    private static Result<string> ValidateProfile(string name, string login)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 60)
+            return Result<string>.Fail("O nome deve ter entre 1 e 60 caracteres.");
+
+        var normalizedLogin = login?.Trim().ToLowerInvariant();
+
+        if (string.IsNullOrEmpty(normalizedLogin) || normalizedLogin.Length > 60)
+            return Result<string>.Fail("O login deve ter entre 1 e 60 caracteres.");
+
+        if (normalizedLogin.Any(char.IsWhiteSpace))
+            return Result<string>.Fail("O login não pode conter espaços.");
+
+        return Result<string>.Ok(normalizedLogin);
+    }
+
+    private static Result ValidateHashedPassword(string hashedPassword)
+    {
+        if (string.IsNullOrWhiteSpace(hashedPassword) || hashedPassword.Length > 255)
+            return Result.Fail("A senha é obrigatória e não pode ter mais de 255 caracteres.");
+
         return Result.Ok();
     }
 }

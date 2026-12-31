@@ -18,6 +18,10 @@ public sealed class RoleConfiguration : IEntityTypeConfiguration<Role>
             .IsRequired()
             .HasMaxLength(30);
 
+        builder.HasIndex(r => r.Type)
+            .IsUnique()
+            .HasDatabaseName("IX_Roles_Type");
+
         builder.HasMany(r => r.UserCompanies)
             .WithOne()
             .HasForeignKey(uc => uc.RoleId)

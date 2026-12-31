@@ -8,6 +8,7 @@ using Erp.Application.Services;
 using Erp.Domain.Interfaces;
 using Erp.Infra.Data.Context;
 using Erp.Infra.Data.Repositories;
+using Erp.Infra.Data.Security;
 using Erp.Infra.Data.Storage;
 
 namespace Erp.Infra.Ioc;
@@ -42,7 +43,10 @@ public static class DependencyInjection
         });
 
         services.AddSingleton<IBrazilianUtils, BrazilianUtilsService>();
+        services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IRoleRepository, RoleRepository>();
+        services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<ICompanyRepository, CompanyRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<ISellingPriceRepository, SellingPriceRepository>();

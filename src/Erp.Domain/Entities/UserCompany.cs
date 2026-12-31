@@ -43,6 +43,16 @@ public sealed class UserCompany
         return Result<UserCompany>.Ok(new UserCompany(userId, companyId, roleId));
     }
 
+    internal Result ChangeRole(int roleId)
+    {
+        var validation = ValidateLink(this.CompanyId, roleId);
+
+        if (validation.IsSuccess)
+            this.RoleId = roleId;
+
+        return validation;
+    }
+
     private static Result ValidateLink(int companyId, int roleId)
     {
         if (companyId <= 0)

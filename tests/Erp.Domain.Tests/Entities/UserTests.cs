@@ -169,4 +169,97 @@ public sealed class UserTests
 
         AssertFalhaSemAlterarEstado(user, () => user.RemoveCompany(1), "O usuário deve estar vinculado a pelo menos uma empresa.");
     }
+
+    [Fact]
+    public void Update_DadosValidos_DeveNormalizarLogin()
+    {
+        var user = CriarUser();
+
+        var result = user.Update("Daniel", "  Daniel.C ");
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal("Daniel", user.Name);
+        Assert.Equal("daniel.c", user.Login);
+        Assert.NotNull(user.UpdatedAt);
+    }
+
+    [Theory]
+    [InlineData("", "login", "O nome deve ter entre 1 e 60 caracteres.")]
+    [InlineData("Daniel", " ", "O login deve ter entre 1 e 60 caracteres.")]
+    [InlineData("Daniel", "da niel", "O login não pode conter espaços.")]
+    public void Update_DadosInvalidos_NaoDeveAlterar(string name, string login, string erro)
+    {
+        var user = CriarUser();
+
+        AssertFalhaSemAlterarEstado(user, () => user.Update(name, login), erro);
+        Assert.Equal("Carlos", user.Name);
+        Assert.Equal("carlos", user.Login);
+    }
+
+    [Fact]
+    public void ChangePassword_HashValido_DeveTrocar()
+    {
+        var user = CriarUser();
+
+        Assert.True(user.ChangePassword("novo").IsSuccess);
+        Assert.Equal("novo", user.HashedPassword);
+        Assert.NotNull(user.UpdatedAt);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(" ")]
+    public void ChangePassword_HashVazio_NaoDeveAlterar(string? hash)
+    {
+        var user = CriarUser();
+
+        AssertFalhaSemAlterarEstado(user, () => user.ChangePassword(hash!), "A senha é obrigatória e não pode ter mais de 255 caracteres.");
+        Assert.Equal("hash", user.HashedPassword);
+    }
+
+    [Fact]
+    public void DisableEnable_DeveAlternarEImpedirRepeticao()
+    {
+        var user = CriarUser();
+        Assert.False(user.IsDisabled);
+
+        AssertFalhaSemAlterarEstado(user, user.Enable, "Usuário já habilitado.");
+        Assert.True(user.Disable().IsSuccess);
+        Assert.True(user.IsDisabled);
+        AssertFalhaSemAlterarEstado(user, user.Disable, "Usuário já desabilitado.");
+        Assert.True(user.Enable().IsSuccess);
+        Assert.False(user.IsDisabled);
+    }
+
+    [Fact]
+    public void ChangeRole_VinculoExistente_DeveTrocarPerfil()
+    {
+        var user = CriarUser();
+        user.AddCompany(1, 2);
+
+        var result = user.ChangeRole(1, 5);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(5, Assert.Single(user.UserCompanies).RoleId);
+    }
+
+    [Fact]
+    public void ChangeRole_SemVinculo_DeveRetornarNotFound()
+    {
+        var user = CriarUser();
+        user.AddCompany(1, 2);
+
+        AssertFalhaSemAlterarEstado(user, () => user.ChangeRole(9, 5), "Usuário não está vinculado a esta empresa.");
+        Assert.Equal(ErrorType.NotFound, user.ChangeRole(9, 5).ErrorType);
+    }
+
+    [Fact]
+    public void ChangeRole_PerfilInvalido_NaoDeveAlterar()
+    {
+        var user = CriarUser();
+        user.AddCompany(1, 2);
+
+        AssertFalhaSemAlterarEstado(user, () => user.ChangeRole(1, 0), "O Id do perfil é obrigatório e não pode ser negativo.");
+        Assert.Equal(2, Assert.Single(user.UserCompanies).RoleId);
+    }
 }
