@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Erp.Application.Interfaces;
+using Erp.Application.Services;
 using Erp.Domain.Interfaces;
 using Erp.Infra.Data.Context;
 using Erp.Infra.Data.Repositories;
@@ -40,6 +41,7 @@ public static class DependencyInjection
                 s3Config);
         });
 
+        services.AddSingleton<IBrazilianUtils, BrazilianUtilsService>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<ICompanyRepository, CompanyRepository>();
         services.AddScoped<IProductRepository, ProductRepository>();

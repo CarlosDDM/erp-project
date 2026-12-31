@@ -63,4 +63,12 @@ public sealed class BrazilianUtilsServiceTests
     {
         Assert.False(_service.Cnpj(cnpj));
     }
+
+    [Theory]
+    [InlineData(" 12.abc.345/01de-35 ", "12ABC34501DE35")]
+    [InlineData("11 222 333 0001 81", "11222333000181")]
+    public void NormalizeCnpj_ComMascaraEEspacos_DeveRetornarSomenteCaracteres(string cnpj, string esperado)
+    {
+        Assert.Equal(esperado, _service.NormalizeCnpj(cnpj));
+    }
 }

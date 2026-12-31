@@ -17,7 +17,8 @@ public sealed class BrazilianUtilsService : IBrazilianUtils
     /// </summary>
     public bool Cnpj(string cnpj)
     {
-        if (string.IsNullOrWhiteSpace(cnpj))
+        // Espaços só são aceitos nas pontas; quem recebe entrada livre normaliza antes de validar.
+        if (string.IsNullOrWhiteSpace(cnpj) || cnpj.Trim().Any(char.IsWhiteSpace))
             return false;
 
         var normalized = NormalizeCnpj(cnpj);
@@ -43,10 +44,9 @@ public sealed class BrazilianUtilsService : IBrazilianUtils
         return normalized[12] - '0' == firstDigit && normalized[13] - '0' == secondDigit;
     }
 
-    private static string NormalizeCnpj(string cnpj) =>
+    public string NormalizeCnpj(string cnpj) =>
         new(cnpj
-            .Trim()
-            .Where(c => c is not ('.' or '/' or '-'))
+            .Where(c => c is not ('.' or '/' or '-') && !char.IsWhiteSpace(c))
             .Select(char.ToUpperInvariant)
             .ToArray());
 

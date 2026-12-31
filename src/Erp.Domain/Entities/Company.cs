@@ -99,7 +99,7 @@ public sealed class Company
     public static Result ValidateParent(Company? parent)
     {
         if (parent is null)
-            return Result.Fail("Empresa matriz não encontrada.");
+            return Result.Fail("Empresa matriz não encontrada.", ErrorType.NotFound);
 
         if (parent.Type != CompanyType.Matriz)
             return Result.Fail("A empresa vinculada deve ser uma matriz.");
@@ -129,6 +129,17 @@ public sealed class Company
         this.StateRegistration = stateRegistration;
         this.TaxRegime = taxRegime;
         this.Address = address;
+        this.UpdatedAt = DateTime.UtcNow;
+
+        return Result.Ok();
+    }
+
+    public Result EnableCompany()
+    {
+        if (!this.IsDisabled)
+            return Result.Fail("Company já habilitada.");
+
+        this.IsDisabled = false;
         this.UpdatedAt = DateTime.UtcNow;
 
         return Result.Ok();

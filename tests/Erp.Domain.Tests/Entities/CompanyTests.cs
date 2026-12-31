@@ -492,4 +492,33 @@ public sealed class CompanyTests
         Assert.Equal("O endereço é obrigatório.", result.Error);
         AssertSemDadosFiscais(company);
     }
+
+    [Fact]
+    public void EnableCompany_ComCompanyDesabilitada_DeveHabilitarCompany()
+    {
+        var company = CriarCompanyValido();
+        company.DisableCompany();
+
+        var result = company.EnableCompany();
+
+        Assert.True(result.IsSuccess);
+        Assert.False(company.IsDisabled);
+        Assert.NotNull(company.UpdatedAt);
+    }
+
+    [Fact]
+    public void EnableCompany_ComCompanyHabilitada_DeveRetornarError()
+    {
+        var result = CriarCompanyValido().EnableCompany();
+
+        Assert.True(result.IsFailure);
+    }
+
+    [Fact]
+    public void ValidateParent_Nulo_DeveRetornarNotFound()
+    {
+        var result = Company.ValidateParent(null);
+
+        Assert.Equal(Erp.Domain.Common.ErrorType.NotFound, result.ErrorType);
+    }
 }
