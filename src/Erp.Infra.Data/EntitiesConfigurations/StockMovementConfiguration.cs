@@ -38,6 +38,8 @@ public sealed class StockMovementConfiguration : IEntityTypeConfiguration<StockM
 
         builder.Property(m => m.TransferId);
 
+        builder.Property(m => m.PurchasingId);
+
         builder.Property(m => m.Reason)
             .HasMaxLength(500);
 
@@ -46,6 +48,9 @@ public sealed class StockMovementConfiguration : IEntityTypeConfiguration<StockM
 
         builder.HasIndex(m => new { m.CompanyId, m.ProductId, m.CreatedAt })
             .HasDatabaseName("IX_StockMovements_CompanyId_ProductId_CreatedAt");
+
+        builder.HasIndex(m => m.PurchasingId)
+            .HasDatabaseName("IX_StockMovements_PurchasingId");
 
         builder.HasOne<Company>()
             .WithMany()
@@ -70,6 +75,11 @@ public sealed class StockMovementConfiguration : IEntityTypeConfiguration<StockM
         builder.HasOne(m => m.Devolution)
             .WithMany()
             .HasForeignKey(m => m.DevolutionId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder.HasOne(m => m.Purchasing)
+            .WithMany()
+            .HasForeignKey(m => m.PurchasingId)
             .OnDelete(DeleteBehavior.NoAction);
 
         builder.HasOne<StockTransfer>()

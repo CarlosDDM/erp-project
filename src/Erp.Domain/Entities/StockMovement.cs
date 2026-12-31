@@ -14,6 +14,7 @@ public sealed class StockMovement
     public int? OrderId { get; private set; }
     public int? DevolutionId { get; private set; }
     public int? TransferId { get; private set; }
+    public int? PurchasingId { get; private set; }
     public string? Reason { get; private set; }
     public DateTime CreatedAt { get; private set; }
 
@@ -22,6 +23,9 @@ public sealed class StockMovement
 
     /// <summary>Preenchida quando a devolução é gravada junto com a movimentação.</summary>
     public Devolution? Devolution { get; private set; }
+
+    /// <summary>Preenchida quando a compra é gravada junto com a movimentação.</summary>
+    public SupplierPurchasing? Purchasing { get; private set; }
 
     private StockMovement() { }
 
@@ -42,7 +46,7 @@ public sealed class StockMovement
 
     public static Result<StockMovement> Create(int companyId, int productId, int userId, StockMovementType type, decimal quantity,
         int? orderId = null, int? devolutionId = null, int? transferId = null, string? reason = null)
-        => Build(companyId, productId, userId, type, quantity, orderId, devolutionId, transferId, reason, null, null);
+        => Build(companyId, productId, userId, type, quantity, orderId, devolutionId, transferId, reason, null, null, null);
 
     /// <summary>Cria a movimentação de um pedido que pode ainda não ter Id (gravado na mesma transação).</summary>
     public static Result<StockMovement> CreateForOrder(int companyId, int productId, int userId, StockMovementType type,
@@ -51,7 +55,7 @@ public sealed class StockMovement
         if (order is null)
             return Result<StockMovement>.Fail("O pedido é obrigatório.");
 
-        return Build(companyId, productId, userId, type, quantity, null, null, null, reason, order, null);
+        return Build(companyId, productId, userId, type, quantity, null, null, null, reason, order, null, null);
     }
 
     /// <summary>Cria a movimentação de uma devolução que pode ainda não ter Id (gravada na mesma transação).</summary>
@@ -61,11 +65,22 @@ public sealed class StockMovement
         if (devolution is null)
             return Result<StockMovement>.Fail("A devolução é obrigatória.");
 
-        return Build(companyId, productId, userId, type, quantity, null, null, null, reason, null, devolution);
+        return Build(companyId, productId, userId, type, quantity, null, null, null, reason, null, devolution, null);
+    }
+
+    /// <summary>Cria a movimentação de uma compra que pode ainda não ter Id (gravada na mesma transação).</summary>
+    public static Result<StockMovement> CreateForPurchasing(int companyId, int productId, int userId, StockMovementType type,
+        decimal quantity, SupplierPurchasing purchasing, string? reason = null)
+    {
+        if (purchasing is null)
+            return Result<StockMovement>.Fail("A compra é obrigatória.");
+
+        return Build(companyId, productId, userId, type, quantity, null, null, null, reason, null, null, purchasing);
     }
 
     private static Result<StockMovement> Build(int companyId, int productId, int userId, StockMovementType type, decimal quantity,
-        int? orderId, int? devolutionId, int? transferId, string? reason, Order? order, Devolution? devolution)
+        int? orderId, int? devolutionId, int? transferId, string? reason, Order? order, Devolution? devolution,
+        SupplierPurchasing? purchasing)
     {
         // Documento já gravado entra só pelo Id, para o EF não tentar inseri-lo de novo.
         if (order is { Id: > 0 })
@@ -78,6 +93,14 @@ public sealed class StockMovement
         {
             devolutionId = devolution.Id;
             devolution = null;
+        }
+
+        int? purchasingId = null;
+
+        if (purchasing is { Id: > 0 })
+        {
+            purchasingId = purchasing.Id;
+            purchasing = null;
         }
 
         var hasOrder = orderId is not null || order is not null;
@@ -138,7 +161,9 @@ public sealed class StockMovement
             orderId, devolutionId, transferId, reason)
         {
             Order = order,
-            Devolution = devolution
+            Devolution = devolution,
+            PurchasingId = purchasingId,
+            Purchasing = purchasing
         });
     }
 }

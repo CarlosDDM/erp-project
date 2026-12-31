@@ -86,6 +86,16 @@ public sealed class StockLedgerTests
     }
 
     [Fact]
+    public async Task Apply_CompraAindaSemId_DeveLigarMovimentacaoAInstancia()
+    {
+        var purchasing = SupplierPurchasing.Create(1, 1, 1, 1, 2m, 5m).Value!;
+
+        await _ledger.ApplyAsync(new StockChange(1, 1, 1, StockMovementType.Purchase, 2m) { Purchasing = purchasing });
+
+        Assert.Same(purchasing, Assert.Single(_repository.Movements).Purchasing);
+    }
+
+    [Fact]
     public async Task Apply_PedidoAindaSemId_DeveLigarMovimentacaoAInstancia()
     {
         _repository.Com(1, 1, 10m);

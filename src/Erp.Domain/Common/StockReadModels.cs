@@ -28,6 +28,7 @@ public sealed record StockMovementDetail(
     int? OrderId,
     int? DevolutionId,
     int? TransferId,
+    int? PurchasingId,
     string? Reason,
     DateTime CreatedAt);
 

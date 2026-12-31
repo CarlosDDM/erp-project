@@ -33,7 +33,7 @@ public sealed class FindAllStockHandlerTests
     public async Task Handle_Movimentacoes_DeveConverterDatasParaUtc()
     {
         var movement = new StockMovementDetail(1, 1, "Matriz", 2, "Arroz", 3, "Carlos", StockMovementType.Adjustment,
-            1m, null, null, null, "Inventário", DateTime.UtcNow);
+            1m, null, null, null, null, "Inventário", DateTime.UtcNow);
         _repository.ListMovementsAsync(default, default).ReturnsForAnyArgs(new PagedResult<StockMovementDetail>([movement], 1, 30, 1));
         var from = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.FromHours(-3));
 

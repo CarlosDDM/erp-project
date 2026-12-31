@@ -94,6 +94,10 @@ public sealed class StockLedger : IStockLedger
             return StockMovement.CreateForDevolution(change.CompanyId, change.ProductId, change.UserId, change.Type,
                 change.Quantity, change.Devolution, change.Reason);
 
+        if (change.Purchasing is not null)
+            return StockMovement.CreateForPurchasing(change.CompanyId, change.ProductId, change.UserId, change.Type,
+                change.Quantity, change.Purchasing, change.Reason);
+
         return StockMovement.Create(change.CompanyId, change.ProductId, change.UserId, change.Type, change.Quantity,
             change.OrderId, change.DevolutionId, change.TransferId, change.Reason);
     }

@@ -153,4 +153,39 @@ public sealed class StockMovementTests
         Assert.True(result.IsFailure);
         Assert.Equal("O motivo não pode ter mais que 500 caracteres.", result.Error);
     }
+
+    private static SupplierPurchasing Compra() => SupplierPurchasing.Create(1, 1, 1, 1, 2m, 5m).Value!;
+
+    [Fact]
+    public void CreateForPurchasing_CompraSemId_DeveLigarAInstancia()
+    {
+        var purchasing = Compra();
+
+        var result = StockMovement.CreateForPurchasing(1, 1, 1, StockMovementType.Purchase, 2m, purchasing);
+
+        Assert.True(result.IsSuccess, result.Error);
+        Assert.Same(purchasing, result.Value!.Purchasing);
+        Assert.Null(result.Value.PurchasingId);
+    }
+
+    [Fact]
+    public void CreateForPurchasing_CompraGravada_DeveUsarSomenteOId()
+    {
+        var purchasing = Compra();
+        typeof(SupplierPurchasing).GetProperty(nameof(SupplierPurchasing.Id))!.SetValue(purchasing, 7);
+
+        var result = StockMovement.CreateForPurchasing(1, 1, 1, StockMovementType.Purchase, 2m, purchasing);
+
+        Assert.Equal(7, result.Value!.PurchasingId);
+        Assert.Null(result.Value.Purchasing);
+    }
+
+    [Fact]
+    public void CreateForPurchasing_SemCompra_DeveRetornarError()
+    {
+        var result = StockMovement.CreateForPurchasing(1, 1, 1, StockMovementType.Purchase, 2m, null!);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("A compra é obrigatória.", result.Error);
+    }
 }

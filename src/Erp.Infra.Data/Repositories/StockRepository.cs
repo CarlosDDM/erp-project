@@ -128,7 +128,7 @@ public sealed class StockRepository : IStockRepository
             orderby movement.CreatedAt descending, movement.Id descending
             select new StockMovementDetail(movement.Id, company.Id, company.Name, product.Id, product.Name, user.Id, user.Name,
                 movement.Type, movement.Quantity, movement.OrderId, movement.DevolutionId, movement.TransferId,
-                movement.Reason, movement.CreatedAt);
+                movement.PurchasingId, movement.Reason, movement.CreatedAt);
 
         return await PaginationHelper.CreatePaginationResponseAsync(query, pageNumber, pageSize, ct);
     }

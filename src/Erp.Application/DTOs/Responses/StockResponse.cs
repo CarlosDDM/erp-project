@@ -46,6 +46,7 @@ public sealed record StockMovementResponse(
     int? OrderId,
     int? DevolutionId,
     int? TransferId,
+    int? PurchasingId,
     string? Reason,
     DateTime CreatedAt
 )
@@ -63,6 +64,7 @@ public sealed record StockMovementResponse(
         movement.OrderId,
         movement.DevolutionId,
         movement.TransferId,
+        movement.PurchasingId,
         movement.Reason,
         movement.CreatedAt);
 }

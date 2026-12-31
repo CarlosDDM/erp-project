@@ -12,6 +12,7 @@ public sealed record StockChange(int CompanyId, int ProductId, int UserId, Stock
 {
     public Order? Order { get; init; }
     public Devolution? Devolution { get; init; }
+    public SupplierPurchasing? Purchasing { get; init; }
     public int? OrderId { get; init; }
     public int? DevolutionId { get; init; }
     public int? TransferId { get; init; }
