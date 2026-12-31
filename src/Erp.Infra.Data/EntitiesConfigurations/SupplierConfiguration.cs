@@ -30,6 +30,9 @@ public sealed class SupplierConfiguration : IEntityTypeConfiguration<Supplier>
             .IsRequired()
             .HasMaxLength(150);
 
+        builder.Property(s => s.IsDisabled)
+            .HasDefaultValue(false);
+
         builder.Property(s => s.CreatedAt)
             .IsRequired();
 

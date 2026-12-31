@@ -1,4 +1,3 @@
-using Erp.Application.Interfaces;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Enums;
@@ -8,19 +7,6 @@ namespace Erp.Application.Commands.Companies;
 
 internal static class CompanyRules
 {
-    /// <summary>Devolve o CNPJ normalizado e validado, ou null quando não informado.</summary>
-    public static Result<string?> ParseCnpj(this IBrazilianUtils utils, string? cnpj)
-    {
-        if (string.IsNullOrWhiteSpace(cnpj))
-            return Result<string?>.Ok(null);
-
-        var normalized = utils.NormalizeCnpj(cnpj);
-
-        return utils.Cnpj(normalized)
-            ? Result<string?>.Ok(normalized)
-            : Result<string?>.Fail("CNPJ inválido.");
-    }
-
     /// <summary>Uma filial exige uma matriz existente e ativa.</summary>
     public static async Task<Result> ValidateParentAsync(
         this ICompanyRepository repository, CompanyType type, int? parentCompanyId, CancellationToken ct)
