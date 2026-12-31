@@ -14,6 +14,9 @@ public sealed class SupplierPurchasingConfiguration : IEntityTypeConfiguration<S
         builder.Property(sp => sp.Id)
             .ValueGeneratedOnAdd();
 
+        builder.Property(sp => sp.CompanyId)
+            .IsRequired();
+
         builder.Property(sp => sp.SupplierId)
             .IsRequired();
 
@@ -32,5 +35,13 @@ public sealed class SupplierPurchasingConfiguration : IEntityTypeConfiguration<S
 
         builder.HasIndex(sp => new { sp.ProductId, sp.CreatedAt })
             .HasDatabaseName("IX_SuppliersPurchasing_ProductId_CreatedAt");
+
+        builder.HasIndex(sp => new { sp.CompanyId, sp.CreatedAt })
+            .HasDatabaseName("IX_SuppliersPurchasing_CompanyId_CreatedAt");
+
+        builder.HasOne<Company>()
+            .WithMany()
+            .HasForeignKey(sp => sp.CompanyId)
+            .OnDelete(DeleteBehavior.NoAction);
     }
 }

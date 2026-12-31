@@ -7,7 +7,7 @@ public sealed class OrderItem
     public int Id { get; private set; }
     public int OrderId { get; private set; }
     public int ProductId { get; private set; }
-    public int Quantity { get; private set; }
+    public decimal Quantity { get; private set; }
     public decimal UnitPrice { get; private set; }
     public decimal Discount { get; private set; }
     public DateTime CreatedAt { get; private set; }
@@ -15,7 +15,9 @@ public sealed class OrderItem
     private readonly List<DevolutionItem> _devolutionItems = [];
     public IReadOnlyCollection<DevolutionItem> DevolutionItems => _devolutionItems.AsReadOnly();
 
-    private OrderItem(int orderId, int productId, int quantity, decimal unitPrice, decimal discount)
+    private OrderItem() { }
+
+    private OrderItem(int orderId, int productId, decimal quantity, decimal unitPrice, decimal discount)
     {
         this.OrderId = orderId;
         this.ProductId = productId;
@@ -25,7 +27,7 @@ public sealed class OrderItem
         this.CreatedAt = DateTime.UtcNow;
     }
 
-    public static Result<OrderItem> Create(int orderId, int productId, int quantity, decimal unitPrice, decimal discount)
+    public static Result<OrderItem> Create(int orderId, int productId, decimal quantity, decimal unitPrice, decimal discount)
     {
         if (orderId <= 0)
             return Result<OrderItem>.Fail("OrderId não pode ser negativo ou menor que zero");
@@ -35,6 +37,9 @@ public sealed class OrderItem
 
         if (quantity <= 0)
             return Result<OrderItem>.Fail("Quantity precisa ser um valor positivo.");
+
+        if (decimal.Round(quantity, 3) != quantity)
+            return Result<OrderItem>.Fail("Quantity deve ter no máximo 3 casas decimais.");
 
         if (unitPrice < 0)
             return Result<OrderItem>.Fail("UnitPrice precisa ser um valor positivo.");

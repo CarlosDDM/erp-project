@@ -15,6 +15,9 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(o => o.Id)
             .ValueGeneratedOnAdd();
 
+        builder.Property(o => o.CompanyId)
+            .IsRequired();
+
         builder.Property(o => o.UserId)
             .IsRequired();
 
@@ -37,6 +40,14 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
 
         builder.HasIndex(o => new { o.Status, o.CreatedAt })
             .HasDatabaseName("IX_Orders_Status_CreatedAt");
+
+        builder.HasIndex(o => new { o.CompanyId, o.CreatedAt })
+            .HasDatabaseName("IX_Orders_CompanyId_CreatedAt");
+
+        builder.HasOne<Company>()
+            .WithMany()
+            .HasForeignKey(o => o.CompanyId)
+            .OnDelete(DeleteBehavior.NoAction);
 
         builder.HasOne<User>()
             .WithMany()

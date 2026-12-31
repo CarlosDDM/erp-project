@@ -22,7 +22,8 @@ public sealed class DevolutionItemConfiguration : IEntityTypeConfiguration<Devol
             .IsRequired();
 
         builder.Property(di => di.Quantity)
-            .IsRequired();
+            .IsRequired()
+            .HasPrecision(18, 3);
 
         builder.Property(di => di.Status)
             .IsRequired()

@@ -18,6 +18,9 @@ public sealed class DevolutionConfiguration : IEntityTypeConfiguration<Devolutio
         builder.Property(d => d.OrderId)
             .IsRequired();
 
+        builder.Property(d => d.CompanyId)
+            .IsRequired();
+
         builder.Property(d => d.Reason)
             .HasMaxLength(500);
 
@@ -31,6 +34,14 @@ public sealed class DevolutionConfiguration : IEntityTypeConfiguration<Devolutio
 
         builder.HasIndex(d => new { d.OrderId, d.CreatedAt })
             .HasDatabaseName("IX_Devolutions_OrderId_CreatedAt");
+
+        builder.HasIndex(d => new { d.CompanyId, d.CreatedAt })
+            .HasDatabaseName("IX_Devolutions_CompanyId_CreatedAt");
+
+        builder.HasOne<Company>()
+            .WithMany()
+            .HasForeignKey(d => d.CompanyId)
+            .OnDelete(DeleteBehavior.NoAction);
 
         builder.HasMany(d => d.DevolutionItems)
             .WithOne()

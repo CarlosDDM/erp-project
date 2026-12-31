@@ -21,7 +21,8 @@ public sealed class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
             .IsRequired();
 
         builder.Property(oi => oi.Quantity)
-            .IsRequired();
+            .IsRequired()
+            .HasPrecision(18, 3);
 
         builder.Property(oi => oi.UnitPrice)
             .IsRequired()
