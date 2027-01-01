@@ -24,7 +24,7 @@ public sealed class CreateCategoryHandler : IRequestHandler<CreateCategoryComman
     {
         _logger.LogInformation("Criando a categoria {Name}", command.Name);
 
-        var parent = await _repository.FindOptionalAsync(command.ParentId, ct);
+        var parent = await _repository.FindOptionalAsync(command.ParentCategoryId, ct);
 
         if (parent.IsFailure)
             return Fail(parent);
@@ -35,7 +35,7 @@ public sealed class CreateCategoryHandler : IRequestHandler<CreateCategoryComman
             return Fail(created);
 
         var category = created.Value!;
-        var available = await _repository.ValidateNameAvailableAsync(category.Name, category.ParentId, null, ct);
+        var available = await _repository.ValidateNameAvailableAsync(category.Name, category.ParentCategoryId, null, ct);
 
         if (available.IsFailure)
             return Fail(available);

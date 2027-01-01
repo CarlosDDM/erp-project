@@ -16,7 +16,7 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101141727_AddReportIndex";
+    public override string LastMigrationId => "20270101143618_RenameCategoryParent";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -205,7 +205,7 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(80)
                     .HasColumnType("character varying(80)");
 
-                b.Property<int?>("ParentId")
+                b.Property<int?>("ParentCategoryId")
                     .HasColumnType("integer");
 
                 b.Property<DateTime?>("UpdatedAt")
@@ -215,12 +215,12 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("Name")
                     .IsUnique()
-                    .HasDatabaseName("IX_Categories_Name_Department")
-                    .HasFilter("\"ParentId\" IS NULL");
+                    .HasDatabaseName("IX_Categories_Name")
+                    .HasFilter("\"ParentCategoryId\" IS NULL");
 
-                b.HasIndex("ParentId", "Name")
+                b.HasIndex("ParentCategoryId", "Name")
                     .IsUnique()
-                    .HasDatabaseName("IX_Categories_ParentId_Name");
+                    .HasDatabaseName("IX_Categories_ParentCategoryId_Name");
 
                 b.ToTable("Categories");
             });
@@ -1114,7 +1114,7 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("Erp.Domain.Entities.Category", null)
                     .WithMany()
-                    .HasForeignKey("ParentId")
+                    .HasForeignKey("ParentCategoryId")
                     .OnDelete(DeleteBehavior.NoAction);
             });
 

@@ -28,7 +28,7 @@ public sealed class UpdateCategoryHandler : IRequestHandler<UpdateCategoryComman
         if (category is null)
             return Fail(CategoryRules.NotFound(command.Id));
 
-        var parent = await _repository.FindOptionalAsync(command.ParentId, ct);
+        var parent = await _repository.FindOptionalAsync(command.ParentCategoryId, ct);
 
         if (parent.IsFailure)
             return Fail(parent);
@@ -38,7 +38,7 @@ public sealed class UpdateCategoryHandler : IRequestHandler<UpdateCategoryComman
         if (updated.IsFailure)
             return Fail(updated);
 
-        var available = await _repository.ValidateNameAvailableAsync(category.Name, category.ParentId, category.Id, ct);
+        var available = await _repository.ValidateNameAvailableAsync(category.Name, category.ParentCategoryId, category.Id, ct);
 
         if (available.IsFailure)
             return Fail(available);

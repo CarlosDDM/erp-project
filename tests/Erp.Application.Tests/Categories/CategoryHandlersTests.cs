@@ -26,9 +26,9 @@ public sealed class CategoryHandlersTests
         _repository.FindForUpdateAsync(1, Arg.Any<CancellationToken>()).Returns(_departamento);
     }
 
-    private Task<Result<CategoryResponse>> Criar(int? parentId)
+    private Task<Result<CategoryResponse>> Criar(int? parentCategoryId)
         => new CreateCategoryHandler(_repository, _unitOfWork, NullLogger<CreateCategoryHandler>.Instance)
-            .Handle(new CreateCategoryCommand("Bebidas", parentId), default);
+            .Handle(new CreateCategoryCommand("Bebidas", parentCategoryId), default);
 
     private Task<Result> Excluir(int id)
         => new DeleteCategoryHandler(_repository, _unitOfWork, NullLogger<DeleteCategoryHandler>.Instance)

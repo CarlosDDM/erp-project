@@ -10,7 +10,7 @@ public interface ICategoryRepository
     Task<Category?> FindForUpdateAsync(int id, CancellationToken ct = default);
 
     /// <summary>Compara sem diferenciar maiúsculas, apenas entre os que têm o mesmo pai.</summary>
-    Task<bool> NameExistsAsync(string name, int? parentId, int? ignoreCategoryId = null, CancellationToken ct = default);
+    Task<bool> NameExistsAsync(string name, int? parentCategoryId, int? ignoreCategoryId = null, CancellationToken ct = default);
 
     /// <summary>Verdadeiro se há subníveis ou produtos ligados, inclusive produtos excluídos.</summary>
     Task<bool> IsInUseAsync(int id, CancellationToken ct = default);

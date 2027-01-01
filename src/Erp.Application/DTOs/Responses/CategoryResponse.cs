@@ -7,7 +7,7 @@ public sealed record CategoryResponse(
     int Id,
     string Name,
     CategoryLevel Level,
-    int? ParentId,
+    int? ParentCategoryId,
     decimal? MarkupPercent,
     DateTime CreatedAt,
     DateTime? UpdatedAt
@@ -17,7 +17,7 @@ public sealed record CategoryResponse(
         category.Id,
         category.Name,
         category.Level,
-        category.ParentId,
+        category.ParentCategoryId,
         category.MarkupPercent,
         category.CreatedAt,
         category.UpdatedAt);
@@ -33,9 +33,9 @@ public sealed record CategoryTreeResponse(
 {
     public static List<CategoryTreeResponse> Build(IEnumerable<Category> categories)
     {
-        var byParent = categories.ToLookup(c => c.ParentId);
+        var byParent = categories.ToLookup(c => c.ParentCategoryId);
 
-        List<CategoryTreeResponse> Children(int? parentId) => byParent[parentId]
+        List<CategoryTreeResponse> Children(int? parentCategoryId) => byParent[parentCategoryId]
             .Select(c => new CategoryTreeResponse(c.Id, c.Name, c.Level, c.MarkupPercent, Children(c.Id)))
             .ToList();
 

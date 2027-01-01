@@ -12,7 +12,7 @@ public sealed class CategoryIndex
     public CategoryIndex(IReadOnlyCollection<Category> categories)
     {
         _byId = categories.ToDictionary(c => c.Id);
-        _byParent = categories.ToLookup(c => c.ParentId);
+        _byParent = categories.ToLookup(c => c.ParentCategoryId);
     }
 
     public bool Contains(int id) => _byId.ContainsKey(id);
@@ -33,7 +33,7 @@ public sealed class CategoryIndex
         while (categoryId is int id && _byId.TryGetValue(id, out var category))
         {
             yield return category;
-            categoryId = category.ParentId;
+            categoryId = category.ParentCategoryId;
         }
     }
 }

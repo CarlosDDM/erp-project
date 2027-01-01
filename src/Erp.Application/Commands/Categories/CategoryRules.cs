@@ -23,8 +23,8 @@ internal static class CategoryRules
     }
 
     public static async Task<Result> ValidateNameAvailableAsync(this ICategoryRepository repository, string name,
-        int? parentId, int? ignoreCategoryId, CancellationToken ct)
-        => await repository.NameExistsAsync(name, parentId, ignoreCategoryId, ct)
+        int? parentCategoryId, int? ignoreCategoryId, CancellationToken ct)
+        => await repository.NameExistsAsync(name, parentCategoryId, ignoreCategoryId, ct)
             ? Result.Fail("Já existe um item com este nome no mesmo nível.", ErrorType.Conflict)
             : Result.Ok();
 }

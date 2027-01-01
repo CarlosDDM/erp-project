@@ -12,7 +12,7 @@ public sealed class Category
     public const int NameMaxLength = 80;
 
     public int Id { get; private set; }
-    public int? ParentId { get; private set; }
+    public int? ParentCategoryId { get; private set; }
     public string Name { get; private set; } = string.Empty;
     public CategoryLevel Level { get; private set; }
 
@@ -38,7 +38,7 @@ public sealed class Category
         return Result<Category>.Ok(new Category
         {
             Name = name.Trim(),
-            ParentId = parent?.Id,
+            ParentCategoryId = parent?.Id,
             Level = parent is null ? CategoryLevel.Department : parent.Level + 1,
             MarkupPercent = markupPercent,
             CreatedAt = DateTime.UtcNow
@@ -62,7 +62,7 @@ public sealed class Category
             return Result.Fail("Uma categoria deve ficar dentro de uma seção.");
 
         this.Name = name.Trim();
-        this.ParentId = parent?.Id;
+        this.ParentCategoryId = parent?.Id;
         this.MarkupPercent = markupPercent;
         this.UpdatedAt = DateTime.UtcNow;
         return Result.Ok();

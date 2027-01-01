@@ -31,19 +31,19 @@ public sealed class CategoryRepository : ICategoryRepository
             .FirstOrDefaultAsync(c => c.Id == id, ct);
     }
 
-    public async Task<bool> NameExistsAsync(string name, int? parentId, int? ignoreCategoryId = null, CancellationToken ct = default)
+    public async Task<bool> NameExistsAsync(string name, int? parentCategoryId, int? ignoreCategoryId = null, CancellationToken ct = default)
     {
         var lowered = name.Trim().ToLowerInvariant();
 
         return await _context.Categories
             .AnyAsync(c => c.Name.ToLower() == lowered
-                && c.ParentId == parentId
+                && c.ParentCategoryId == parentCategoryId
                 && (ignoreCategoryId == null || c.Id != ignoreCategoryId), ct);
     }
 
     public async Task<bool> IsInUseAsync(int id, CancellationToken ct = default)
     {
-        return await _context.Categories.AnyAsync(c => c.ParentId == id, ct)
+        return await _context.Categories.AnyAsync(c => c.ParentCategoryId == id, ct)
             || await _context.Products.IgnoreQueryFilters().AnyAsync(p => p.CategoryId == id, ct);
     }
 

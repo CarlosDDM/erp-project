@@ -31,19 +31,19 @@ public sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
 
         builder.Property(c => c.UpdatedAt);
 
-        // Dois índices porque o PostgreSQL trata cada ParentId nulo como diferente dos demais.
-        builder.HasIndex(c => new { c.ParentId, c.Name })
+        // Dois índices porque o PostgreSQL trata cada ParentCategoryId nulo como diferente dos demais.
+        builder.HasIndex(c => new { c.ParentCategoryId, c.Name })
             .IsUnique()
-            .HasDatabaseName("IX_Categories_ParentId_Name");
+            .HasDatabaseName("IX_Categories_ParentCategoryId_Name");
 
         builder.HasIndex(c => c.Name)
             .IsUnique()
-            .HasFilter("\"ParentId\" IS NULL")
-            .HasDatabaseName("IX_Categories_Name_Department");
+            .HasFilter("\"ParentCategoryId\" IS NULL")
+            .HasDatabaseName("IX_Categories_Name");
 
         builder.HasOne<Category>()
             .WithMany()
-            .HasForeignKey(c => c.ParentId)
+            .HasForeignKey(c => c.ParentCategoryId)
             .OnDelete(DeleteBehavior.NoAction);
     }
 }
