@@ -21,7 +21,7 @@ Com o nome escolhido na entrada, sem garantia:
 4. **Produtos:** cadastro, alteração, exclusão, categoria, caixas e múltiplos.
 5. **Desbloqueio de produto:** o bloqueio é apagado ao liberar, e some quem bloqueou e quem liberou.
 6. **Integrações:** trocar chave ou segredo, desligar canal, e aprovar, descartar, conferir ou processar de novo um pedido.
-7. **Venda cancelada antes do pagamento:** guarda motivo e data, mas não a pessoa.
+7. **Cancelamentos:** venda cancelada antes do pagamento, devolução e transferência canceladas. Guardam a data, mas não a pessoa.
 8. **Cadastros:** lojas, dados fiscais, fornecedores e categorias.
 
 ## Quando chegar a entrada de mercadoria
