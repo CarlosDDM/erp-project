@@ -15,6 +15,7 @@ public sealed class AdjustStockHandler : IRequestHandler<AdjustStockCommand, Res
     private readonly IProductRepository _productRepository;
     private readonly IUserRepository _userRepository;
     private readonly IStockLedger _ledger;
+    private readonly IProductBlockRepository _blockRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<AdjustStockHandler> _logger;
 
@@ -23,6 +24,7 @@ public sealed class AdjustStockHandler : IRequestHandler<AdjustStockCommand, Res
         IProductRepository productRepository,
         IUserRepository userRepository,
         IStockLedger ledger,
+        IProductBlockRepository blockRepository,
         IUnitOfWork unitOfWork,
         ILogger<AdjustStockHandler> logger)
     {
@@ -30,6 +32,7 @@ public sealed class AdjustStockHandler : IRequestHandler<AdjustStockCommand, Res
         _productRepository = productRepository;
         _userRepository = userRepository;
         _ledger = ledger;
+        _blockRepository = blockRepository;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
@@ -58,6 +61,15 @@ public sealed class AdjustStockHandler : IRequestHandler<AdjustStockCommand, Res
 
         if (quantity.IsFailure)
             return Fail(quantity);
+
+        // A saída continua permitida: é por ela que se dá baixa em perda.
+        if (command.Quantity > 0)
+        {
+            var allowed = await _blockRepository.ValidateStockEntryAllowedAsync(command.CompanyId, [command.ProductId], ct);
+
+            if (allowed.IsFailure)
+                return Fail(allowed);
+        }
 
         var applied = await _ledger.ApplyAsync(
             new StockChange(command.CompanyId, command.ProductId, command.UserId, StockMovementType.Adjustment, command.Quantity)

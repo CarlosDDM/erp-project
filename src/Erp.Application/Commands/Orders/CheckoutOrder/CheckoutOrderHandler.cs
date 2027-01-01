@@ -18,6 +18,7 @@ public sealed class CheckoutOrderHandler : IRequestHandler<CheckoutOrderCommand,
     private readonly IUserRepository _userRepository;
     private readonly ICashSessionRepository _cashSessionRepository;
     private readonly IStockLedger _stockLedger;
+    private readonly IProductBlockRepository _blockRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<CheckoutOrderHandler> _logger;
 
@@ -28,6 +29,7 @@ public sealed class CheckoutOrderHandler : IRequestHandler<CheckoutOrderCommand,
         IUserRepository userRepository,
         ICashSessionRepository cashSessionRepository,
         IStockLedger stockLedger,
+        IProductBlockRepository blockRepository,
         IUnitOfWork unitOfWork,
         ILogger<CheckoutOrderHandler> logger)
     {
@@ -37,6 +39,7 @@ public sealed class CheckoutOrderHandler : IRequestHandler<CheckoutOrderCommand,
         _userRepository = userRepository;
         _cashSessionRepository = cashSessionRepository;
         _stockLedger = stockLedger;
+        _blockRepository = blockRepository;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
@@ -83,6 +86,12 @@ public sealed class CheckoutOrderHandler : IRequestHandler<CheckoutOrderCommand,
             if (quantity.IsFailure)
                 return Fail(quantity);
         }
+
+        // O bloqueio pode ter entrado com a venda já aberta, como num recolhimento.
+        var allowed = await _blockRepository.ValidateSaleAllowedAsync(order.CompanyId, products.Keys, ct);
+
+        if (allowed.IsFailure)
+            return Fail(allowed);
 
         var session = await _cashSessionRepository.FindOpenInCompanyAsync(order.UserId, order.CompanyId, ct);
 

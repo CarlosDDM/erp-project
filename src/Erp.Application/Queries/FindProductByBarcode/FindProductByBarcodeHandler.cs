@@ -71,6 +71,7 @@ public sealed class FindProductByBarcodeHandler : IRequestHandler<FindProductByB
                 ),
             CreatedAt: product.CreatedAt,
             UpdatedAt: product.UpdatedAt,
+            Blocks: ProductBlockResponse.From(product),
             CategoryId: product.CategoryId
         );
 

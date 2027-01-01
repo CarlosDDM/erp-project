@@ -85,6 +85,7 @@ public sealed class CreateProductHandler : IRequestHandler<CreateProductCommand,
                 : new SellingPriceResponse(current.Id, current.Price, current.CreatedAt, current.CompanyId),
             CreatedAt: product.CreatedAt,
             UpdatedAt: product.UpdatedAt,
+            Blocks: ProductBlockResponse.From(product),
             CategoryId: product.CategoryId
             );
 

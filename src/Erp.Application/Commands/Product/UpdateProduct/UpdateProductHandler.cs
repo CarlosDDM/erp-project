@@ -89,6 +89,7 @@ public sealed class UpdateProductHandler : IRequestHandler<UpdateProductCommand,
                     ),
             CreatedAt: productUpdated.CreatedAt,
             UpdatedAt: productUpdated.UpdatedAt,
+            Blocks: ProductBlockResponse.From(productUpdated),
             CategoryId: productUpdated.CategoryId
         );
 

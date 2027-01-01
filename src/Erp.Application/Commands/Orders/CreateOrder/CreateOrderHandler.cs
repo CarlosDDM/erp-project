@@ -15,6 +15,7 @@ public sealed class CreateOrderHandler : IRequestHandler<CreateOrderCommand, Res
     private readonly ICompanyRepository _companyRepository;
     private readonly IProductRepository _productRepository;
     private readonly IUserRepository _userRepository;
+    private readonly IProductBlockRepository _blockRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<CreateOrderHandler> _logger;
 
@@ -23,6 +24,7 @@ public sealed class CreateOrderHandler : IRequestHandler<CreateOrderCommand, Res
         ICompanyRepository companyRepository,
         IProductRepository productRepository,
         IUserRepository userRepository,
+        IProductBlockRepository blockRepository,
         IUnitOfWork unitOfWork,
         ILogger<CreateOrderHandler> logger)
     {
@@ -30,6 +32,7 @@ public sealed class CreateOrderHandler : IRequestHandler<CreateOrderCommand, Res
         _companyRepository = companyRepository;
         _productRepository = productRepository;
         _userRepository = userRepository;
+        _blockRepository = blockRepository;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
@@ -58,7 +61,7 @@ public sealed class CreateOrderHandler : IRequestHandler<CreateOrderCommand, Res
 
         if (command.Items is { Count: > 0 })
         {
-            var added = await _productRepository.AddItemsAsync(order, company.Value!, command.Items, ct);
+            var added = await _productRepository.AddItemsAsync(order, company.Value!, command.Items, _blockRepository, ct);
 
             if (added.IsFailure)
                 return Fail(added);

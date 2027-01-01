@@ -1,5 +1,6 @@
 using NSubstitute;
 using Erp.Application.Services;
+using Erp.Application.Tests.Blocks;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Enums;
@@ -55,6 +56,7 @@ internal sealed class StockScenario
 {
     public FakeStockRepository Stock { get; } = new();
     public StockLedger Ledger { get; }
+    public FakeProductBlockRepository Blocks { get; } = new();
     public ICompanyRepository Companies { get; } = Substitute.For<ICompanyRepository>();
     public IProductRepository Products { get; } = Substitute.For<IProductRepository>();
     public IUserRepository Users { get; } = Substitute.For<IUserRepository>();

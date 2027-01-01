@@ -14,7 +14,7 @@ public sealed class AdjustStockHandlerTests
 
     private Task<Result<StockBalanceResponse>> Executar(decimal quantity = 5m, int companyId = 1, int userId = 1, int productId = 1)
         => new AdjustStockHandler(_scenario.Companies, _scenario.Products, _scenario.Users, _scenario.Ledger,
-                _scenario.UnitOfWork, Substitute.For<ILogger<AdjustStockHandler>>())
+                _scenario.Blocks, _scenario.UnitOfWork, Substitute.For<ILogger<AdjustStockHandler>>())
             .Handle(new AdjustStockCommand(companyId, productId, userId, quantity, "Inventário"), CancellationToken.None);
 
     [Fact]

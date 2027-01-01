@@ -23,7 +23,7 @@ public sealed class CreateStockTransferHandlerTests
     private Task<Result<StockTransferResponse>> Executar(int from = 1, int to = 2, int userId = 1,
         params StockTransferItemRequest[] items)
         => new CreateStockTransferHandler(_repository, _scenario.Companies, _scenario.Products, _scenario.Users,
-                _scenario.UnitOfWork, Substitute.For<ILogger<CreateStockTransferHandler>>())
+                _scenario.Blocks, _scenario.UnitOfWork, Substitute.For<ILogger<CreateStockTransferHandler>>())
             .Handle(new CreateStockTransferCommand(from, to, userId, items.Length == 0 ? [new(1, 3m)] : [.. items]),
                 CancellationToken.None);
 

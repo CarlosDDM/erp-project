@@ -14,8 +14,8 @@ public sealed class CheckoutOrderHandlerTests
 
     private Task<Result<OrderResponse>> Finalizar(int orderId = 5, decimal amount = 20m)
         => new CheckoutOrderHandler(_scenario.Orders, _scenario.Base.Companies, _scenario.Base.Products,
-                _scenario.Base.Users, _scenario.CashSessions, _scenario.Base.Ledger, _scenario.Base.UnitOfWork,
-                OrderScenario.Logger<CheckoutOrderHandler>())
+                _scenario.Base.Users, _scenario.CashSessions, _scenario.Base.Ledger, _scenario.Base.Blocks,
+                _scenario.Base.UnitOfWork, OrderScenario.Logger<CheckoutOrderHandler>())
             .Handle(new CheckoutOrderCommand(orderId, [new(OrderPaymentMethod.Cash, amount)]), CancellationToken.None);
 
     private Task<Result<OrderResponse>> Cancelar(int orderId = 5, int userId = 1, string reason = "Desistência")

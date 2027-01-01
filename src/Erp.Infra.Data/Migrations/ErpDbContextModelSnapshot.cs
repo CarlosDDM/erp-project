@@ -16,7 +16,7 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101143618_RenameCategoryParent";
+    public override string LastMigrationId => "20270101174906_AddProductBlocks";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -604,6 +604,53 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("IX_Products_Name");
 
                 b.ToTable("Products");
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.ProductBlock", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int?>("CompanyId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("ProductId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Reason")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CompanyId");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("ProductId", "Type")
+                    .IsUnique()
+                    .HasDatabaseName("IX_ProductBlocks_ProductId_Type")
+                    .HasFilter("\"CompanyId\" IS NULL");
+
+                b.HasIndex("ProductId", "Type", "CompanyId")
+                    .IsUnique()
+                    .HasDatabaseName("IX_ProductBlocks_ProductId_Type_CompanyId");
+
+                b.ToTable("ProductBlocks");
             });
 
         modelBuilder.Entity("Erp.Domain.Entities.Role", b =>
@@ -1276,6 +1323,26 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
+        modelBuilder.Entity("Erp.Domain.Entities.ProductBlock", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.Company", null)
+                    .WithMany()
+                    .HasForeignKey("CompanyId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Erp.Domain.Entities.Product", null)
+                    .WithMany("Blocks")
+                    .HasForeignKey("ProductId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Erp.Domain.Entities.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Erp.Domain.Entities.SellingPrice", b =>
             {
                 b.HasOne("Erp.Domain.Entities.Company", null)
@@ -1471,6 +1538,8 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Erp.Domain.Entities.Product", b =>
             {
+                b.Navigation("Blocks");
+
                 b.Navigation("OrderItems");
 
                 b.Navigation("SellingPrices");

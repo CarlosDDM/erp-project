@@ -14,6 +14,7 @@ public sealed class CreateStockTransferHandler : IRequestHandler<CreateStockTran
     private readonly ICompanyRepository _companyRepository;
     private readonly IProductRepository _productRepository;
     private readonly IUserRepository _userRepository;
+    private readonly IProductBlockRepository _blockRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<CreateStockTransferHandler> _logger;
 
@@ -22,6 +23,7 @@ public sealed class CreateStockTransferHandler : IRequestHandler<CreateStockTran
         ICompanyRepository companyRepository,
         IProductRepository productRepository,
         IUserRepository userRepository,
+        IProductBlockRepository blockRepository,
         IUnitOfWork unitOfWork,
         ILogger<CreateStockTransferHandler> logger)
     {
@@ -29,6 +31,7 @@ public sealed class CreateStockTransferHandler : IRequestHandler<CreateStockTran
         _companyRepository = companyRepository;
         _productRepository = productRepository;
         _userRepository = userRepository;
+        _blockRepository = blockRepository;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
@@ -84,6 +87,11 @@ public sealed class CreateStockTransferHandler : IRequestHandler<CreateStockTran
             if (quantity.IsFailure)
                 return Fail(quantity);
         }
+
+        var allowed = await _blockRepository.ValidateTransferAllowedAsync(command.ToCompanyId, products.Keys, ct);
+
+        if (allowed.IsFailure)
+            return Fail(allowed);
 
         _repository.Add(transfer);
 

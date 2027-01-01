@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
+using Erp.Application.Commands;
 using Erp.Application.DTOs.Responses;
 using Erp.Domain.Common;
 using Erp.Domain.Interfaces;
@@ -10,17 +11,20 @@ public sealed class UpdateOrderItemHandler : IRequestHandler<UpdateOrderItemComm
 {
     private readonly IOrderRepository _repository;
     private readonly IProductRepository _productRepository;
+    private readonly IProductBlockRepository _blockRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<UpdateOrderItemHandler> _logger;
 
     public UpdateOrderItemHandler(
         IOrderRepository repository,
         IProductRepository productRepository,
+        IProductBlockRepository blockRepository,
         IUnitOfWork unitOfWork,
         ILogger<UpdateOrderItemHandler> logger)
     {
         _repository = repository;
         _productRepository = productRepository;
+        _blockRepository = blockRepository;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
@@ -33,6 +37,8 @@ public sealed class UpdateOrderItemHandler : IRequestHandler<UpdateOrderItemComm
 
         if (order is null)
             return Fail(OrderRules.OrderNotFound(command.OrderId));
+
+        var previous = order.OrderItems.FirstOrDefault(i => i.ProductId == command.ProductId)?.Quantity ?? 0;
 
         var updated = order.UpdateItem(command.ProductId, command.Quantity, command.Discount);
 
@@ -49,6 +55,15 @@ public sealed class UpdateOrderItemHandler : IRequestHandler<UpdateOrderItemComm
 
         if (quantity.IsFailure)
             return Fail(quantity);
+
+        // Aumentar a quantidade é vender mais; reduzir ou mudar o desconto continua permitido.
+        if (command.Quantity > previous)
+        {
+            var allowed = await _blockRepository.ValidateSaleAllowedAsync(order.CompanyId, [command.ProductId], ct);
+
+            if (allowed.IsFailure)
+                return Fail(allowed);
+        }
 
         var saved = await _unitOfWork.SaveChangesAsync(ct);
 

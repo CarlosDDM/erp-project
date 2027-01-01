@@ -2,6 +2,7 @@
 using Npgsql;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
+using Erp.Domain.Enums;
 using Erp.Domain.Interfaces;
 using Erp.Infra.Data.Context;
 using Erp.Infra.Data.Helpers;
@@ -37,12 +38,15 @@ public sealed class ProductRepository : IProductRepository
     }
 
     public async Task<PagedResult<Product>> SearchAsync(int pageNumber, int pageSize, Company? company, string? search,
-        IReadOnlyCollection<int>? categoryIds, CancellationToken ct = default)
+        IReadOnlyCollection<int>? categoryIds, ProductBlockType? blocked = null, CancellationToken ct = default)
     {
         var products = company is null ? ProductsWithNetworkPrice() : ProductsWithCompanyPrice(company);
 
         if (categoryIds is not null)
             products = products.Where(x => x.CategoryId != null && categoryIds.Contains(x.CategoryId.Value));
+
+        if (blocked is not null)
+            products = products.Where(x => x.Blocks.Any(b => b.Type == blocked));
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -120,6 +124,7 @@ public sealed class ProductRepository : IProductRepository
     {
         return _context.Products
             .AsNoTracking()
+            .Include(x => x.Blocks)
             .Include(x => x.SellingPrices
                 .Where(p => p.CompanyId == null)
                 .OrderByDescending(p => p.CreatedAt)
@@ -134,6 +139,7 @@ public sealed class ProductRepository : IProductRepository
 
         return _context.Products
             .AsNoTracking()
+            .Include(x => x.Blocks)
             .Include(x => x.SellingPrices
                 .Where(p => p.CompanyId == null
                     || p.CompanyId == companyId
@@ -154,7 +160,8 @@ public sealed class ProductRepository : IProductRepository
 
     public async Task<Product> UpdateAsync(Product product, CancellationToken ct = default)
     {
-        _context.Products.Update(product);
+        // Só o produto: preços e bloqueios vieram juntos para a resposta e não podem ser regravados.
+        _context.Entry(product).State = EntityState.Modified;
         await SaveAsync(ct);
 
         return product;
@@ -174,7 +181,7 @@ public sealed class ProductRepository : IProductRepository
 
     public async Task<bool> SoftDeleteAsync(Product product, CancellationToken ct = default)
     {
-        _context.Products.Update(product);
+        _context.Entry(product).State = EntityState.Modified;
 
         var changes = await _context.SaveChangesAsync(ct);
         return changes > 0;

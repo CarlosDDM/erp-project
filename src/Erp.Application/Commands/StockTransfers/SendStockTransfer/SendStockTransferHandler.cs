@@ -14,6 +14,7 @@ public sealed class SendStockTransferHandler : IRequestHandler<SendStockTransfer
     private readonly ICompanyRepository _companyRepository;
     private readonly IUserRepository _userRepository;
     private readonly IStockLedger _ledger;
+    private readonly IProductBlockRepository _blockRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<SendStockTransferHandler> _logger;
 
@@ -22,6 +23,7 @@ public sealed class SendStockTransferHandler : IRequestHandler<SendStockTransfer
         ICompanyRepository companyRepository,
         IUserRepository userRepository,
         IStockLedger ledger,
+        IProductBlockRepository blockRepository,
         IUnitOfWork unitOfWork,
         ILogger<SendStockTransferHandler> logger)
     {
@@ -29,6 +31,7 @@ public sealed class SendStockTransferHandler : IRequestHandler<SendStockTransfer
         _companyRepository = companyRepository;
         _userRepository = userRepository;
         _ledger = ledger;
+        _blockRepository = blockRepository;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
@@ -61,6 +64,12 @@ public sealed class SendStockTransferHandler : IRequestHandler<SendStockTransfer
 
         if (user.IsFailure)
             return Fail(user);
+
+        var allowed = await _blockRepository.ValidateTransferAllowedAsync(transfer.ToCompanyId,
+            transfer.Items.Select(i => i.ProductId), ct);
+
+        if (allowed.IsFailure)
+            return Fail(allowed);
 
         var changes = transfer.Items
             .Select(item => new StockChange(transfer.FromCompanyId, item.ProductId, command.UserId,

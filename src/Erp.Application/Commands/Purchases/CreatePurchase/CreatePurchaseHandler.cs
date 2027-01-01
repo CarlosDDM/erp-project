@@ -19,6 +19,7 @@ public sealed class CreatePurchaseHandler : IRequestHandler<CreatePurchaseComman
     private readonly IProductRepository _productRepository;
     private readonly IUserRepository _userRepository;
     private readonly IStockLedger _stockLedger;
+    private readonly IProductBlockRepository _blockRepository;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<CreatePurchaseHandler> _logger;
 
@@ -29,6 +30,7 @@ public sealed class CreatePurchaseHandler : IRequestHandler<CreatePurchaseComman
         IProductRepository productRepository,
         IUserRepository userRepository,
         IStockLedger stockLedger,
+        IProductBlockRepository blockRepository,
         IUnitOfWork unitOfWork,
         ILogger<CreatePurchaseHandler> logger)
     {
@@ -38,6 +40,7 @@ public sealed class CreatePurchaseHandler : IRequestHandler<CreatePurchaseComman
         _productRepository = productRepository;
         _userRepository = userRepository;
         _stockLedger = stockLedger;
+        _blockRepository = blockRepository;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
@@ -94,6 +97,11 @@ public sealed class CreatePurchaseHandler : IRequestHandler<CreatePurchaseComman
             if (quantity.IsFailure)
                 return Fail(quantity);
         }
+
+        var allowed = await _blockRepository.ValidateStockEntryAllowedAsync(command.CompanyId, productIds, ct);
+
+        if (allowed.IsFailure)
+            return Fail(allowed);
 
         foreach (var purchase in purchases)
             _repository.Add(purchase);

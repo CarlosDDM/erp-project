@@ -33,7 +33,7 @@ internal static class OrderRules
     /// A quantidade é validada sobre o total de cada linha.
     /// </summary>
     public static async Task<Result> AddItemsAsync(this IProductRepository repository, Order order, Company company,
-        IReadOnlyCollection<OrderItemRequest> items, CancellationToken ct)
+        IReadOnlyCollection<OrderItemRequest> items, IProductBlockRepository blocks, CancellationToken ct)
     {
         foreach (var item in items)
         {
@@ -73,6 +73,11 @@ internal static class OrderRules
 
             changed[product.Id] = product;
         }
+
+        var allowed = await blocks.ValidateSaleAllowedAsync(company.Id, changed.Keys, ct);
+
+        if (allowed.IsFailure)
+            return allowed;
 
         foreach (var line in order.OrderItems)
         {

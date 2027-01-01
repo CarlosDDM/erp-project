@@ -17,7 +17,7 @@ public sealed class StockTransferActionHandlerTests
 
     private Task<Result> Enviar(StockTransfer? transfer, int userId = 1)
         => new SendStockTransferHandler(StockTransferTestData.Repository(transfer), _scenario.Companies, _scenario.Users,
-                _scenario.Ledger, _scenario.UnitOfWork, Substitute.For<ILogger<SendStockTransferHandler>>())
+                _scenario.Ledger, _scenario.Blocks, _scenario.UnitOfWork, Substitute.For<ILogger<SendStockTransferHandler>>())
             .Handle(new SendStockTransferCommand(10, userId), CancellationToken.None);
 
     private Task<Result> Receber(StockTransfer? transfer, int userId = 1)

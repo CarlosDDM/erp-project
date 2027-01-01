@@ -1,4 +1,6 @@
-﻿namespace Erp.Application.DTOs.Requests;
+﻿using Erp.Domain.Enums;
+
+namespace Erp.Application.DTOs.Requests;
 
 public sealed record FindAllProductRequest : PagedRequest
 {
@@ -9,4 +11,7 @@ public sealed record FindAllProductRequest : PagedRequest
 
     /// <summary>Departamento, seção ou categoria, com os níveis abaixo.</summary>
     public int? CategoryId { get; init; }
+
+    /// <summary>Só os produtos com este bloqueio em alguma loja.</summary>
+    public ProductBlockType? Blocked { get; init; }
 }

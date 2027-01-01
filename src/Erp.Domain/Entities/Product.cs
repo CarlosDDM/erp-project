@@ -28,11 +28,13 @@ public sealed class Product
     private readonly List<OrderItem> _orderItems = [];
     private readonly List<SupplierPurchasing> _suppliersPurchasing = [];
     private readonly List<Stock> _stocks = [];
+    private readonly List<ProductBlock> _blocks = [];
 
     public IReadOnlyCollection<SellingPrice> SellingPrices => _sellingPrices.AsReadOnly();
     public IReadOnlyCollection<OrderItem> OrderItems => _orderItems.AsReadOnly();
     public IReadOnlyCollection<SupplierPurchasing> SuppliersPurchasing => _suppliersPurchasing.AsReadOnly();
     public IReadOnlyCollection<Stock> Stocks => _stocks.AsReadOnly();
+    public IReadOnlyCollection<ProductBlock> Blocks => _blocks.AsReadOnly();
 
     public SellingPrice? CurrentPrice => _sellingPrices
         .Where(sp => sp.CompanyId is null)

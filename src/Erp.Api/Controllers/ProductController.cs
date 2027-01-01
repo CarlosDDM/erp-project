@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Erp.Api.Responses;
 using Erp.Application.Commands.Product.CreateProduct;
 using Erp.Application.Commands.Product.DeleteProduct;
+using Erp.Application.Commands.Product.SetProductBlock;
 using Erp.Application.Commands.Product.SetProductCategory;
 using Erp.Application.Commands.Product.SetProductMarkup;
 using Erp.Application.Commands.Product.UpdateProduct;
@@ -15,6 +16,7 @@ using Erp.Application.Queries.FindProduct;
 using Erp.Application.Queries.FindProductByBarcode;
 using Erp.Application.Queries;
 using Erp.Domain.Common;
+using Erp.Domain.Enums;
 
 namespace Erp.Api.Controllers;
 
@@ -35,6 +37,7 @@ public sealed class ProductController : Controller
     private readonly IValidator<UpdateProductCommand> _updateProductValidator;
     private readonly IValidator<FindAllProductQuery> _findAllValidator;
     private readonly IValidator<UpdateProductImageCommand> _updateProductImageValidator;
+    private readonly IValidator<SetProductBlockCommand> _blockValidator;
 
     public ProductController
         (
@@ -46,7 +49,8 @@ public sealed class ProductController : Controller
             IValidator<FindProductByBarcodeQuery> findByBarcodeValidator,
             IValidator<UpdateProductCommand> updateProductValidator,
             IValidator<FindAllProductQuery> findAllValidator,
-            IValidator<UpdateProductImageCommand> updateProductImageValidator
+            IValidator<UpdateProductImageCommand> updateProductImageValidator,
+            IValidator<SetProductBlockCommand> blockValidator
         )
     {
         _mediator = mediator;
@@ -58,6 +62,7 @@ public sealed class ProductController : Controller
         _updateProductValidator = updateProductValidator;
         _findAllValidator = findAllValidator;
         _updateProductImageValidator = updateProductImageValidator;
+        _blockValidator = blockValidator;
     }
 
     [HttpPost]
@@ -122,7 +127,8 @@ public sealed class ProductController : Controller
             PageSize = request.PageSize,
             CompanyId = request.CompanyId,
             Search = request.Search,
-            CategoryId = request.CategoryId
+            CategoryId = request.CategoryId,
+            Blocked = request.Blocked
         };
 
         var validationResult = await _findAllValidator.ValidateAsync(query, ct);
@@ -283,6 +289,23 @@ public sealed class ProductController : Controller
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> PutProductMarkup([FromRoute] int id, [FromBody] SetProductMarkupRequest request, CancellationToken ct = default)
         => CommandResult(await _mediator.Send(new SetProductMarkupCommand(id, request.MarkupPercent), ct));
+
+    /// <summary>Grava o estado completo de um tipo de bloqueio; pode ser repetido sem efeito.</summary>
+    [HttpPut("{id:int}/blocks/{type}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> PutProductBlock([FromRoute] int id, [FromRoute] ProductBlockType type,
+        [FromBody] SetProductBlockRequest request, CancellationToken ct = default)
+    {
+        var command = new SetProductBlockCommand(id, type, request.AllCompanies, request.CompanyIds, request.Reason, request.UserId);
+
+        var validationResult = await _blockValidator.ValidateAsync(command, ct);
+
+        if (!validationResult.IsValid)
+            return BadRequest(ErrorResponse.Validation(validationResult.Errors.Select(e => e.ErrorMessage)));
+
+        return CommandResult(await _mediator.Send(command, ct));
+    }
 
     private IActionResult CommandResult(Result result)
     {

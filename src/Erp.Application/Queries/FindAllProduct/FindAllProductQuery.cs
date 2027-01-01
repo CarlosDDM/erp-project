@@ -2,6 +2,7 @@
 using Erp.Application.DTOs.Requests;
 using Erp.Application.DTOs.Responses;
 using Erp.Domain.Common;
+using Erp.Domain.Enums;
 
 namespace Erp.Application.Queries.FindAllProduct;
 
@@ -14,4 +15,7 @@ public sealed record FindAllProductQuery() : PagedRequest, IRequest<Result<Pagin
 
     /// <summary>Departamento, seção ou categoria, com os níveis abaixo.</summary>
     public int? CategoryId { get; init; }
+
+    /// <summary>Só os produtos com este bloqueio em alguma loja.</summary>
+    public ProductBlockType? Blocked { get; init; }
 }

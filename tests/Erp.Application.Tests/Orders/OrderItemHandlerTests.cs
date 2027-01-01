@@ -15,11 +15,11 @@ public sealed class OrderItemHandlerTests
 
     private Task<Result<OrderResponse>> Incluir(int orderId = 5, int productId = 1, decimal quantity = 1m)
         => new AddOrderItemHandler(_scenario.Orders, _scenario.Base.Companies, _scenario.Base.Products,
-                _scenario.Base.UnitOfWork, OrderScenario.Logger<AddOrderItemHandler>())
+                _scenario.Base.Blocks, _scenario.Base.UnitOfWork, OrderScenario.Logger<AddOrderItemHandler>())
             .Handle(new AddOrderItemCommand(orderId, new(productId, null, quantity)), CancellationToken.None);
 
     private Task<Result<OrderResponse>> Alterar(int orderId = 5, int productId = 1, decimal quantity = 3m)
-        => new UpdateOrderItemHandler(_scenario.Orders, _scenario.Base.Products, _scenario.Base.UnitOfWork,
+        => new UpdateOrderItemHandler(_scenario.Orders, _scenario.Base.Products, _scenario.Base.Blocks, _scenario.Base.UnitOfWork,
                 OrderScenario.Logger<UpdateOrderItemHandler>())
             .Handle(new UpdateOrderItemCommand(orderId, productId, quantity, 0m), CancellationToken.None);
 

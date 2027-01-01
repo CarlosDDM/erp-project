@@ -15,7 +15,7 @@ public sealed class CreateOrderHandlerTests
 
     private Task<Result<OrderResponse>> Executar(int companyId = 1, int userId = 1, params OrderItemRequest[] items)
         => new CreateOrderHandler(_scenario.Orders, _scenario.Base.Companies, _scenario.Base.Products, _scenario.Base.Users,
-                _scenario.Base.UnitOfWork, OrderScenario.Logger<CreateOrderHandler>())
+                _scenario.Base.Blocks, _scenario.Base.UnitOfWork, OrderScenario.Logger<CreateOrderHandler>())
             .Handle(new CreateOrderCommand(companyId, userId, [.. items]), CancellationToken.None);
 
     [Fact]

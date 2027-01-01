@@ -29,7 +29,7 @@ public sealed class CreatePurchaseHandlerTests
     private Task<Result<CreatedPurchaseResponse>> Executar(int companyId = 1, int supplierId = 1, int userId = 1,
         params PurchaseItemRequest[] items)
         => new CreatePurchaseHandler(_repository, _scenario.Companies, _suppliers, _scenario.Products, _scenario.Users,
-                _scenario.Ledger, _scenario.UnitOfWork, Substitute.For<ILogger<CreatePurchaseHandler>>())
+                _scenario.Ledger, _scenario.Blocks, _scenario.UnitOfWork, Substitute.For<ILogger<CreatePurchaseHandler>>())
             .Handle(new CreatePurchaseCommand(companyId, supplierId, userId, items.Length == 0 ? [new(1, 3m, 2.50m)] : [.. items]),
                 CancellationToken.None);
 
@@ -100,7 +100,7 @@ public sealed class CreatePurchaseHandlerTests
     public async Task Handle_SemItens_DeveRetornarValidation()
     {
         var result = await new CreatePurchaseHandler(_repository, _scenario.Companies, _suppliers, _scenario.Products,
-                _scenario.Users, _scenario.Ledger, _scenario.UnitOfWork, Substitute.For<ILogger<CreatePurchaseHandler>>())
+                _scenario.Users, _scenario.Ledger, _scenario.Blocks, _scenario.UnitOfWork, Substitute.For<ILogger<CreatePurchaseHandler>>())
             .Handle(new CreatePurchaseCommand(1, 1, 1, []), CancellationToken.None);
 
         await DeveFalhar(result, ErrorType.Validation);
