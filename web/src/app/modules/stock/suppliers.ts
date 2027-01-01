@@ -23,76 +23,63 @@ type Supplier = Schema['SupplierResponse'];
   template: `<ui-page-header title="Fornecedores"
       ><button uiButton type="button" (click)="open(null)">Novo fornecedor</button></ui-page-header
     >
-    <ui-panel
-      ><ui-filters>
-        <ui-field label="Buscar"
-          ><input
-            maxlength="100"
-            placeholder="Nome ou CNPJ"
-            [ngModel]="search()"
-            (change)="search.set($any($event.target).value.trim())" /></ui-field
-        ><label class="check"
-          ><input type="checkbox" [(ngModel)]="disabled" /> Mostrar desabilitados</label
-        >
-      </ui-filters>
-      <ui-load [of]="suppliers">
-        @if (suppliers.data(); as list) {
-          @if (list.items.length) {
-            <div class="scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Nome</th>
-                    <th>CNPJ</th>
-                    <th>Telefone</th>
-                    <th>E-mail</th>
-                    <th><span class="soft">Ações</span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (s of list.items; track s.id) {
-                    <tr>
-                      <td class="strong">
+    <ui-filters>
+      <ui-search label="Buscar fornecedor" placeholder="Nome ou CNPJ" [(value)]="search" /><label
+        class="check"
+        ><input type="checkbox" [ngModel]="disabled()" (ngModelChange)="disabled.set($event)" />
+        Mostrar inativos</label
+      >
+    </ui-filters>
+    <ui-load [of]="suppliers">
+      @if (suppliers.data(); as list) {
+        @if (list.items.length) {
+          <div class="box">
+            <table class="list">
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>CNPJ</th>
+                  <th>Telefone</th>
+                  <th>E-mail</th>
+                  <th>Situação</th>
+                  <th><span class="sr-only">Ações</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (s of list.items; track s.id) {
+                  <tr uiRow>
+                    <th class="m-title">
+                      <button type="button" class="link" data-open (click)="open(s)">
                         {{ s.name }}
-                        @if (s.isDisabled) {
-                          <ui-badge value="Desabilitado" />
-                        }
-                      </td>
-                      <td>{{ s.cnpj }}</td>
-                      <td>{{ s.phone }}</td>
-                      <td>{{ s.email }}</td>
-                      <td class="num">
-                        <button
-                          uiButton
-                          kind="quiet"
-                          type="button"
-                          [attr.aria-label]="'Editar ' + s.name"
-                          (click)="open(s)"
-                        >
-                          Editar</button
-                        ><button
-                          uiButton
-                          kind="quiet"
-                          type="button"
-                          [attr.aria-label]="
-                            (s.isDisabled ? 'Habilitar ' : 'Desabilitar ') + s.name
-                          "
-                          (click)="toggle(s)"
-                        >
-                          {{ s.isDisabled ? 'Habilitar' : 'Desabilitar' }}
+                      </button>
+                    </th>
+                    <td class="m-sub">{{ s.cnpj }}</td>
+                    <td data-label="Telefone">{{ s.phone }}</td>
+                    <td data-label="E-mail">{{ s.email }}</td>
+                    <td class="m-tag">
+                      @if (s.isDisabled) {
+                        <ui-badge text="Inativo" />
+                      }
+                    </td>
+                    <td class="num m-menu">
+                      <ui-menu [label]="'Mais ações de ' + s.name">
+                        <button role="menuitem" type="button" (click)="open(s)">Editar</button>
+                        <button role="menuitem" type="button" (click)="toggle(s)">
+                          {{ s.isDisabled ? 'Ativar' : 'Desativar' }}
                         </button>
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-            <ui-pagination [total]="list.totalCount" [size]="size" [(page)]="page" />
-          } @else {
-            <ui-empty text="Nenhum fornecedor encontrado." />
-          }
-        }</ui-load
-    ></ui-panel>
+                      </ui-menu>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <ui-pagination [total]="list.totalCount" [size]="size" [(page)]="page" />
+        } @else {
+          <ui-empty text="Nenhum fornecedor encontrado." />
+        }
+      }
+    </ui-load>
     @if (editing()) {
       <ui-dialog
         [title]="current()?.name ?? 'Novo fornecedor'"
@@ -177,7 +164,7 @@ export class Suppliers {
           s.isDisabled
             ? this.suppliersService.enable(path.id)
             : this.suppliersService.disable(path.id),
-        s.isDisabled ? 'Fornecedor habilitado.' : 'Fornecedor desabilitado.',
+        s.isDisabled ? 'Fornecedor ativado.' : 'Fornecedor desativado.',
       )
     )
       this.refresh();

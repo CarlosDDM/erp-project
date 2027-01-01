@@ -67,7 +67,15 @@ describe('permissão por módulo', () => {
   it('a tela de módulos mostra só os permitidos', async () => {
     const { text } = await open('/inicio', ['pdv', 'sales']);
     expect(text).toContain('Vender, receber e fechar o caixa');
-    expect(text).not.toContain('Produtos, fotos e categorias');
+    expect(text).not.toContain('Produtos, fotos, categorias e bloqueios');
+  });
+
+  it('o menu do módulo mostra só as telas dele e o caminho de volta', async () => {
+    const { text } = await open('/vendas', ['pdv', 'sales', 'stock']);
+    expect(text).toContain('Todos os módulos');
+    expect(text).toContain('Devoluções');
+    expect(text).not.toContain('Estoque');
+    expect(text).not.toContain('PDV');
   });
 
   it('sem nenhuma permissão explica o que fazer', async () => {

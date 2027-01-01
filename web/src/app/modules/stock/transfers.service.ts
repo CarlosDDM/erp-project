@@ -10,6 +10,10 @@ export class TransfersService {
     return this.api.get('/api/StockTransfer', { query });
   }
 
+  blockedForEntry() {
+    return this.api.get('/api/Product', { query: { Blocked: 'StockEntry', PageSize: 100 } });
+  }
+
   find(id: number) {
     return this.api.get('/api/StockTransfer/{id}', { path: { id } });
   }

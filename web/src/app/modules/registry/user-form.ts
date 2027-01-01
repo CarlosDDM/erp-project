@@ -16,7 +16,7 @@ import { UI } from '../../ui';
 import { RoleSelect } from './role-select';
 import { UsersService } from './users.service';
 
-/** Nome e usuário; no cadastro pede também senha, loja e perfil. */
+/** Nome e login; no cadastro pede também senha, loja e perfil. */
 @Component({
   selector: 'app-user-form',
   imports: [UI, FormsModule, CompanySelect, RoleSelect],
@@ -24,7 +24,7 @@ import { UsersService } from './users.service';
   template: `<form class="stack" (ngSubmit)="save()">
     <div class="grid">
       <ui-field label="Nome"><input name="name" maxlength="100" [(ngModel)]="name" /></ui-field
-      ><ui-field label="Usuário"
+      ><ui-field label="Login"
         ><input name="login" maxlength="50" autocomplete="off" [(ngModel)]="login"
       /></ui-field>
       @if (!user()) {

@@ -14,16 +14,19 @@ test('categorias, produto, compra e preço recomendado', async ({ page, erp }) =
   await page.getByRole('button', { name: 'Novo departamento' }).click();
   await page.getByLabel('Nome').fill(`Mercearia ${c}`);
   await page.getByRole('button', { name: 'Salvar' }).click();
-  await page.getByRole('button', { name: `Nova seção em Mercearia ${c}` }).click();
+  await page.getByRole('button', { name: `Mais ações de Mercearia ${c}` }).click();
+  await page.getByRole('menuitem', { name: 'Nova seção' }).click();
   await page.getByLabel('Nome').fill(`Bebidas ${c}`);
   await page.getByRole('button', { name: 'Salvar' }).click();
-  await page.getByRole('button', { name: `Nova categoria em Bebidas ${c}` }).click();
+  await page.getByRole('button', { name: `Mais ações de Bebidas ${c}` }).click();
+  await page.getByRole('menuitem', { name: 'Nova categoria' }).click();
   await page.getByLabel('Nome').fill(`Refrigerantes ${c}`);
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(
     page.getByRole('row', { name: new RegExp(`Refrigerantes ${c} Categoria`) }),
   ).toBeVisible();
-  await page.getByRole('button', { name: `Excluir Mercearia ${c}` }).click();
+  await page.getByRole('button', { name: `Mais ações de Mercearia ${c}` }).click();
+  await page.getByRole('menuitem', { name: 'Excluir' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Excluir' }).click();
   await toast(page, /subníveis ou produtos/);
 
@@ -80,14 +83,15 @@ test('categorias, produto, compra e preço recomendado', async ({ page, erp }) =
 
   // Renomear no Catálogo não pode apagar o markup.
   await page.goto('/catalogo/categorias');
-  await page.getByRole('button', { name: `Editar Refrigerantes ${c}` }).click();
+  await page.getByRole('button', { name: `Mais ações de Refrigerantes ${c}` }).click();
+  await page.getByRole('menuitem', { name: 'Editar' }).click();
   await page.getByLabel('Nome').fill(`Refris ${c}`);
   await page.getByRole('button', { name: 'Salvar' }).click();
-  await expect(page.getByRole('cell', { name: `Refris ${c}`, exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: `Refris ${c}`, exact: true })).toBeVisible();
 
   await page.goto('/gestao/precos');
   await page.getByLabel('Buscar').fill(`Guaraná ${c}`);
-  await page.getByRole('button', { name: 'Buscar' }).click();
+  await page.getByLabel('Buscar').press('Enter');
   await page.getByLabel('Só abaixo do recomendado').check();
   await expect(page.getByRole('row', { name: /R\$ 7,35/ })).toBeVisible();
   await page.getByRole('button', { name: `Mudar preço de Guaraná ${c}` }).click();
@@ -101,8 +105,8 @@ test('edita e exclui um produto', async ({ page, erp }) => {
   const item = await erp.product(store, 'Café', { price: 20, stock: 3, cost: 10 });
   await enter(page, store, '/catalogo/produtos');
   await page.getByLabel('Buscar').fill(item.barcode);
-  await page.getByRole('button', { name: 'Buscar' }).click();
-  await page.getByRole('link', { name: `Editar ${item.name}` }).click();
+  await page.getByLabel('Buscar').press('Enter');
+  await page.getByRole('link', { name: item.name, exact: true }).click();
   await page.getByLabel('Nome').fill(`${item.name} forte`);
   await page.getByRole('button', { name: 'Salvar produto' }).click();
   await toast(page, 'Produto salvo.');
@@ -111,7 +115,7 @@ test('edita e exclui um produto', async ({ page, erp }) => {
   await expect(page.getByText(/Custo|Margem/)).toHaveCount(0);
   await page.getByRole('link', { name: 'Mudar na Gestão' }).click();
   await page.getByLabel('Buscar').fill(`${item.name} forte`);
-  await page.getByRole('button', { name: 'Buscar' }).click();
+  await page.getByLabel('Buscar').press('Enter');
   await page.getByRole('button', { name: `Mudar preço de ${item.name} forte` }).click();
   await page.getByTestId('markup').fill('12,5');
   await page.getByRole('button', { name: 'Salvar markup' }).click();
@@ -122,7 +126,7 @@ test('edita e exclui um produto', async ({ page, erp }) => {
   await page.getByRole('dialog').getByRole('button', { name: 'Excluir produto' }).click();
   await toast(page, 'Produto excluído.');
   await page.getByLabel('Buscar').fill(item.barcode);
-  await page.getByRole('button', { name: 'Buscar' }).click();
+  await page.getByLabel('Buscar').press('Enter');
   await expect(page.getByText('Nenhum produto com esse filtro.')).toBeVisible();
 });
 
@@ -160,7 +164,7 @@ test('ajusta o estoque e transfere para a filial', async ({ page, erp }) => {
   expect(await erp.stock(store, item)).toBe(6);
   await page.getByRole('button', { name: 'Fechar janela' }).click();
 
-  await page.getByRole('link', { name: 'Estoque', exact: true }).click();
+  await page.getByRole('link', { name: 'Saldos', exact: true }).click();
   await page.getByRole('tab', { name: 'Movimentações' }).click();
   await expect(page.getByRole('row', { name: /Transferência enviada -4/ })).toBeVisible();
 });
@@ -179,26 +183,27 @@ test('fornecedor, perfil, usuário e dados fiscais', async ({ page, erp }) => {
   await page.getByLabel('CNPJ').fill(cnpj());
   await page.getByRole('button', { name: 'Salvar fornecedor' }).click();
   await toast(page, 'Fornecedor salvo.');
-  await page.getByRole('button', { name: `Desabilitar Atacado ${c}` }).click();
+  await page.getByRole('button', { name: `Mais ações de Atacado ${c}` }).click();
+  await page.getByRole('menuitem', { name: 'Desativar' }).click();
   await expect(page.getByText(`Atacado ${c}`)).toHaveCount(0);
 
   await page.goto('/cadastros/perfis');
   await page.getByRole('button', { name: 'Novo perfil' }).click();
   await page.getByLabel('Nome do perfil').fill(`Gerente ${c}`);
   await page.getByRole('button', { name: 'Salvar perfil' }).click();
-  await expect(page.getByRole('cell', { name: `Gerente ${c}`, exact: true })).toBeVisible();
+  await expect(page.getByRole('rowheader', { name: `Gerente ${c}`, exact: true })).toBeVisible();
 
   await page.getByRole('link', { name: 'Usuários' }).click();
   await page.getByRole('button', { name: 'Novo usuário' }).click();
   const form = page.getByRole('dialog');
   await form.getByLabel('Nome').fill(`Bia ${c}`);
-  await form.getByLabel('Usuário').fill(`bia${c}`);
+  await form.getByLabel('Login').fill(`bia${c}`);
   await form.getByLabel('Senha').fill('senha-de-teste');
   await form.getByLabel('Loja').selectOption({ label: store.companyName });
   await form.getByLabel('Perfil').selectOption({ label: `Gerente ${c}` });
   await form.getByRole('button', { name: 'Salvar usuário' }).click();
   await expect(page.getByText(`${store.companyName}: Gerente ${c}`)).toBeVisible();
-  await page.getByRole('button', { name: `Editar Bia ${c}` }).click();
+  await page.getByRole('button', { name: `Bia ${c}`, exact: true }).click();
   await page.getByLabel(`Perfil em ${store.companyName}`).selectOption({ label: `Perfil ${c}` });
   await toast(page, 'Perfil alterado.');
   await page.getByLabel('Senha').fill('outra-senha');
@@ -207,7 +212,8 @@ test('fornecedor, perfil, usuário e dados fiscais', async ({ page, erp }) => {
   await page.getByRole('button', { name: 'Fechar janela' }).click();
 
   await page.getByRole('link', { name: 'Lojas' }).click();
-  await page.getByRole('button', { name: `Dados fiscais de ${store.companyName}` }).click();
+  await page.getByRole('button', { name: `Mais ações de ${store.companyName}` }).click();
+  await page.getByRole('menuitem', { name: 'Dados fiscais' }).click();
   for (const [label, value] of [
     ['Razão social', 'Loja LTDA'],
     ['Inscrição estadual', 'ISENTO'],
@@ -262,7 +268,7 @@ test('relatórios, CSV, resumo, caixas e devoluções', async ({ page, erp }) =>
   ).toBeVisible();
 
   await page.goto('/vendas/caixas');
-  await page.getByRole('button', { name: `Ver caixa ${session.id}` }).click();
+  await page.getByRole('link', { name: `Caixa ${session.id}`, exact: true }).click();
   await expect(page.getByText('O caixa ainda está aberto.')).toBeVisible();
   await page.getByRole('button', { name: 'Fechar janela' }).click();
 
@@ -275,7 +281,7 @@ test('relatórios, CSV, resumo, caixas e devoluções', async ({ page, erp }) =>
     items: [{ orderItemId: detail.items[0].id, quantity: 1 }],
   });
   await page.getByRole('link', { name: 'Devoluções' }).click();
-  await page.getByRole('button', { name: `Ver devolução ${back.id}` }).click();
+  await page.getByRole('link', { name: `Devolução ${back.id}`, exact: true }).click();
   await page.getByRole('button', { name: 'Cancelar devolução' }).click();
   await page
     .getByRole('dialog', { name: 'Cancelar a devolução?' })

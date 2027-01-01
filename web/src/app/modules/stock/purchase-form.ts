@@ -23,7 +23,7 @@ import { PurchasesService } from './purchases.service';
         >Voltar às compras</a
       ></ui-page-header
     >
-    <ui-panel
+    <ui-panel box
       ><form class="stack" (ngSubmit)="save()">
         <div class="grid">
           <ui-field label="Loja"><app-company-select [(value)]="company" /></ui-field>

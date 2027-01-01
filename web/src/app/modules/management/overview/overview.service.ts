@@ -12,10 +12,32 @@ export class OverviewService {
     });
   }
 
-  /** Só o total interessa, por isso a página tem um item. */
   pricesBelowRecommended(companyId: number) {
     return this.api.get('/api/Pricing', {
-      query: { CompanyId: companyId, OnlyBelowRecommended: true, PageSize: 1 },
+      query: { CompanyId: companyId, OnlyBelowRecommended: true, PageSize: 100 },
+    });
+  }
+
+  outOfStock(companyId: number) {
+    return this.api.get('/api/Stock', {
+      query: { CompanyId: companyId, OnlyOutOfStock: true, PageSize: 20 },
+    });
+  }
+
+  blockedForSale() {
+    return this.api.get('/api/Product', { query: { Blocked: 'Sale', PageSize: 20 } });
+  }
+
+  /** Vendas pagas entre os dois instantes; só o total interessa. */
+  paidSales(companyId: number | null, From: string | undefined, To: string | undefined) {
+    return this.api.get('/api/Order', {
+      query: {
+        CompanyId: companyId ?? undefined,
+        Status: 'Approved',
+        From,
+        To,
+        PageSize: 1,
+      },
     });
   }
 }

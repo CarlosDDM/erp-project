@@ -9,12 +9,12 @@ test('sem nenhuma loja, a entrada cadastra a primeira e mostra os módulos', asy
   await expect(save).toBeDisabled();
   await page.getByLabel('Nome da loja').fill('Primeira Loja');
   await page.getByLabel('Seu nome').fill('Dona da Loja');
-  await page.getByLabel('Usuário').fill('dona');
+  await page.getByLabel('Login').fill('dona');
   await page.getByLabel('Senha').fill('senha-de-teste');
   await save.click();
 
   await expect(page).toHaveURL(/\/inicio$/);
-  await expect(page.getByRole('heading', { name: 'O que você vai fazer?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Módulos' })).toBeVisible();
   await page.reload();
   await expect(page.getByText('Dona da Loja')).toBeVisible();
 });

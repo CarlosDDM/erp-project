@@ -21,72 +21,72 @@ type Company = Schema['CompanyResponse'];
         Nova loja
       </button></ui-page-header
     >
-    <ui-panel
+    <ui-filters
       ><label class="check"
-        ><input type="checkbox" [(ngModel)]="disabled" /> Mostrar desabilitadas</label
-      >
-      <ui-load [of]="companies">
-        @if (companies.data(); as list) {
-          <div class="scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Nome</th>
-                  <th>Tipo</th>
-                  <th>Matriz</th>
-                  <th>CNPJ</th>
-                  <th>Dados fiscais</th>
-                  <th><span class="soft">Ações</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (c of list.items; track c.id) {
-                  <tr>
-                    <td class="strong">
+        ><input type="checkbox" [ngModel]="disabled()" (ngModelChange)="disabled.set($event)" />
+        Mostrar inativas</label
+      ></ui-filters
+    >
+    <ui-load [of]="companies">
+      @if (companies.data(); as list) {
+        <div class="box">
+          <table class="list">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Tipo</th>
+                <th>Matriz</th>
+                <th>CNPJ</th>
+                <th>Dados fiscais</th>
+                <th>Situação</th>
+                <th><span class="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of list.items; track c.id) {
+                <tr uiRow>
+                  <th class="m-title">
+                    <button
+                      type="button"
+                      class="link"
+                      data-open
+                      (click)="editing.set({ company: c })"
+                    >
                       {{ c.name }}
-                      @if (c.isDisabled) {
-                        <ui-badge value="Desabilitado" />
-                      }
-                    </td>
-                    <td>{{ c.type | label }}</td>
-                    <td>{{ nameOf(c.parentCompanyId) }}</td>
-                    <td>{{ c.cnpj ?? '–' }}</td>
-                    <td>{{ c.legalName ? 'Preenchidos' : 'Faltando' }}</td>
-                    <td class="num">
-                      <button
-                        uiButton
-                        kind="quiet"
-                        type="button"
-                        [attr.aria-label]="'Editar ' + c.name"
-                        (click)="editing.set({ company: c })"
-                      >
-                        Editar</button
-                      ><button
-                        uiButton
-                        kind="quiet"
-                        type="button"
-                        [attr.aria-label]="'Dados fiscais de ' + c.name"
-                        (click)="fiscal.set(c)"
-                      >
-                        Dados fiscais</button
-                      ><button
-                        uiButton
-                        kind="quiet"
-                        type="button"
-                        [attr.aria-label]="(c.isDisabled ? 'Habilitar ' : 'Desabilitar ') + c.name"
-                        (click)="toggle(c)"
-                      >
-                        {{ c.isDisabled ? 'Habilitar' : 'Desabilitar' }}
+                    </button>
+                  </th>
+                  <td class="m-sub">{{ c.type | label }}</td>
+                  <td data-label="Matriz" [class.m-hide]="!c.parentCompanyId">
+                    {{ nameOf(c.parentCompanyId) }}
+                  </td>
+                  <td data-label="CNPJ">{{ c.cnpj ?? '–' }}</td>
+                  <td data-label="Dados fiscais">{{ c.legalName ? 'Preenchidos' : 'Faltando' }}</td>
+                  <td class="m-tag">
+                    @if (c.isDisabled) {
+                      <ui-badge text="Inativa" />
+                    }
+                  </td>
+                  <td class="num m-menu">
+                    <ui-menu [label]="'Mais ações de ' + c.name">
+                      <button role="menuitem" type="button" (click)="editing.set({ company: c })">
+                        Editar
                       </button>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-          <ui-pagination [total]="list.totalCount" [size]="size" [(page)]="page" />
-        }</ui-load
-    ></ui-panel>
+                      <button role="menuitem" type="button" (click)="fiscal.set(c)">
+                        Dados fiscais
+                      </button>
+                      <button role="menuitem" type="button" (click)="toggle(c)">
+                        {{ c.isDisabled ? 'Ativar' : 'Desativar' }}
+                      </button>
+                    </ui-menu>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <ui-pagination [total]="list.totalCount" [size]="size" [(page)]="page" />
+      }
+    </ui-load>
     @if (editing(); as e) {
       <ui-dialog [title]="e.company?.name ?? 'Nova loja'" [width]="460" (closed)="editing.set(null)"
         ><app-company-form [company]="e.company" (saved)="refresh()"
@@ -122,7 +122,7 @@ export class Companies {
       await this.task.run(
         () =>
           c.isDisabled ? this.companiesService.enable(c.id) : this.companiesService.disable(c.id),
-        c.isDisabled ? 'Loja habilitada.' : 'Loja desabilitada.',
+        c.isDisabled ? 'Loja ativada.' : 'Loja desativada.',
       )
     )
       this.refresh();

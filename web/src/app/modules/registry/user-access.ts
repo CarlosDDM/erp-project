@@ -61,7 +61,7 @@ import { UsersService } from './users.service';
       ><button uiButton kind="secondary" [disabled]="password().length < 8">Trocar senha</button>
     </form>
   </div>`,
-  styles: '.add { align-items: flex-start; } .add button { margin-top: 28px; }',
+  styles: '.add { align-items: flex-end; }',
 })
 export class UserAccess {
   readonly user = input.required<Schema['UserResponse']>();

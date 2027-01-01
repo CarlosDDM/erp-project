@@ -35,8 +35,8 @@ import { ReturnsService } from './returns.service';
         @if (o.cancelReason) {
           <p>Motivo do cancelamento: {{ o.cancelReason }}</p>
         }
-        <div class="scroll">
-          <table>
+        <div class="box">
+          <table class="list">
             <thead>
               <tr>
                 <th>Produto</th>
@@ -49,16 +49,16 @@ import { ReturnsService } from './returns.service';
             <tbody>
               @for (i of o.items; track i.id) {
                 <tr>
-                  <td>{{ i.productName }}</td>
-                  <td class="num">{{ i.quantity | qty }}</td>
-                  <td class="num">{{ i.unitPrice | money }}</td>
-                  <td class="num">{{ i.discount | money }}</td>
-                  <td class="num">{{ i.total | money }}</td>
+                  <th class="m-title">{{ i.productName }}</th>
+                  <td class="num" data-label="Quantidade">{{ i.quantity | qty }}</td>
+                  <td class="num" data-label="Preço">{{ i.unitPrice | money }}</td>
+                  <td class="num" data-label="Desconto">{{ i.discount | money }}</td>
+                  <td class="num m-value">{{ i.total | money }}</td>
                 </tr>
               }
               <tr class="total">
-                <td colspan="4">Total</td>
-                <td class="num">{{ o.amount | money }}</td>
+                <th colspan="4" class="m-title">Total</th>
+                <td class="num m-value">{{ o.amount | money }}</td>
               </tr>
             </tbody>
           </table>

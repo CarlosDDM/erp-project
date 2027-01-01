@@ -11,14 +11,17 @@ import { ProductsService } from './products.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ui-panel title="Imagem"
     ><div class="row">
-      <ui-product-thumb [name]="product().name" [image]="product().imageUrl" /><ui-field
-        label="Enviar imagem"
-        hint="Aparece na prateleira do PDV."
+      @if (product().imageUrl) {
+        <ui-product-thumb [image]="product().imageUrl" />
+      } @else {
+        <span class="soft">Sem foto</span>
+      }
+      <ui-field label="Enviar imagem" hint="Aparece no PDV."
         ><input type="file" accept="image/*" [disabled]="task.busy()" (change)="upload($event)"
       /></ui-field></div
   ></ui-panel>`,
   styles:
-    'ui-product-thumb { width: 104px; height: 104px; } .row { flex-wrap: nowrap; gap: 20px; } input { max-width: 100%; }',
+    'ui-product-thumb { width: 104px; height: 104px; } .row { gap: 20px; } input { max-width: 100%; }',
 })
 export class ProductImage {
   readonly product = input.required<Schema['ProductResponse']>();

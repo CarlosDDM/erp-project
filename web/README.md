@@ -1,6 +1,6 @@
 # Telas do ERP
 
-Angular 22. Uma casca (entrada e tela de módulos) e seis módulos isolados, no espírito de micro-frontends.
+Angular 22. Uma casca (entrada, tela de módulos e moldura com o menu) e seis módulos isolados, no espírito de micro-frontends.
 
 ## Desenvolver
 
@@ -19,6 +19,34 @@ Enquanto não há login, a entrada só pergunta a loja e o operador, sem senha. 
 | `npm run e2e`   | Testes de tela no Edge, com um PostgreSQL temporário. Não usa o seu banco nem o S3           |
 | `npm run api`   | Atualiza os tipos depois de uma mudança na API, que precisa estar rodando em desenvolvimento |
 | `npm run build` | Gera a versão final em `dist/web/browser`                                                    |
+
+## Navegação
+
+- `/inicio` é a tela de módulos: um bloco por módulo permitido, com um aviso só quando há o que fazer. Quem tem um módulo só vai direto para ele ao entrar.
+- Dentro de um módulo, o menu mostra só as telas dele e "Todos os módulos". No celular abre por botão.
+- O PDV tem tela própria; "Sair do PDV" volta aos módulos.
+- O registro aberto em janela fica no endereço (`?venda=12`), e o voltar do navegador a fecha.
+
+## Identidade visual
+
+- Fundo cinza claro, superfícies brancas, linhas finas e um azul para ação. Vermelho é problema, verde é resultado bom e o amarelo aparece só no total do PDV. As cores ficam em `src/styles.css`.
+- IBM Plex Sans, embutida (sem rede). Sem caixa alta nos rótulos.
+- Cada departamento tem uma cor, a mesma em todas as telas (`shared/catalog/departments.ts`), sempre ao lado do nome.
+- Listas: tabela com linha de 48 px; no celular viram blocos (classe `list` e `m-title`, `m-value`, `m-sub`, `m-tag`, `m-menu`). A linha abre o registro (`uiRow`) e ações raras ficam no menu `⋯`.
+- Produto com foto mostra a foto; sem foto, só o texto.
+
+## PDV
+
+| Tecla | Faz                     |
+| ----- | ----------------------- |
+| F2    | Volta ao campo de busca |
+| F4    | Receber em dinheiro     |
+| F5    | Receber no Pix          |
+| F6    | Receber no débito       |
+| F7    | Receber no crédito      |
+| F8    | Deixar em espera        |
+
+Na tela de venda, F4 a F7 não chegam ao navegador. Cartão e Pix pedem uma confirmação; em dinheiro, o valor exato ou uma nota finalizam de uma vez.
 
 ## Organização
 

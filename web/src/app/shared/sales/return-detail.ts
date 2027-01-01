@@ -32,8 +32,8 @@ import { PAYMENT_METHODS, PaymentMethod } from './payment-methods';
             Motivo: {{ d.reason }}.
           }
         </p>
-        <div class="scroll">
-          <table>
+        <div class="box">
+          <table class="list">
             <thead>
               <tr>
                 <th>Produto</th>
@@ -46,11 +46,16 @@ import { PAYMENT_METHODS, PaymentMethod } from './payment-methods';
             <tbody>
               @for (i of d.items; track i.id) {
                 <tr>
-                  <td>{{ i.productName }}</td>
-                  <td class="num">{{ i.quantity | qty }}</td>
-                  <td>{{ i.returnToStock ? 'Volta' : 'Não volta' }}</td>
-                  <td class="num">{{ i.refundAmount | money }}</td>
-                  <td><ui-badge [value]="i.status" /></td>
+                  <th class="m-title">{{ i.productName }}</th>
+                  <td class="num" data-label="Quantidade">{{ i.quantity | qty }}</td>
+                  <td data-label="Estoque">{{ i.returnToStock ? 'Volta' : 'Não volta' }}</td>
+                  <td class="num m-value">{{ i.refundAmount | money }}</td>
+                  <td class="m-tag">
+                    <ui-badge
+                      [value]="i.status"
+                      [text]="i.status === 'Approved' ? 'Aprovada' : undefined"
+                    />
+                  </td>
                 </tr>
               }
             </tbody>

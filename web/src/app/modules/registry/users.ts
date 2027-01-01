@@ -22,70 +22,73 @@ type User = Schema['UserResponse'];
         Novo usuário
       </button></ui-page-header
     >
-    <ui-panel
+    <ui-filters
       ><label class="check"
-        ><input type="checkbox" [(ngModel)]="disabled" /> Mostrar desabilitados</label
-      >
-      <ui-load [of]="users">
-        @if (users.data(); as list) {
-          @if (list.items.length) {
-            <div class="scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Nome</th>
-                    <th>Usuário</th>
-                    <th>Lojas e perfis</th>
-                    <th><span class="soft">Ações</span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (u of list.items; track u.id) {
-                    <tr>
-                      <td class="strong">
+        ><input type="checkbox" [ngModel]="disabled()" (ngModelChange)="disabled.set($event)" />
+        Mostrar inativos</label
+      ></ui-filters
+    >
+    <ui-load [of]="users">
+      @if (users.data(); as list) {
+        @if (list.items.length) {
+          <div class="box">
+            <table class="list">
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Login</th>
+                  <th>Lojas e perfis</th>
+                  <th>Situação</th>
+                  <th><span class="sr-only">Ações</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (u of list.items; track u.id) {
+                  <tr uiRow>
+                    <th class="m-title">
+                      <button
+                        type="button"
+                        class="link"
+                        data-open
+                        (click)="editing.set({ user: u })"
+                      >
                         {{ u.name }}
-                        @if (u.isDisabled) {
-                          <ui-badge value="Desabilitado" />
-                        }
-                      </td>
-                      <td>{{ u.login }}</td>
-                      <td>
+                      </button>
+                    </th>
+                    <td class="m-sub">{{ u.login }}</td>
+                    <td data-label="Lojas e perfis">
+                      <span>
                         @for (c of u.companies; track c.companyId) {
-                          <div>{{ c.companyName }}: {{ c.roleName }}</div>
+                          <span class="pair">{{ c.companyName }}: {{ c.roleName }}</span>
                         }
-                      </td>
-                      <td class="num">
-                        <button
-                          uiButton
-                          kind="quiet"
-                          type="button"
-                          [attr.aria-label]="'Editar ' + u.name"
-                          (click)="editing.set({ user: u })"
-                        >
-                          Editar</button
-                        ><button
-                          uiButton
-                          kind="quiet"
-                          type="button"
-                          [attr.aria-label]="
-                            (u.isDisabled ? 'Habilitar ' : 'Desabilitar ') + u.name
-                          "
-                          (click)="toggle(u)"
-                        >
-                          {{ u.isDisabled ? 'Habilitar' : 'Desabilitar' }}
+                      </span>
+                    </td>
+                    <td class="m-tag">
+                      @if (u.isDisabled) {
+                        <ui-badge text="Inativo" />
+                      }
+                    </td>
+                    <td class="num m-menu">
+                      <ui-menu [label]="'Mais ações de ' + u.name">
+                        <button role="menuitem" type="button" (click)="editing.set({ user: u })">
+                          Editar
                         </button>
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-            <ui-pagination [total]="list.totalCount" [size]="size" [(page)]="page" />
-          } @else {
-            <ui-empty text="Nenhum usuário cadastrado." />
-          }
-        }</ui-load
-    ></ui-panel>
+                        <button role="menuitem" type="button" (click)="toggle(u)">
+                          {{ u.isDisabled ? 'Ativar' : 'Desativar' }}
+                        </button>
+                      </ui-menu>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <ui-pagination [total]="list.totalCount" [size]="size" [(page)]="page" />
+        } @else {
+          <ui-empty text="Nenhum usuário cadastrado." />
+        }
+      }
+    </ui-load>
     @if (editing(); as e) {
       <ui-dialog [title]="e.user?.name ?? 'Novo usuário'" [width]="600" (closed)="editing.set(null)"
         ><app-user-form [user]="e.user" (saved)="editing.set(null); refresh()" />
@@ -95,7 +98,8 @@ type User = Schema['UserResponse'];
         }
       </ui-dialog>
     }`,
-  styles: 'hr { margin: 24px 0; border: 0; border-top: 1px solid var(--line); }',
+  styles:
+    'hr { margin: 24px 0; border: 0; border-top: 1px solid var(--line); } .pair { display: block; }',
 })
 export class Users {
   private readonly usersService = inject(UsersService);
@@ -114,7 +118,7 @@ export class Users {
     if (
       await this.task.run(
         () => (u.isDisabled ? this.usersService.enable(u.id) : this.usersService.disable(u.id)),
-        u.isDisabled ? 'Usuário habilitado.' : 'Usuário desabilitado.',
+        u.isDisabled ? 'Usuário ativado.' : 'Usuário desativado.',
       )
     )
       this.refresh();

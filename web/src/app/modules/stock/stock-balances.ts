@@ -10,30 +10,27 @@ import { FormsModule } from '@angular/forms';
 import { FORMATS } from '../../core/format';
 import { load } from '../../core/load';
 import { UI } from '../../ui';
-import { ProductThumb } from '../../ui/product-thumb';
 import { StockService } from './stock.service';
 
 @Component({
   selector: 'app-stock-balances',
-  imports: [UI, FORMATS, FormsModule, ProductThumb],
+  imports: [UI, FORMATS, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<ui-panel
-    ><ui-filters
-      ><ui-field label="Buscar"
-        ><input
-          maxlength="100"
-          placeholder="Nome ou código"
-          [ngModel]="search()"
-          (change)="search.set($any($event.target).value.trim())" /></ui-field
-      ><label class="check"
-        ><input type="checkbox" [(ngModel)]="available" /> Só com saldo</label
+  template: `<ui-filters
+      ><ui-search
+        label="Buscar produto"
+        placeholder="Nome ou código de barras"
+        [(value)]="search"
+      /><label class="check"
+        ><input type="checkbox" [ngModel]="available()" (ngModelChange)="available.set($event)" />
+        Só com saldo</label
       ></ui-filters
     >
     <ui-load [of]="balances">
       @if (balances.data(); as list) {
         @if (list.items.length) {
-          <div class="scroll">
-            <table>
+          <div class="box">
+            <table class="list">
               <thead>
                 <tr>
                   <th>Produto</th>
@@ -46,17 +43,13 @@ import { StockService } from './stock.service';
               <tbody>
                 @for (s of list.items; track s.id) {
                   <tr>
-                    <td class="strong">
-                      <span class="item"
-                        ><ui-product-thumb [name]="s.productName" />{{ s.productName }}</span
-                      >
-                    </td>
-                    <td>{{ s.barcode ?? '–' }}</td>
-                    <td>{{ s.companyName }}</td>
-                    <td class="num strong" [class.bad]="s.quantity === 0">
+                    <th class="m-title">{{ s.productName }}</th>
+                    <td class="soft m-hide">{{ s.barcode ?? '–' }}</td>
+                    <td class="m-sub">{{ s.companyName }}</td>
+                    <td class="num strong m-value" [class.bad]="s.quantity === 0">
                       {{ s.quantity | qty }}
                     </td>
-                    <td>{{ s.updatedAt ?? s.createdAt | when }}</td>
+                    <td data-label="Última mudança">{{ s.updatedAt ?? s.createdAt | when }}</td>
                   </tr>
                 }
               </tbody>
@@ -66,8 +59,8 @@ import { StockService } from './stock.service';
         } @else {
           <ui-empty text="Nenhum saldo encontrado. Registre uma compra ou faça um ajuste." />
         }
-      }</ui-load
-  ></ui-panel>`,
+      }
+    </ui-load>`,
 })
 export class StockBalances {
   readonly companyId = input<number | null>(null);

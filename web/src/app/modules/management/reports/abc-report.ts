@@ -11,15 +11,14 @@ import { ReportsService } from './reports.service';
   selector: 'app-abc-report',
   imports: [UI, FORMATS, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<ui-panel
-    ><ui-filters
-      ><ui-field label="Agrupar por"
+  template: `<ui-filters
+      ><ui-field label="Agrupar por" class="labeled"
         ><select [(ngModel)]="group">
           @for (g of groups; track g) {
             <option [ngValue]="g">{{ g | label }}</option>
           }
         </select></ui-field
-      ><ui-field label="Classificar por"
+      ><ui-field label="Classificar por" class="labeled"
         ><select [(ngModel)]="metric">
           @for (m of metrics; track m) {
             <option [ngValue]="m">{{ m | label }}</option>
@@ -41,8 +40,8 @@ import { ReportsService } from './reports.service';
               }
             }
           </div>
-          <div class="scroll">
-            <table>
+          <div class="box">
+            <table class="list">
               <thead>
                 <tr>
                   <th>{{ r.groupBy | label }}</th>
@@ -55,17 +54,17 @@ import { ReportsService } from './reports.service';
               <tbody>
                 @for (l of r.rows; track $index) {
                   <tr>
-                    <td class="strong">{{ l.name }}</td>
-                    <td class="num">
+                    <th class="m-title">{{ l.name }}</th>
+                    <td class="num m-value">
                       @if (r.metric === 'Quantity') {
                         {{ l.value | qty }}
                       } @else {
                         {{ l.value | money }}
                       }
                     </td>
-                    <td class="num">{{ l.percent | pct }}</td>
-                    <td class="num">{{ l.accumulatedPercent | pct }}</td>
-                    <td>
+                    <td class="num" data-label="% do total">{{ l.percent | pct }}</td>
+                    <td class="num" data-label="% acumulado">{{ l.accumulatedPercent | pct }}</td>
+                    <td data-label="Classe">
                       <b [class]="'class' + (l.class ? ' k' + l.class : '')">{{
                         l.class ?? 'Sem custo'
                       }}</b>
@@ -78,36 +77,40 @@ import { ReportsService } from './reports.service';
         } @else {
           <ui-empty text="Nenhuma venda com esses filtros." />
         }
-      }</ui-load
-  ></ui-panel>`,
+      }
+    </ui-load>`,
   styles: `
     .curve {
       display: flex;
       gap: 3px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
     .curve div {
       display: grid;
       flex-basis: 110px;
       padding: 12px 14px;
+      border-radius: 6px;
       line-height: 1.3;
     }
     .curve strong {
-      font: 700 44px/1 var(--display);
+      font-size: 28px;
+      line-height: 1.1;
     }
     .kA {
-      background: var(--tag);
+      background: var(--action);
+      color: #fff;
     }
     .kB {
-      background: #c9d3ff;
+      background: var(--tint);
     }
     .kC {
-      background: var(--shelf);
+      background: var(--neutral);
     }
     .class {
       display: inline-block;
-      min-width: 30px;
+      min-width: 28px;
       padding: 1px 8px;
+      border-radius: 4px;
       text-align: center;
     }
     @media (max-width: 600px) {
@@ -115,13 +118,13 @@ import { ReportsService } from './reports.service';
         flex-direction: column;
       }
       .curve div {
-        grid-template-columns: 44px 1fr auto;
+        grid-template-columns: 36px 1fr auto;
         align-items: center;
         flex-basis: auto;
         padding-block: 8px;
       }
       .curve strong {
-        font-size: 30px;
+        font-size: 22px;
       }
     }
   `,

@@ -36,6 +36,10 @@ test('um dia de caixa: abre, vende, recebe com troco, faz sangria e fecha com di
   await expect(total(page)).toHaveText('R$ 52,20');
   await expect(field(page)).toBeFocused();
 
+  await page
+    .locator('app-ticket')
+    .getByRole('button', { name: new RegExp(`^${cola.name}`) })
+    .click();
   await page.getByRole('button', { name: `Alterar ${cola.name}` }).click();
   await page.getByTestId('desconto').fill('070');
   await page.getByRole('button', { name: 'Salvar item' }).click();
@@ -46,7 +50,8 @@ test('um dia de caixa: abre, vende, recebe com troco, faz sangria e fecha com di
   await expect(total(page)).toHaveText('R$ 51,50');
 
   await page.keyboard.press('F4');
-  const dialog = page.getByRole('dialog', { name: 'Receber' });
+  await page.getByRole('button', { name: 'Dividir pagamento' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Receber', exact: true });
   await expect(dialog.getByTestId('concluir')).toBeDisabled();
   await dialog.getByRole('button', { name: 'Pix' }).click();
   await dialog.getByTestId('valor-pago').fill('2000');
@@ -79,7 +84,7 @@ test('um dia de caixa: abre, vende, recebe com troco, faz sangria e fecha com di
   await page.getByTestId('contado-Pix').fill('2000');
   await page.getByRole('button', { name: 'Fechar caixa' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Fechar caixa' }).click();
-  await expect(page.getByText('Faltou dinheiro em relação ao esperado.')).toBeVisible();
+  await expect(page.getByText('Faltaram R$ 1,50')).toBeVisible();
   await expect(page.getByTestId('diferenca')).toHaveText('-R$ 1,50');
   await page.getByRole('button', { name: 'Abrir novo caixa' }).click();
   await expect(page.getByRole('heading', { name: 'Abrir o caixa' })).toBeVisible();
@@ -124,7 +129,7 @@ test('deixa em espera, atende outro cliente e retoma', async ({ page, erp }) => 
     .click();
   await expect(total(page)).toHaveText('R$ 25,00');
 
-  await page.getByRole('button', { name: 'Cancelar esta venda' }).click();
+  await page.getByRole('button', { name: 'Cancelar venda' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Cancelar venda' }).click();
   await expect(page.getByRole('heading', { name: 'Caixa livre' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Vendas em espera (1)' })).toBeVisible();
@@ -144,9 +149,8 @@ test('avisa código desconhecido, produto sem preço e estoque insuficiente sem 
   await scan(page, `3*${pouco.barcode}`);
   await expect(total(page)).toHaveText('R$ 30,00');
 
-  await page.getByTestId('receber').click();
-  const dialog = page.getByRole('dialog', { name: 'Receber' });
-  await dialog.getByRole('button', { name: 'Adicionar' }).click();
+  await page.getByTestId('receber-Pix').click();
+  const dialog = page.getByRole('dialog', { name: 'Receber em Pix' });
   await dialog.getByTestId('concluir').click();
   await toast(page, /Estoque insuficiente/);
   await dialog.getByRole('button', { name: 'Fechar janela' }).click();
@@ -159,9 +163,9 @@ test('devolve um item com reembolso e cancela outra venda', async ({ page, erp }
   const item = await erp.product(store, 'Leite', { price: 6, stock: 10 });
   const first = await erp.sale(store, item, 3);
   const second = await erp.sale(store, item, 2);
-  await page.getByRole('link', { name: 'Vendas' }).click();
+  await page.getByRole('link', { name: 'Histórico' }).click();
 
-  await page.getByRole('button', { name: `Ver venda ${first.id}` }).click();
+  await page.getByRole('link', { name: `Venda ${first.id}`, exact: true }).click();
   const dialog = page.getByRole('dialog', { name: `Venda ${first.id}` });
   await dialog.getByRole('button', { name: 'Devolver itens' }).click();
   await dialog.getByLabel(`Quantidade de ${item.name}`).fill('1');
@@ -174,7 +178,7 @@ test('devolve um item com reembolso e cancela outra venda', async ({ page, erp }
   await dialog.getByRole('button', { name: 'Fechar janela' }).click();
   expect(await erp.stock(store, item)).toBe(5);
 
-  await page.getByRole('button', { name: `Ver venda ${second.id}` }).click();
+  await page.getByRole('link', { name: `Venda ${second.id}`, exact: true }).click();
   await page.getByRole('button', { name: 'Cancelar venda' }).click();
   const ask = page.getByRole('dialog', { name: `Cancelar a venda ${second.id}?` });
   await expect(ask.getByRole('button', { name: 'Cancelar venda' })).toBeDisabled();
@@ -191,8 +195,9 @@ test('a entrada troca de operador e o PDV exige um escolhido', async ({ page, er
   await page.getByLabel('Loja').selectOption({ label: store.companyName });
   await expect(page.getByLabel('Operador')).toContainText(store.userName);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await page.getByRole('link', { name: 'PDV' }).click();
+  await page.getByRole('link', { name: 'PDV', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Abrir o caixa' })).toBeVisible();
+  await page.getByRole('link', { name: 'Sair do PDV' }).click();
   await page.getByRole('button', { name: 'Trocar operador' }).click();
   await expect(page).toHaveURL(/\/entrar$/);
 });
@@ -217,7 +222,7 @@ test('vende tocando nos produtos da prateleira, por departamento', async ({ page
     await erp.send('put', `product/${item.id}/category`, { categoryId: department.id });
   await enter(page, store, '/pdv');
 
-  await page.getByRole('button', { name: `Padaria ${store.code}` }).click();
+  await page.getByRole('button', { name: `Padaria ${store.code}`, exact: true }).click();
   const shelf = page.locator('app-shelf');
   await expect(shelf.getByRole('button', { name: semPreco.name })).toBeDisabled();
   for (let i = 0; i < 3; i++) await shelf.getByRole('button', { name: pao.name }).click();
@@ -238,7 +243,7 @@ test('no celular alterna entre produtos e venda', async ({ page, erp }) => {
   await expect(page.getByRole('button', { name: /Ver venda \(1\)/ })).toContainText('R$ 8,00');
   await expect(page.locator('app-ticket')).toBeHidden();
   await page.getByRole('button', { name: /Ver venda/ }).click();
-  await expect(page.getByTestId('receber')).toBeVisible();
+  await expect(page.getByTestId('receber-Cash')).toBeVisible();
   await page.getByRole('button', { name: 'Voltar aos produtos' }).click();
   await expect(field(page)).toBeVisible();
 });

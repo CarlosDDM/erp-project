@@ -28,7 +28,7 @@ import { OverviewService } from './overview.service';
     }
   </ui-load>`,
   styles:
-    'ul { margin: 0; padding: 0; list-style: none; } li { flex-wrap: wrap; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); } li:last-child { border: 0; } .soft { font-size: 14px; } li > :last-child { flex: none; text-align: right; } small { display: block; font-size: 14px; }',
+    'ul { margin: 0; padding: 0; list-style: none; } li { flex-wrap: wrap; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); } li:first-child { padding-top: 0; } li:last-child { border: 0; } .soft { font-size: 14px; } li > :last-child { flex: none; text-align: right; } small { display: block; font-size: 14px; }',
 })
 export class OpenRegisters {
   readonly companyId = input<number | null>(null);

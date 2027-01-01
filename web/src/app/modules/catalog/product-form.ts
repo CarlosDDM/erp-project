@@ -34,7 +34,7 @@ import { ProductPrice } from './product-price';
       ></ui-page-header
     >
     <div class="cols">
-      <ui-panel
+      <ui-panel box
         ><form class="stack" (ngSubmit)="save()">
           <div class="grid">
             <ui-field class="wide" label="Nome"
@@ -67,7 +67,7 @@ import { ProductPrice } from './product-price';
               Salvar produto
             </button>
             @if (product()) {
-              <button uiButton kind="quiet" type="button" (click)="remove()">
+              <button uiButton kind="quiet" type="button" class="bad" (click)="remove()">
                 Excluir produto
               </button>
             }
@@ -82,7 +82,7 @@ import { ProductPrice } from './product-price';
       }</div
   ></ui-load>`,
   styles:
-    '.cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 20px; align-items: start; } @media (max-width: 1080px) { .cols { grid-template-columns: 1fr; } }',
+    'button.bad { color: var(--red); } .cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); gap: 20px; align-items: start; } @media (max-width: 1080px) { .cols { grid-template-columns: 1fr; } }',
 })
 export class ProductForm {
   readonly id = input.required<string>();

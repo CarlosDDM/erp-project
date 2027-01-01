@@ -1,45 +1,57 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { ReportsService } from '../reports/reports.service';
-import { OverviewService } from './overview.service';
-import { lastDays, toInputDate } from '../../../core/dates';
-import { formatMoney } from '../../../core/format';
-import { load } from '../../../core/load';
 import { Access } from '../../../core/access';
+import { lastDays, toInputDate, toInstants } from '../../../core/dates';
+import { PercentPipe, formatMoney } from '../../../core/format';
+import { load } from '../../../core/load';
 import { Session } from '../../../core/session';
+import { departmentColor, departmentIndex } from '../../../shared/catalog/departments';
 import { CompanySelect } from '../../../shared/stores/company-select';
+import { Lookups } from '../../../shared/stores/lookups';
 import { UI } from '../../../ui';
 import { Bar, Bars } from '../../../ui/bars';
 import { Columns } from '../../../ui/columns';
 import { Stat } from '../../../ui/stat';
+import { ReportsService } from '../reports/reports.service';
 import { OpenRegisters } from './open-registers';
+import { OverviewService } from './overview.service';
+import { todos } from './todo';
+
+const percent = new PercentPipe();
+const longDate = new Intl.DateTimeFormat('pt-BR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
 
 @Component({
   selector: 'app-dashboard',
-  imports: [OpenRegisters, UI, Stat, Bars, Columns, CompanySelect, RouterLink],
+  imports: [OpenRegisters, UI, Stat, Bars, Columns, CompanySelect, RouterLink, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<ui-page-header title="Resumo"
-      ><app-company-select label="Loja" empty="Todas as lojas" [(value)]="company"
-    /></ui-page-header>
-    <ui-load [of]="days"
-      ><div class="top">
-        <div class="today">
-          <span>Vendido hoje</span><strong>{{ today() }}</strong>
-        </div>
-        <div class="stats">
-          <ui-stat label="Últimos 30 dias" [value]="month()" [note]="margin()" /><ui-stat
-            label="Dinheiro em estoque"
-            [value]="stock()"
-            note="Custo líquido do saldo atual"
-          /><a routerLink="/gestao/precos"
-            ><ui-stat label="Preços abaixo do recomendado" [value]="below()" note="Ver e corrigir"
-          /></a>
-        </div>
-      </div>
+  template: `<ui-page-header title="Resumo" [text]="subtitle()">
+      <app-company-select label="Loja" empty="Todas as lojas" [(value)]="company" />
+      <select aria-label="Período" [ngModel]="days()" (ngModelChange)="days.set($event)">
+        @for (d of options; track d) {
+          <option [ngValue]="d">Últimos {{ d }} dias</option>
+        }
+      </select>
+    </ui-page-header>
+    <ui-load [of]="sales">
+      <ui-panel box class="stats">
+        <ui-stat big label="Vendido hoje" [value]="today().revenue" [note]="count()" />
+        <ui-stat label="Margem de hoje" [value]="today().margin" [note]="today().profit" />
+        <ui-stat [label]="'Últimos ' + days() + ' dias'" [value]="total()" [note]="average()" />
+        <ui-stat
+          label="Estoque a preço de custo"
+          [value]="stock()"
+          note="Custo líquido do saldo atual"
+        />
+      </ui-panel>
       <div class="main">
-        <ui-panel title="Faturamento por dia">
+        <ui-panel title="Vendas por dia">
           @if (hasSales()) {
-            <ui-columns label="Faturamento por dia" [days]="series()" />
+            <ui-columns label="Vendas por dia" [days]="series()" />
           } @else {
             <ui-empty text="Ainda não há vendas neste período.">
               @if (access.can('pdv')) {
@@ -48,73 +60,113 @@ import { OpenRegisters } from './open-registers';
             </ui-empty>
           }
         </ui-panel>
-        <ui-panel title="Caixas abertos"
-          ><app-open-registers [companyId]="company()"
-        /></ui-panel></div
-    ></ui-load>
-    @if (hasSales()) {
-      <div class="two">
-        <ui-panel title="Departamentos"
-          ><ui-load [of]="departments"
-            ><ui-bars [bars]="share(departments.data()?.rows ?? [])" /></ui-load
-        ></ui-panel>
-        <ui-panel title="Produtos que mais faturam"
-          ><ui-load [of]="products"><ui-bars [bars]="share(products.data()?.rows ?? [])" /></ui-load
-        ></ui-panel>
+        <ui-panel title="Para resolver" class="todo">
+          @if (list().length) {
+            <ul>
+              @for (t of list(); track t.title) {
+                <li>
+                  <span
+                    ><strong>{{ t.title }}</strong
+                    ><small class="soft">{{ t.note }}</small></span
+                  >
+                  @if (t.action; as a) {
+                    <a [routerLink]="a.link" [queryParams]="a.query ?? {}">{{ a.label }}</a>
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="soft">{{ loadingTodos() ? 'Carregando…' : 'Nada pendente agora.' }}</p>
+          }
+        </ui-panel>
       </div>
-    }`,
+    </ui-load>
+    <div class="two">
+      <ui-panel title="Departamentos hoje"
+        ><ui-load [of]="departments">
+          @if (departmentBars().length) {
+            <ui-bars [bars]="departmentBars()" />
+          } @else {
+            <p class="soft">Nenhuma venda hoje.</p>
+          }
+        </ui-load></ui-panel
+      >
+      <ui-panel title="Produtos que mais vendem hoje"
+        ><ui-load [of]="products">
+          @if (productBars().length) {
+            <ui-bars [bars]="productBars()" />
+          } @else {
+            <p class="soft">Nenhuma venda hoje.</p>
+          }
+        </ui-load></ui-panel
+      >
+    </div>
+    <ui-panel title="Caixas abertos"><app-open-registers [companyId]="company()" /></ui-panel>`,
   styles: `
-    .top,
+    ui-page-header app-company-select,
+    ui-page-header select {
+      width: auto;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1fr 1fr;
+      gap: 16px 24px;
+      margin-bottom: 20px;
+    }
     .main,
     .two {
       display: grid;
       gap: 20px;
       margin-bottom: 20px;
-    }
-    .top {
-      grid-template-columns: minmax(300px, 1fr) 2fr;
+      align-items: stretch;
     }
     .main {
-      grid-template-columns: 2fr minmax(280px, 1fr);
+      grid-template-columns: minmax(0, 2fr) minmax(300px, 1.2fr);
     }
     .two {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .today {
+    ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
+    }
+    li span {
       display: grid;
-      align-content: center;
-      padding: 20px 28px 20px 76px;
-      background: var(--tag);
-      clip-path: polygon(48px 0, 100% 0, 100% 100%, 48px 100%, 0 50%);
     }
-    .today span {
-      font-weight: 600;
+    strong {
+      font-weight: 500;
     }
-    .today strong {
-      font: 700 clamp(40px, 4.2vw, 60px)/1 var(--display);
+    small {
+      font-size: 14px;
+    }
+    li a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-weight: 500;
       white-space: nowrap;
     }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-      padding: 20px 24px;
-      background: var(--paper);
-      border-radius: 4px;
-    }
-    .stats a {
-      text-decoration: none;
-    }
-    @media (max-width: 1080px) {
-      .top,
+    @media (max-width: 1100px) {
       .main,
       .two {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
-    @media (max-width: 600px) {
-      .stats {
-        grid-template-columns: 1fr;
+    @media (max-width: 420px) {
+      .stats ui-stat[big] {
+        grid-column: 1 / -1;
       }
     }
   `,
@@ -124,65 +176,141 @@ export class Dashboard {
   private readonly overviewService = inject(OverviewService);
   protected readonly access = inject(Access);
   protected readonly session = inject(Session);
+  protected readonly options = [7, 14, 30];
+  protected readonly days = signal(14);
   protected readonly company = signal<number | null>(this.session.current.companyId);
-  private readonly period = lastDays(30);
+  private readonly categories = inject(Lookups).categories();
+  private readonly companies = inject(Lookups).companies();
+
+  private readonly period = computed(() => lastDays(this.days()));
   private readonly filter = computed(() => ({
-    From: this.period.from,
-    To: this.period.to,
+    From: this.period().from,
+    To: this.period().to,
     CompanyId: this.company() ?? undefined,
   }));
-  protected readonly days = load(
+  private readonly todayFilter = computed(() => ({
+    From: toInputDate(new Date()),
+    To: toInputDate(new Date()),
+    CompanyId: this.company() ?? undefined,
+  }));
+
+  protected readonly sales = load(
     () => this.filter(),
     (f) => this.reportsService.sales({ ...f, groupBy: 'Day' }),
   );
   protected readonly departments = load(
-    () => this.filter(),
+    () => this.todayFilter(),
     (f) => this.reportsService.sales({ ...f, groupBy: 'Department' }),
   );
   protected readonly products = load(
-    () => this.filter(),
+    () => this.todayFilter(),
     (f) => this.reportsService.sales({ ...f, groupBy: 'Product' }),
+  );
+  private readonly paidToday = load(
+    () => ({ company: this.company() }),
+    ({ company }) => {
+      const { From, To } = toInstants(lastDays(1));
+      return this.overviewService.paidSales(company, From, To);
+    },
   );
   private readonly inventory = load(
     () => ({ companyId: this.company() ?? undefined, groupBy: 'Company' as const }),
     (query) => this.reportsService.inventory(query),
   );
-  private readonly pricing = load(
+  // Avisos são por loja; com "Todas as lojas" valem os da loja do operador.
+  private readonly alertStore = computed(() => this.company() ?? this.session.current.companyId);
+  private readonly below = load(
+    () => this.alertStore(),
+    (id) => this.overviewService.pricesBelowRecommended(id),
+  );
+  private readonly empty = load(
+    () => this.alertStore(),
+    (id) => this.overviewService.outOfStock(id),
+  );
+  private readonly blocked = load(
     () => true,
-    () => this.overviewService.pricesBelowRecommended(this.session.current.companyId),
+    () => this.overviewService.blockedForSale(),
   );
 
-  protected readonly hasSales = computed(() => (this.days.data()?.rows.length ?? 0) > 0);
+  private readonly storeName = computed(
+    () =>
+      this.companies.data()?.find((c) => c.id === this.company())?.name ??
+      (this.company() === null ? 'Todas as lojas' : this.session.current.companyName),
+  );
+  protected readonly subtitle = computed(
+    () => `${this.storeName()}, ${longDate.format(new Date()).replace(/ 1 de /, ' 1º de ')}`,
+  );
+  protected readonly list = computed(() =>
+    todos({
+      store:
+        this.companies.data()?.find((c) => c.id === this.alertStore())?.name ??
+        this.session.current.companyName,
+      companyId: this.alertStore(),
+      below: this.below.data(),
+      empty: this.empty.data()?.items,
+      blocked: this.blocked.data()?.items,
+      can: { stock: this.access.can('stock'), catalog: this.access.can('catalog') },
+    }),
+  );
+  protected readonly loadingTodos = computed(
+    () => this.below.loading() || this.empty.loading() || this.blocked.loading(),
+  );
+
+  protected readonly hasSales = computed(() => (this.sales.data()?.rows.length ?? 0) > 0);
   protected readonly series = computed(() => {
-    const byDay = new Map((this.days.data()?.rows ?? []).map((r) => [r.name, r.revenue]));
-    const start = new Date(`${this.period.from}T12:00:00`);
-    return Array.from({ length: 30 }, (_, i) => {
+    const byDay = new Map((this.sales.data()?.rows ?? []).map((r) => [r.name, r.revenue]));
+    const start = new Date(`${this.period().from}T12:00:00`);
+    return Array.from({ length: this.days() }, (_, i) => {
       const name = toInputDate(
         new Date(start.getFullYear(), start.getMonth(), start.getDate() + i),
       );
       return { name, value: byDay.get(name) ?? 0 };
     });
   });
-  protected readonly today = computed(() => formatMoney(this.series().at(-1)!.value));
-  protected readonly month = computed(() => formatMoney(this.days.data()?.total.revenue ?? 0));
-  protected readonly margin = computed(() => {
-    const total = this.days.data()?.total;
-    return total?.marginPercent != null
-      ? `Margem de ${String(total.marginPercent).replace('.', ',')}%`
-      : 'Margem sem custo para calcular';
+  protected readonly today = computed(() => {
+    const row = this.sales.data()?.rows.find((r) => r.name === toInputDate(new Date()));
+    return {
+      revenue: formatMoney(row?.revenue ?? 0),
+      margin: percent.transform(row?.marginPercent),
+      profit:
+        row?.profit != null ? `Lucro de ${formatMoney(row.profit)}` : 'Sem custo para calcular',
+    };
   });
+  protected readonly count = computed(() => {
+    const n = this.paidToday.data()?.totalCount;
+    return n === undefined ? '' : `${n} ${n === 1 ? 'venda' : 'vendas'}`;
+  });
+  protected readonly total = computed(() => formatMoney(this.sales.data()?.total.revenue ?? 0));
+  protected readonly average = computed(
+    () => `Média de ${formatMoney((this.sales.data()?.total.revenue ?? 0) / this.days())} por dia`,
+  );
   protected readonly stock = computed(() => {
     const t = this.inventory.data()?.total;
     return t ? formatMoney(t.netCost) : '…';
   });
-  protected readonly below = computed(() => String(this.pricing.data()?.totalCount ?? '…'));
 
-  protected share(rows: { name: string; revenue: number; revenuePercent: number | null }[]): Bar[] {
-    return rows.slice(0, 6).map((r) => ({
+  protected readonly departmentBars = computed(() =>
+    this.share(this.departments.data()?.rows ?? [], (r) =>
+      r.id === null ? undefined : departmentColor(r.id),
+    ),
+  );
+  protected readonly productBars = computed(() => {
+    const index = departmentIndex(this.categories.data() ?? []);
+    return this.share(this.products.data()?.rows ?? [], (r) => index.get(r.categoryId ?? 0)?.color);
+  });
+
+  private share<T extends { name: string; revenue: number; revenuePercent: number | null }>(
+    rows: T[],
+    color: (row: T) => string | undefined,
+  ): Bar[] {
+    return rows.slice(0, 5).map((r) => ({
       label: r.name,
       value: r.revenue,
       text: formatMoney(r.revenue),
-      note: `${String(r.revenuePercent ?? 0).replace('.', ',')}% das vendas`,
+      note: percent.transform(r.revenuePercent ?? 0),
+      share: Math.max(0, r.revenuePercent ?? 0),
+      // Sem departamento, cinza: nenhuma cor de departamento.
+      color: color(r) ?? 'var(--control)',
     }));
   }
 }

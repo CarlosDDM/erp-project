@@ -4,6 +4,7 @@ import { CategoriesService } from './categories.service';
 import { FORMATS } from '../../core/format';
 import { createTask } from '../../core/task';
 import { FlatCategory, flatten } from '../../shared/catalog/category-tree';
+import { departmentColor } from '../../shared/catalog/departments';
 import { Lookups } from '../../shared/stores/lookups';
 import { UI } from '../../ui';
 import { Confirm } from '../../ui/confirm';
@@ -21,64 +22,51 @@ const CHILD = ['seção', 'categoria'];
         Novo departamento
       </button></ui-page-header
     >
-    <ui-panel
-      ><ui-load [of]="tree">
-        @if (rows().length) {
-          <div class="scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th>Nome</th>
-                  <th>Nível</th>
-                  <th><span class="soft">Ações</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (c of rows(); track c.id) {
-                  <tr>
-                    <td [style.padding-left.px]="c.depth * 28" [class.strong]="!c.depth">
+    <ui-load [of]="tree">
+      @if (rows().length) {
+        <div class="box">
+          <table class="list">
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Nível</th>
+                <th><span class="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of rows(); track c.id) {
+                <tr uiRow [class.top]="!c.depth">
+                  <th class="m-title" [style.--depth]="c.depth">
+                    <button type="button" class="name" data-open (click)="edit(c)">
+                      @if (!c.depth) {
+                        <i aria-hidden="true" [style.background]="color(c.id)"></i>
+                      }
                       {{ c.name }}
-                    </td>
-                    <td>{{ c.node.level | label }}</td>
-                    <td class="num">
+                    </button>
+                  </th>
+                  <td class="soft m-sub">{{ c.node.level | label }}</td>
+                  <td class="num m-menu">
+                    <ui-menu [label]="'Mais ações de ' + c.name">
                       @if (c.depth < 2) {
-                        <button
-                          uiButton
-                          kind="quiet"
-                          type="button"
-                          [attr.aria-label]="'Nova ' + child[c.depth] + ' em ' + c.name"
-                          (click)="create(c)"
-                        >
+                        <button role="menuitem" type="button" (click)="create(c)">
                           Nova {{ child[c.depth] }}
                         </button>
                       }
-                      <button
-                        uiButton
-                        kind="quiet"
-                        type="button"
-                        [attr.aria-label]="'Editar ' + c.name"
-                        (click)="edit(c)"
-                      >
-                        Editar</button
-                      ><button
-                        uiButton
-                        kind="quiet"
-                        type="button"
-                        [attr.aria-label]="'Excluir ' + c.name"
-                        (click)="remove(c)"
-                      >
+                      <button role="menuitem" type="button" (click)="edit(c)">Editar</button>
+                      <button role="menuitem" type="button" class="bad" (click)="remove(c)">
                         Excluir
                       </button>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        } @else {
-          <ui-empty text="Comece pelos departamentos, como Mercearia ou Limpeza." />
-        }</ui-load
-    ></ui-panel>
+                    </ui-menu>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <ui-empty text="Comece pelos departamentos, como Mercearia ou Limpeza." />
+      }
+    </ui-load>
     @if (form(); as f) {
       <ui-dialog [title]="f.title" [width]="420" (closed)="form.set(null)"
         ><form class="stack" (ngSubmit)="save()">
@@ -96,6 +84,37 @@ const CHILD = ['seção', 'categoria'];
         </form></ui-dialog
       >
     }`,
+  styles: `
+    th {
+      padding-left: calc(12px + var(--depth, 0) * 28px);
+    }
+    .top .name {
+      font-weight: 600;
+    }
+    .name {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    i {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+    }
+    @media (max-width: 600px) {
+      th {
+        padding-left: calc(var(--depth, 0) * 20px) !important;
+      }
+    }
+  `,
 })
 export class Categories {
   private readonly categoriesService = inject(CategoriesService);
@@ -103,6 +122,7 @@ export class Categories {
   private readonly confirm = inject(Confirm);
   protected readonly task = createTask();
   protected readonly child = CHILD;
+  protected readonly color = departmentColor;
   protected readonly tree = this.lookups.categories();
   protected readonly rows = computed(() => flatten(this.tree.data() ?? []));
   protected readonly form = signal<{

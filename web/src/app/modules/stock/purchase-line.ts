@@ -73,7 +73,7 @@ export function lineCost(l: Omit<PurchaseItem, 'product'>): { real: number; net:
     </div>
   </fieldset>`,
   styles:
-    'fieldset { margin: 0; padding: 12px 16px 8px; border: 1px solid var(--steel); border-radius: 4px; } legend { padding: 0 8px; font-weight: 600; } .line { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; } .sum { margin-top: 8px; gap: 24px; } .sum button { margin-left: auto; }',
+    'fieldset { margin: 0; padding: 12px 16px 8px; border: 1px solid var(--line); border-radius: 8px; } legend { padding: 0 8px; font-weight: 600; } .line { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; } .sum { margin-top: 8px; gap: 24px; } .sum button { margin-left: auto; }',
 })
 export class PurchaseLine {
   readonly item = input.required<PurchaseItem>();

@@ -23,7 +23,7 @@ import { UI } from '../../ui';
     }
   </ui-panel>`,
   styles:
-    '.tag { display: table; margin-bottom: 16px; padding: 6px 18px 6px 40px; background: var(--tag); font: 700 40px/1 var(--display); clip-path: polygon(22px 0, 100% 0, 100% 100%, 22px 100%, 0 50%); } p.soft { margin-bottom: 12px; }',
+    '.tag { margin-bottom: 16px; font-size: 32px; font-weight: 600; } p.soft { margin-bottom: 12px; }',
 })
 export class ProductPrice {
   readonly price = input.required<number | null>();

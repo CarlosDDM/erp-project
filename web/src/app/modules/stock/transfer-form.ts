@@ -36,7 +36,7 @@ interface Line {
         (picked)="add($event)"
     /></ui-field>
     @if (lines().length) {
-      <table>
+      <table class="list">
         <tbody>
           @for (l of lines(); track l.product.id) {
             <tr>
@@ -46,14 +46,14 @@ interface Line {
                   <div class="bad strong" role="alert">{{ text }}</div>
                 }
               </td>
-              <td class="q">
+              <td class="q" data-label="Quantidade">
                 <ui-number
                   [label]="'Quantidade de ' + l.product.name"
                   [value]="l.quantity"
                   (valueChange)="edit(l, $event)"
                 />
               </td>
-              <td class="num">
+              <td class="num m-menu">
                 <button
                   uiButton
                   kind="quiet"
@@ -71,7 +71,7 @@ interface Line {
     }
     <button uiButton [busy]="task.busy()" [disabled]="!valid()">Criar transferência</button>
   </form>`,
-  styles: '.q { width: 130px; }',
+  styles: '.q { width: 130px; } @media (max-width: 600px) { .q ui-number { width: 130px; } }',
 })
 export class TransferForm {
   readonly created = output<number>();

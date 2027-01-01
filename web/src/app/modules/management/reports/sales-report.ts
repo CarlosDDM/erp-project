@@ -10,9 +10,8 @@ import { ReportsService } from './reports.service';
   selector: 'app-sales-report',
   imports: [UI, FORMATS, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<ui-panel
-    ><ui-filters
-      ><ui-field label="Agrupar por"
+  template: `<ui-filters
+      ><ui-field label="Agrupar por" class="labeled"
         ><select [(ngModel)]="group">
           @for (g of groups; track g) {
             <option [ngValue]="g">{{ g | label }}</option>
@@ -23,8 +22,8 @@ import { ReportsService } from './reports.service';
     <ui-load [of]="report">
       @if (report.data(); as r) {
         @if (r.rows.length) {
-          <div class="scroll">
-            <table>
+          <div class="box">
+            <table class="list">
               <thead>
                 <tr>
                   <th>{{ r.groupBy | label }}</th>
@@ -41,29 +40,31 @@ import { ReportsService } from './reports.service';
               <tbody>
                 @for (l of r.rows; track $index) {
                   <tr>
-                    <td class="strong">{{ name(l.name) }}</td>
-                    <td class="num">{{ l.quantity | qty }}</td>
-                    <td class="num">{{ l.quantityPercent | pct }}</td>
-                    <td class="num">{{ l.revenue | money }}</td>
-                    <td class="num share">
-                      <i [style.width.%]="l.revenuePercent"></i>{{ l.revenuePercent | pct }}
+                    <th class="m-title">{{ name(l.name) }}</th>
+                    <td class="num" data-label="Quantidade">{{ l.quantity | qty }}</td>
+                    <td class="num" data-label="% da quantidade">{{ l.quantityPercent | pct }}</td>
+                    <td class="num m-value">{{ l.revenue | money }}</td>
+                    <td class="num" data-label="% do faturamento">{{ l.revenuePercent | pct }}</td>
+                    <td class="num" data-label="Custo líquido">{{ l.netCost | money }}</td>
+                    <td class="num" data-label="Lucro" [class.bad]="(l.profit ?? 0) < 0">
+                      {{ l.profit | money }}
                     </td>
-                    <td class="num">{{ l.netCost | money }}</td>
-                    <td class="num" [class.bad]="(l.profit ?? 0) < 0">{{ l.profit | money }}</td>
-                    <td class="num">{{ l.marginPercent | pct }}</td>
-                    <td class="num">{{ l.markupPercent | pct }}</td>
+                    <td class="num" data-label="Margem">{{ l.marginPercent | pct }}</td>
+                    <td class="num" data-label="Markup">{{ l.markupPercent | pct }}</td>
                   </tr>
                 }
                 <tr class="total">
-                  <td>Total</td>
-                  <td class="num">{{ r.total.quantity | qty }}</td>
-                  <td></td>
-                  <td class="num" data-testid="faturamento">{{ r.total.revenue | money }}</td>
-                  <td></td>
-                  <td class="num">{{ r.total.netCost | money }}</td>
-                  <td class="num">{{ r.total.profit | money }}</td>
-                  <td class="num">{{ r.total.marginPercent | pct }}</td>
-                  <td class="num">{{ r.total.markupPercent | pct }}</td>
+                  <th class="m-title">Total</th>
+                  <td class="num" data-label="Quantidade">{{ r.total.quantity | qty }}</td>
+                  <td class="m-hide"></td>
+                  <td class="num m-value" data-testid="faturamento">
+                    {{ r.total.revenue | money }}
+                  </td>
+                  <td class="m-hide"></td>
+                  <td class="num" data-label="Custo líquido">{{ r.total.netCost | money }}</td>
+                  <td class="num" data-label="Lucro">{{ r.total.profit | money }}</td>
+                  <td class="num" data-label="Margem">{{ r.total.marginPercent | pct }}</td>
+                  <td class="num" data-label="Markup">{{ r.total.markupPercent | pct }}</td>
                 </tr>
               </tbody>
             </table>
@@ -77,10 +78,9 @@ import { ReportsService } from './reports.service';
         } @else {
           <ui-empty text="Nenhuma venda com esses filtros." />
         }
-      }</ui-load
-  ></ui-panel>`,
-  styles:
-    '.note { margin-top: 12px; } .share { position: relative; } .share i { position: absolute; left: 0; bottom: 4px; height: 5px; max-width: calc(100% - 12px); background: var(--tag); }',
+      }
+    </ui-load>`,
+  styles: '.note { margin-top: 12px; }',
 })
 export class SalesReport {
   readonly filter = input.required<ReportFilter>();

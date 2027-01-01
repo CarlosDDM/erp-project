@@ -16,56 +16,55 @@ import { PeriodFilter } from '../../ui/period';
   template: `<ui-page-header title="Compras"
       ><a uiButton routerLink="/estoque/compras/nova">Registrar compra</a></ui-page-header
     >
-    <ui-panel
-      ><ui-filters>
-        <ui-period [(value)]="period" /><ui-field label="Fornecedor"
-          ><select [(ngModel)]="supplier">
-            <option [ngValue]="undefined">Todos</option>
-            @for (s of suppliers.data(); track s.id) {
-              <option [ngValue]="s.id">{{ s.name }}</option>
-            }
-          </select></ui-field
-        >
-      </ui-filters>
-      <ui-load [of]="purchases">
-        @if (purchases.data(); as list) {
-          @if (list.items.length) {
-            <div class="scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Data</th>
-                    <th>Fornecedor</th>
-                    <th>Loja</th>
-                    <th>Produto</th>
-                    <th class="num">Qtd.</th>
-                    <th class="num">Preço</th>
-                    <th class="num">Custo real</th>
-                    <th class="num">Custo líquido</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (p of list.items; track p.id) {
-                    <tr>
-                      <td>{{ p.createdAt | when }}</td>
-                      <td>{{ p.supplierName }}</td>
-                      <td>{{ p.companyName }}</td>
-                      <td class="strong">{{ p.productName }}</td>
-                      <td class="num">{{ p.quantity | qty }}</td>
-                      <td class="num">{{ p.unitPrice | money }}</td>
-                      <td class="num">{{ p.realTotal | money }}</td>
-                      <td class="num">{{ p.netTotal | money }}</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-            <ui-pagination [total]="list.totalCount" [size]="size" [(page)]="page" />
-          } @else {
-            <ui-empty text="Nenhuma compra neste período." />
+    <ui-filters>
+      <ui-period [(value)]="period" /><ui-field label="Fornecedor"
+        ><select [(ngModel)]="supplier">
+          <option [ngValue]="undefined">Fornecedor</option>
+          @for (s of suppliers.data(); track s.id) {
+            <option [ngValue]="s.id">{{ s.name }}</option>
           }
-        }</ui-load
-    ></ui-panel>`,
+        </select></ui-field
+      >
+    </ui-filters>
+    <ui-load [of]="purchases">
+      @if (purchases.data(); as list) {
+        @if (list.items.length) {
+          <div class="box">
+            <table class="list">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Fornecedor</th>
+                  <th>Loja</th>
+                  <th>Produto</th>
+                  <th class="num">Qtd.</th>
+                  <th class="num">Preço</th>
+                  <th class="num">Custo real</th>
+                  <th class="num">Custo líquido</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of list.items; track p.id) {
+                  <tr>
+                    <td class="m-sub">{{ p.createdAt | when }}</td>
+                    <td data-label="Fornecedor">{{ p.supplierName }}</td>
+                    <td data-label="Loja">{{ p.companyName }}</td>
+                    <th class="m-title">{{ p.productName }}</th>
+                    <td class="num" data-label="Quantidade">{{ p.quantity | qty }}</td>
+                    <td class="num" data-label="Preço">{{ p.unitPrice | money }}</td>
+                    <td class="num m-value">{{ p.realTotal | money }}</td>
+                    <td class="num" data-label="Custo líquido">{{ p.netTotal | money }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <ui-pagination [total]="list.totalCount" [size]="size" [(page)]="page" />
+        } @else {
+          <ui-empty text="Nenhuma compra neste período." />
+        }
+      }
+    </ui-load>`,
 })
 export class Purchases {
   private readonly purchasesService = inject(PurchasesService);

@@ -121,8 +121,8 @@ function stateOf({ scope, companyIds, reason }: Choice) {
       gap: 8px;
       margin: 0;
       padding: 8px 16px 14px;
-      border: 1px solid var(--steel);
-      border-radius: 4px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
     }
     legend {
       padding: 0 8px;

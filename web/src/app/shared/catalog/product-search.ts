@@ -14,6 +14,7 @@ import { ProductLookupService } from './product-lookup.service';
 import { FORMATS } from '../../core/format';
 import { messageOf } from '../../core/load';
 import { Toasts } from '../../core/toasts';
+import { Icon } from '../../ui/icon';
 
 export type Product = Schema['ProductResponse'];
 export interface PickedProduct {
@@ -32,7 +33,7 @@ export function parseEntry(text: string): { quantity: number | null; term: strin
 /** Busca por nome ou marca, ou lê o código de barras. Setas e Enter escolhem sem usar o mouse. */
 @Component({
   selector: 'app-product-search',
-  imports: [FORMATS],
+  imports: [FORMATS, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: ` <input
       #box
@@ -63,7 +64,7 @@ export function parseEntry(text: string): { quantity: number | null; term: strin
               }
             </span>
             @if (note()(p); as text) {
-              <span class="blocked">{{ text }}</span>
+              <span class="blocked"><ui-icon name="lock" />{{ text }}</span>
             } @else if (showPrice()) {
               <b>{{ p.currentPrice ? (p.currentPrice.price | money) : 'sem preço' }}</b>
             }
@@ -87,9 +88,12 @@ export function parseEntry(text: string): { quantity: number | null; term: strin
       padding: 0;
       overflow: auto;
       list-style: none;
-      background: #fff;
-      border: 2px solid var(--ink);
-      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--edge);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgb(27 33 48 / 0.16);
+      color: var(--ink);
+      font-size: 15px;
     }
     li {
       display: flex;
@@ -100,7 +104,16 @@ export function parseEntry(text: string): { quantity: number | null; term: strin
     }
     li[aria-selected='true'],
     li:not(.none):hover {
-      background: var(--shelf);
+      background: var(--tint);
+    }
+    .blocked {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--red);
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
     }
     small {
       color: var(--soft);

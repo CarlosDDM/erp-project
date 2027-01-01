@@ -86,13 +86,10 @@ test('gravar enquanto a lista ainda carrega não deixa a tela desatualizada', as
   await page.getByRole('button', { name: 'Novo departamento' }).click();
   await page.getByLabel('Nome').fill(`Padaria ${store.code}`);
   await page.getByRole('button', { name: 'Salvar' }).click();
-  await expect(
-    page.getByRole('cell', { name: `Padaria ${store.code}`, exact: true }),
-  ).toBeVisible();
+  const saved = page.getByRole('button', { name: `Padaria ${store.code}`, exact: true });
+  await expect(saved).toBeVisible();
   await page.waitForTimeout(2600);
-  await expect(
-    page.getByRole('cell', { name: `Padaria ${store.code}`, exact: true }),
-  ).toBeVisible();
+  await expect(saved).toBeVisible();
 });
 
 test('a tela de módulos leva a cada um, e endereço inventado volta para ela', async ({
@@ -105,8 +102,8 @@ test('a tela de módulos leva a cada um, e endereço inventado volta para ela', 
   await page.getByLabel('Loja').selectOption({ label: store.companyName });
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page).toHaveURL(/\/inicio$/);
-  const shelf = page.getByRole('navigation', { name: 'Módulos' });
-  await expect(shelf.getByRole('link')).toHaveCount(6);
+  const tiles = page.getByRole('navigation', { name: 'Módulos' });
+  await expect(tiles.getByRole('link')).toHaveCount(6);
 
   for (const [name, heading] of [
     ['Vendas', 'Vendas'],
@@ -115,8 +112,10 @@ test('a tela de módulos leva a cada um, e endereço inventado volta para ela', 
     ['Gestão', 'Resumo'],
     ['Cadastros', 'Lojas'],
   ]) {
-    await shelf.getByRole('link', { name }).click();
+    await tiles.getByRole('link', { name, exact: true }).click();
     await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
+    // Dentro do módulo, o menu não leva a outro módulo.
+    await expect(page.locator('aside').getByRole('link', { name: /PDV/ })).toHaveCount(0);
     await page.getByRole('link', { name: 'Todos os módulos' }).click();
   }
   await page.goto('/financeiro/segredo');
@@ -129,7 +128,7 @@ test('cada módulo é baixado só quando é aberto', async ({ page, erp }) => {
     if (r.url().endsWith('.js')) files.add(r.url());
   });
   await enter(page, await erp.store(), '/inicio');
-  await expect(page.getByRole('heading', { name: 'O que você vai fazer?' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Módulos' })).toBeVisible();
   await page.waitForLoadState('networkidle');
   const before = files.size;
   await page.getByRole('link', { name: 'Cadastros' }).click();

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { FORMATS } from '../../../core/format';
 
 /**
- * Para onde vai o dinheiro de uma venda: azul é custo, amarelo é lucro e vermelho é prejuízo.
+ * Para onde vai o dinheiro de uma venda: azul é custo, verde é lucro e vermelho é prejuízo.
  * O risco marca o preço recomendado. Os valores também estão escritos, sem depender da cor.
  */
 @Component({
@@ -41,31 +41,32 @@ import { FORMATS } from '../../../core/format';
   styles: `
     :host {
       display: block;
-      min-width: 250px;
+      min-width: 220px;
     }
     .bar {
       position: relative;
       display: flex;
-      height: 20px;
-      background: var(--shelf);
+      height: 10px;
+      border-radius: 3px;
+      background: var(--neutral);
     }
     i {
       display: block;
       height: 100%;
     }
     .cost {
-      background: var(--blue);
+      background: var(--action);
     }
     .profit {
-      background: var(--tag);
+      background: var(--green);
     }
     .loss {
       background: repeating-linear-gradient(135deg, var(--red) 0 6px, #e0566c 6px 10px);
     }
     .mark {
       position: absolute;
-      top: -5px;
-      height: 30px;
+      top: -4px;
+      height: 18px;
       width: 3px;
       margin-left: -3px;
       background: var(--ink);
@@ -75,9 +76,11 @@ import { FORMATS } from '../../../core/format';
       flex-wrap: wrap;
       justify-content: space-between;
       column-gap: 12px;
-      margin-top: 5px;
-      font-size: 15px;
-      white-space: nowrap;
+      margin-top: 6px;
+      font-size: 14px;
+    }
+    .text b {
+      font-weight: 600;
     }
   `,
 })

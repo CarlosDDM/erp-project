@@ -10,30 +10,29 @@ import { UI } from '../../ui';
   selector: 'app-roles',
   imports: [UI, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<ui-page-header
-      title="Perfis"
-      text="Por enquanto o perfil só identifica a função. As permissões virão com o login."
+  template: `<ui-page-header title="Perfis" text="Por enquanto o perfil só identifica a função."
       ><button uiButton type="button" (click)="open(null)">Novo perfil</button></ui-page-header
     >
-    <ui-panel
-      ><ui-load [of]="roles">
-        @if (roles.data()?.length) {
-          <table>
+    <ui-load [of]="roles">
+      @if (roles.data()?.length) {
+        <div class="box">
+          <table class="list">
             <thead>
               <tr>
                 <th>Perfil</th>
-                <th><span class="soft">Ações</span></th>
+                <th><span class="sr-only">Ações</span></th>
               </tr>
             </thead>
             <tbody>
               @for (r of roles.data(); track r.id) {
-                <tr>
-                  <td class="strong">{{ r.type }}</td>
-                  <td class="num">
+                <tr uiRow>
+                  <th class="m-title">{{ r.type }}</th>
+                  <td class="num m-value">
                     <button
                       uiButton
                       kind="quiet"
                       type="button"
+                      data-open
                       [attr.aria-label]="'Renomear ' + r.type"
                       (click)="open(r)"
                     >
@@ -44,10 +43,11 @@ import { UI } from '../../ui';
               }
             </tbody>
           </table>
-        } @else {
-          <ui-empty text="Nenhum perfil cadastrado." />
-        }</ui-load
-    ></ui-panel>
+        </div>
+      } @else {
+        <ui-empty text="Nenhum perfil cadastrado." />
+      }
+    </ui-load>
     @if (editing()) {
       <ui-dialog
         [title]="current() ? 'Renomear perfil' : 'Novo perfil'"

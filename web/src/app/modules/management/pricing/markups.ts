@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { FORMATS } from '../../../core/format';
 import { createTask } from '../../../core/task';
 import { FlatCategory, flatten } from '../../../shared/catalog/category-tree';
+import { departmentColor } from '../../../shared/catalog/departments';
 import { Lookups } from '../../../shared/stores/lookups';
 import { UI } from '../../../ui';
 import { PricingService } from './pricing.service';
@@ -21,75 +22,78 @@ interface Row {
       title="Markup por categoria"
       text="Quanto somar ao custo para chegar ao preço. Cada nível vale para tudo abaixo dele, até outro definir o seu."
     />
-    <ui-panel
-      ><ui-filters
-        ><ui-field label="Simular com custo de"
-          ><ui-money testId="simular" [(value)]="sample" /></ui-field
-      ></ui-filters>
-      <ui-load [of]="tree">
-        @if (rows().length) {
-          <div class="scroll">
-            <table class="cards">
-              <thead>
-                <tr>
-                  <th>Categoria</th>
-                  <th class="num">Markup</th>
-                  <th>Do custo ao preço</th>
-                  <th class="num">Preço recomendado</th>
-                  <th><span class="soft">Ações</span></th>
+    <ui-filters
+      ><ui-field class="labeled" label="Simular com custo de"
+        ><ui-money testId="simular" [(value)]="sample" /></ui-field
+    ></ui-filters>
+    <ui-load [of]="tree">
+      @if (rows().length) {
+        <div class="box">
+          <table class="list">
+            <thead>
+              <tr>
+                <th>Categoria</th>
+                <th class="num">Markup</th>
+                <th>Do custo ao preço</th>
+                <th class="num">Preço recomendado</th>
+                <th><span class="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of rows(); track r.category.id) {
+                <tr uiRow [class.top]="!r.category.depth">
+                  <th class="m-title" [style.--depth]="r.category.depth">
+                    <span class="name">
+                      @if (!r.category.depth) {
+                        <i aria-hidden="true" [style.background]="color(r.category.id)"></i>
+                      }
+                      {{ r.category.name }}</span
+                    >
+                    <small class="soft">{{ r.category.node.level | label }}</small>
+                  </th>
+                  <td class="num m-value">
+                    <b [class.soft]="r.from !== null">{{ r.effective | pct }}</b>
+                    @if (r.from) {
+                      <small class="soft">herda de {{ r.from }}</small>
+                    }
+                  </td>
+                  <td class="split">
+                    @if (r.effective !== null) {
+                      <div class="bar" aria-hidden="true">
+                        <i class="cost" [style.width.%]="10000 / (100 + top())"></i
+                        ><i
+                          class="profit"
+                          [style.width.%]="(r.effective * 100) / (100 + top())"
+                        ></i>
+                      </div>
+                    } @else {
+                      <span class="soft">Sem markup, sem preço recomendado.</span>
+                    }
+                  </td>
+                  <td class="num" data-label="Preço recomendado">
+                    <b>{{ priceOf(r) | money }}</b>
+                  </td>
+                  <td class="num m-menu">
+                    <button
+                      uiButton
+                      kind="secondary"
+                      type="button"
+                      data-open
+                      [attr.aria-label]="'Mudar markup de ' + r.category.name"
+                      (click)="open(r.category)"
+                    >
+                      Mudar markup
+                    </button>
+                  </td>
                 </tr>
-              </thead>
-              <tbody>
-                @for (r of rows(); track r.category.id) {
-                  <tr [class.top]="!r.category.depth">
-                    <td [style.padding-left.px]="r.category.depth * 28">
-                      <span class="name">{{ r.category.name }}</span>
-                      <div class="soft">{{ r.category.node.level | label }}</div>
-                    </td>
-                    <td class="num">
-                      <b class="value" [class.own]="r.from === null && r.effective !== null">{{
-                        r.effective | pct
-                      }}</b>
-                      @if (r.from) {
-                        <div class="soft">herda de {{ r.from }}</div>
-                      }
-                    </td>
-                    <td class="wide split">
-                      @if (r.effective !== null) {
-                        <div class="bar" aria-hidden="true">
-                          <i class="cost" [style.width.%]="10000 / (100 + top())"></i
-                          ><i
-                            class="profit"
-                            [style.width.%]="(r.effective * 100) / (100 + top())"
-                          ></i>
-                        </div>
-                      } @else {
-                        <span class="soft">Sem markup, sem preço recomendado.</span>
-                      }
-                    </td>
-                    <td data-label="Preço recomendado">
-                      <b class="price">{{ priceOf(r) | money }}</b>
-                    </td>
-                    <td class="num">
-                      <button
-                        uiButton
-                        kind="quiet"
-                        type="button"
-                        [attr.aria-label]="'Mudar markup de ' + r.category.name"
-                        (click)="open(r.category)"
-                      >
-                        Mudar markup
-                      </button>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        } @else {
-          <ui-empty text="Ainda não há categorias. Elas são criadas no Catálogo." />
-        }</ui-load
-    ></ui-panel>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <ui-empty text="Ainda não há categorias. Elas são criadas no Catálogo." />
+      }
+    </ui-load>
     @if (editing(); as c) {
       <ui-dialog [title]="c.name" [width]="400" (closed)="editing.set(null)"
         ><form class="stack" (submit)="$event.preventDefault(); save(c)">
@@ -106,88 +110,50 @@ interface Row {
       >
     }`,
   styles: `
-    .top td {
-      padding-top: 20px;
+    th {
+      padding-left: calc(12px + var(--depth, 0) * 28px);
     }
     .name {
-      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .top .name {
-      font: 700 21px/1.2 var(--display);
+      font-weight: 600;
     }
-    td .soft {
-      font-size: 14px;
+    .name i {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
     }
-    td[data-label] {
-      text-align: right;
-      white-space: nowrap;
+    small {
+      display: block;
+      font-size: 13px;
+      font-weight: 400;
     }
-    .value {
-      display: inline-block;
-      padding: 3px 10px;
-      border: 1px dashed #8b8f9c;
-      color: var(--soft);
-      font: 700 20px/1.1 var(--display);
-    }
-    .value.own {
-      border: 1px solid var(--tag);
-      background: var(--tag);
-      color: var(--ink);
-    }
-    .wide {
-      width: 38%;
-      min-width: 200px;
+    .split {
+      width: 34%;
+      min-width: 160px;
     }
     .bar {
       display: flex;
-      height: 16px;
+      height: 10px;
     }
     .bar i {
       height: 100%;
     }
     .cost {
-      background: var(--blue);
+      background: var(--action);
     }
     .profit {
-      background: var(--tag);
-    }
-    .price {
-      font: 700 22px/1.1 var(--display);
+      background: var(--green);
     }
     @media (max-width: 600px) {
-      .cards,
-      .cards tbody,
-      .cards td {
-        display: block;
+      th {
+        padding-left: calc(var(--depth, 0) * 16px) !important;
       }
-      .cards thead {
-        display: none;
-      }
-      .cards tr {
-        display: grid;
-        grid-template-columns: 1fr auto;
-        align-items: center;
-        gap: 10px 12px;
-        padding: 14px 0;
-        border-bottom: 1px solid var(--line);
-      }
-      .cards td {
-        padding-block: 0;
-        padding-right: 0;
-        border: 0;
-      }
-      .cards .split {
-        grid-column: 1 / -1;
-        width: auto;
-      }
-      .cards td[data-label] {
-        text-align: left;
-      }
-      .cards td[data-label]::before {
-        content: attr(data-label);
-        display: block;
-        font-size: 14px;
-        color: var(--soft);
+      .split {
+        min-width: 0;
       }
     }
   `,
@@ -196,6 +162,7 @@ export class Markups {
   private readonly pricingService = inject(PricingService);
   private readonly lookups = inject(Lookups);
   protected readonly task = createTask();
+  protected readonly color = departmentColor;
   protected readonly tree = this.lookups.categories();
   protected readonly editing = signal<FlatCategory | null>(null);
   protected readonly markup = signal<number | null>(null);

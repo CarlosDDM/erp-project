@@ -12,11 +12,12 @@ import { StockMovements } from './stock-movements';
   imports: [UI, Tabs, CompanySelect, StockBalances, StockMovements, StockAdjustForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ui-page-header title="Estoque"
-      ><app-company-select label="Loja" empty="Todas as lojas" [(value)]="company" /><button
-        uiButton
-        type="button"
-        (click)="adjusting.set(true)"
-      >
+      ><app-company-select
+        class="store"
+        label="Loja"
+        empty="Todas as lojas"
+        [(value)]="company"
+      /><button uiButton type="button" (click)="adjusting.set(true)">
         Ajustar estoque
       </button></ui-page-header
     ><ui-tabs [tabs]="tabs" [(active)]="tab" />
@@ -30,6 +31,7 @@ import { StockMovements } from './stock-movements';
         ><app-stock-adjust-form (saved)="saved()"
       /></ui-dialog>
     }`,
+  styles: '.store { width: auto; }',
 })
 export class Stock {
   protected readonly tabs = [

@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FORMATS } from '../../core/format';
 import { load } from '../../core/load';
+import { openParam } from '../../core/open-param';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { UI } from '../../ui';
 import { TransferDetail } from './transfer-detail';
 import { TransferForm } from './transfer-form';
@@ -8,7 +10,7 @@ import { TransfersService } from './transfers.service';
 
 @Component({
   selector: 'app-transfers',
-  imports: [UI, FORMATS, TransferForm, TransferDetail],
+  imports: [UI, FORMATS, RouterLink, TransferForm, TransferDetail],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ui-page-header
       title="Transferências"
@@ -17,48 +19,55 @@ import { TransfersService } from './transfers.service';
         Nova transferência
       </button></ui-page-header
     >
-    <ui-panel
-      ><ui-load [of]="transfers">
-        @if (transfers.data(); as list) {
-          @if (list.items.length) {
-            <div class="scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Número</th>
-                    <th>Data</th>
-                    <th>De</th>
-                    <th>Para</th>
-                    <th>Situação</th>
-                    <th><span class="soft">Ações</span></th>
+    <ui-load [of]="transfers">
+      @if (transfers.data(); as list) {
+        @if (list.items.length) {
+          <div class="box">
+            <table class="list">
+              <thead>
+                <tr>
+                  <th>Transferência</th>
+                  <th>Data</th>
+                  <th>De</th>
+                  <th>Para</th>
+                  <th>Situação</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (t of list.items; track t.id) {
+                  <tr uiRow>
+                    <th class="m-title">
+                      <a
+                        data-open
+                        [routerLink]="[]"
+                        [queryParams]="{ transferencia: t.id }"
+                        queryParamsHandling="merge"
+                        >Transferência {{ t.id }}</a
+                      >
+                    </th>
+                    <td class="m-sub">{{ t.createdAt | when }}</td>
+                    <td data-label="De">{{ t.fromCompanyName }}</td>
+                    <td data-label="Para">{{ t.toCompanyName }}</td>
+                    <td class="m-tag">
+                      @if (t.status === 'Received') {
+                        <span class="soft">{{ t.status | label }}</span>
+                      } @else {
+                        <ui-badge [value]="t.status" />
+                      }
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  @for (t of list.items; track t.id) {
-                    <tr>
-                      <td>{{ t.id }}</td>
-                      <td>{{ t.createdAt | when }}</td>
-                      <td>{{ t.fromCompanyName }}</td>
-                      <td>{{ t.toCompanyName }}</td>
-                      <td><ui-badge [value]="t.status" /></td>
-                      <td class="num">
-                        <button uiButton kind="quiet" type="button" (click)="opened.set(t.id)">
-                          Ver transferência {{ t.id }}
-                        </button>
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-            <ui-pagination [total]="list.totalCount" [size]="size" [(page)]="page" />
-          } @else {
-            <ui-empty text="Nenhuma transferência entre lojas." />
-          }
-        }</ui-load
-    ></ui-panel>
-    @if (opened(); as id) {
-      <ui-dialog [title]="'Transferência ' + id" [width]="620" (closed)="opened.set(null)"
+                }
+              </tbody>
+            </table>
+          </div>
+          <ui-pagination [total]="list.totalCount" [size]="size" [(page)]="page" />
+        } @else {
+          <ui-empty text="Nenhuma transferência entre lojas." />
+        }
+      }
+    </ui-load>
+    @if (opened.id(); as id) {
+      <ui-dialog [title]="'Transferência ' + id" [width]="620" (closed)="opened.close()"
         ><app-transfer-detail [id]="id" (changed)="transfers.reload()"
       /></ui-dialog>
     }
@@ -72,7 +81,9 @@ export class Transfers {
   private readonly transfersService = inject(TransfersService);
   protected readonly size = 20;
   protected readonly page = signal(1);
-  protected readonly opened = signal<number | null>(null);
+  protected readonly opened = openParam('transferencia');
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   protected readonly creating = signal(false);
   protected readonly transfers = load(
     () => ({ Page: this.page(), PageSize: this.size }),
@@ -81,6 +92,6 @@ export class Transfers {
   protected created(id: number): void {
     this.creating.set(false);
     this.transfers.reload();
-    this.opened.set(id);
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { transferencia: id } });
   }
 }

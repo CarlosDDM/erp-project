@@ -19,11 +19,10 @@ import { StockService } from './stock.service';
   selector: 'app-stock-movements',
   imports: [UI, FORMATS, FormsModule, PeriodFilter],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<ui-panel
-    ><ui-filters
+  template: `<ui-filters
       ><ui-period [(value)]="period" /><ui-field label="Tipo"
         ><select [(ngModel)]="type">
-          <option [ngValue]="undefined">Todos</option>
+          <option [ngValue]="undefined">Tipo</option>
           @for (t of types; track t) {
             <option [ngValue]="t">{{ t | label }}</option>
           }
@@ -33,8 +32,8 @@ import { StockService } from './stock.service';
     <ui-load [of]="movements">
       @if (movements.data(); as list) {
         @if (list.items.length) {
-          <div class="scroll">
-            <table>
+          <div class="box">
+            <table class="list">
               <thead>
                 <tr>
                   <th>Data</th>
@@ -49,19 +48,19 @@ import { StockService } from './stock.service';
               <tbody>
                 @for (m of list.items; track m.id) {
                   <tr>
-                    <td>{{ m.createdAt | when }}</td>
-                    <td class="strong">{{ m.productName }}</td>
-                    <td>{{ m.companyName }}</td>
-                    <td>{{ m.type | label }}</td>
+                    <td class="m-sub">{{ m.createdAt | when }}</td>
+                    <th class="m-title">{{ m.productName }}</th>
+                    <td class="m-hide">{{ m.companyName }}</td>
+                    <td class="m-tag">{{ m.type | label }}</td>
                     <td
-                      class="num strong"
+                      class="num strong m-value"
                       [class.bad]="m.quantity < 0"
                       [class.good]="m.quantity > 0"
                     >
                       {{ m.quantity > 0 ? '+' : '' }}{{ m.quantity | qty }}
                     </td>
-                    <td>{{ m.userName }}</td>
-                    <td>{{ origin(m) }}</td>
+                    <td class="m-hide">{{ m.userName }}</td>
+                    <td data-label="Origem">{{ origin(m) }}</td>
                   </tr>
                 }
               </tbody>
@@ -71,8 +70,8 @@ import { StockService } from './stock.service';
         } @else {
           <ui-empty text="Nenhuma movimentação neste período." />
         }
-      }</ui-load
-  ></ui-panel>`,
+      }
+    </ui-load>`,
 })
 export class StockMovements {
   readonly companyId = input<number | null>(null);

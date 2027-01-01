@@ -61,7 +61,7 @@ interface ReturnLine extends Returnable {
     </div>
   </form>`,
   styles:
-    'form { padding: 16px; background: var(--shelf); border-radius: 4px; } .line { display: grid; grid-template-columns: 1fr 110px auto; align-items: center; gap: 12px; } @media (max-width: 560px) { .line { grid-template-columns: 1fr 110px; } .line .check { grid-column: 1 / -1; } }',
+    'form { padding: 16px; background: var(--bg); border-radius: 8px; } .line { display: grid; grid-template-columns: 1fr 110px auto; align-items: center; gap: 12px; } @media (max-width: 560px) { .line { grid-template-columns: 1fr 110px; } .line .check { grid-column: 1 / -1; } }',
 })
 export class ReturnForm {
   readonly orderId = input.required<number>();

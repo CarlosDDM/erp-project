@@ -6,7 +6,7 @@ const notice = (page: Page, text: string) =>
   expect(page.getByRole('alert').filter({ hasText: text })).toBeVisible();
 const total = (page: Page) => page.getByTestId('total');
 const onShelf = (page: Page, item: Item) =>
-  page.getByRole('button', { name: new RegExp(`^${item.name}`) });
+  page.locator('app-shelf').getByRole('button', { name: new RegExp(item.name) });
 const scan = async (page: Page, text: string) => {
   const field = page.getByRole('combobox', { name: 'Produto', exact: true });
   await field.fill(text);
@@ -30,9 +30,11 @@ const block = (
 
 async function openBlocks(page: Page, item: Item) {
   await page.goto('/catalogo/produtos');
-  await page.getByPlaceholder('Nome, marca ou código de barras').fill(item.name);
-  await page.getByRole('button', { name: 'Buscar' }).click();
-  await page.getByRole('button', { name: `Bloquear ou liberar ${item.name}` }).click();
+  const search = page.getByRole('searchbox', { name: 'Buscar produto' });
+  await search.fill(item.name);
+  await search.press('Enter');
+  await page.getByRole('button', { name: `Mais ações de ${item.name}` }).press('Enter');
+  await page.getByRole('menuitem', { name: 'Bloquear' }).press('Enter');
   return page.getByRole('dialog', { name: `Bloqueios: ${item.name}` });
 }
 
@@ -108,22 +110,22 @@ test('bloqueio com a venda aberta é recusado ao finalizar; sem o item a venda s
   await expect(total(page)).toHaveText('R$ 13,00');
   await block(erp, store, leite, 'Sale', undefined, 'recolhimento');
 
-  await page.getByTestId('receber').click();
-  const dialog = page.getByRole('dialog', { name: 'Receber' });
-  await dialog.getByRole('button', { name: 'Pix' }).click();
-  await dialog.getByRole('button', { name: 'Adicionar' }).click();
+  await page.getByTestId('receber-Pix').click();
+  const dialog = page.getByRole('dialog', { name: 'Receber em Pix' });
   await dialog.getByTestId('concluir').click();
   await notice(page, `A venda de '${leite.name}' está bloqueada nesta loja. Motivo: recolhimento.`);
   expect(await erp.stock(store, leite)).toBe(10);
 
   await dialog.getByRole('button', { name: 'Fechar janela' }).click();
   await expect(onShelf(page, leite)).toContainText('Venda bloqueada');
+  await page
+    .locator('app-ticket')
+    .getByRole('button', { name: new RegExp(`^${leite.name}`) })
+    .click();
   await page.getByRole('button', { name: `Remover ${leite.name}` }).click();
   await expect(total(page)).toHaveText('R$ 8,00');
 
-  await page.getByTestId('receber').click();
-  await dialog.getByRole('button', { name: 'Pix' }).click();
-  await dialog.getByRole('button', { name: 'Adicionar' }).click();
+  await page.getByTestId('receber-Pix').click();
   await dialog.getByTestId('concluir').click();
   await expect(page.getByRole('dialog', { name: 'Venda concluída' })).toBeVisible();
   expect(await erp.stock(store, pao)).toBe(9);

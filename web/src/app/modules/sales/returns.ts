@@ -3,6 +3,8 @@ import { ReturnsService } from '../../shared/sales/returns.service';
 import { lastDays, toInstants } from '../../core/dates';
 import { FORMATS } from '../../core/format';
 import { load } from '../../core/load';
+import { openParam } from '../../core/open-param';
+import { RouterLink } from '@angular/router';
 import { CompanySelect } from '../../shared/stores/company-select';
 import { ReturnDetail } from '../../shared/sales/return-detail';
 import { UI } from '../../ui';
@@ -10,61 +12,62 @@ import { PeriodFilter } from '../../ui/period';
 
 @Component({
   selector: 'app-returns',
-  imports: [UI, FORMATS, PeriodFilter, CompanySelect, ReturnDetail],
+  imports: [UI, FORMATS, RouterLink, PeriodFilter, CompanySelect, ReturnDetail],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ui-page-header
       title="Devoluções"
       text="Para registrar uma nova, abra a venda e escolha Devolver itens."
     />
-    <ui-panel
-      ><ui-filters>
-        <ui-period [(value)]="period" /><ui-field label="Loja"
-          ><app-company-select empty="Todas as lojas" [(value)]="company"
-        /></ui-field>
-      </ui-filters>
-      <ui-load [of]="returns">
-        @if (returns.data(); as list) {
-          @if (list.items.length) {
-            <div class="scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Número</th>
-                    <th>Data</th>
-                    <th>Venda</th>
-                    <th>Loja</th>
-                    <th>Motivo</th>
-                    <th class="num">Reembolsado</th>
-                    <th><span class="soft">Ações</span></th>
+    <ui-filters>
+      <ui-period [(value)]="period" /><ui-field label="Loja"
+        ><app-company-select empty="Todas as lojas" [(value)]="company"
+      /></ui-field>
+    </ui-filters>
+    <ui-load [of]="returns">
+      @if (returns.data(); as list) {
+        @if (list.items.length) {
+          <div class="box">
+            <table class="list">
+              <thead>
+                <tr>
+                  <th>Devolução</th>
+                  <th>Data</th>
+                  <th>Venda</th>
+                  <th>Loja</th>
+                  <th>Motivo</th>
+                  <th class="num">Reembolsado</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (d of list.items; track d.id) {
+                  <tr uiRow>
+                    <th class="m-title">
+                      <a
+                        data-open
+                        [routerLink]="[]"
+                        [queryParams]="{ devolucao: d.id }"
+                        queryParamsHandling="merge"
+                        >Devolução {{ d.id }}</a
+                      >
+                    </th>
+                    <td class="m-sub">{{ d.createdAt | when }}</td>
+                    <td data-label="Venda">{{ d.orderId }}</td>
+                    <td class="m-hide">{{ d.companyName }}</td>
+                    <td data-label="Motivo">{{ d.reason ?? '–' }}</td>
+                    <td class="num strong m-value">{{ d.refundTotal | money }}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  @for (d of list.items; track d.id) {
-                    <tr>
-                      <td>{{ d.id }}</td>
-                      <td>{{ d.createdAt | when }}</td>
-                      <td>{{ d.orderId }}</td>
-                      <td>{{ d.companyName }}</td>
-                      <td>{{ d.reason ?? '–' }}</td>
-                      <td class="num">{{ d.refundTotal | money }}</td>
-                      <td class="num">
-                        <button uiButton kind="quiet" type="button" (click)="opened.set(d.id)">
-                          Ver devolução {{ d.id }}
-                        </button>
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-            <ui-pagination [total]="list.totalCount" [size]="size" [(page)]="page" />
-          } @else {
-            <ui-empty text="Nenhuma devolução neste período." />
-          }
-        }</ui-load
-    ></ui-panel>
-    @if (opened(); as id) {
-      <ui-dialog [title]="'Devolução ' + id" [width]="700" (closed)="opened.set(null)"
+                }
+              </tbody>
+            </table>
+          </div>
+          <ui-pagination [total]="list.totalCount" [size]="size" [(page)]="page" />
+        } @else {
+          <ui-empty text="Nenhuma devolução neste período." />
+        }
+      }
+    </ui-load>
+    @if (opened.id(); as id) {
+      <ui-dialog [title]="'Devolução ' + id" [width]="700" (closed)="opened.close()"
         ><app-return-detail [id]="id" (changed)="returns.reload()"
       /></ui-dialog>
     }`,
@@ -79,7 +82,7 @@ export class Returns {
     this.company();
     return 1;
   });
-  protected readonly opened = signal<number | null>(null);
+  protected readonly opened = openParam('devolucao');
   protected readonly returns = load(
     () => ({
       CompanyId: this.company() ?? undefined,

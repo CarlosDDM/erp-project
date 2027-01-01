@@ -1,13 +1,19 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import type { Schema } from '../../core/api/api';
-import { FORMATS } from '../../core/format';
+import { FORMATS, formatMoney } from '../../core/format';
+
+/** Diferença do caixa em palavras: "Faltaram R$ 1,50". */
+export function differenceText(difference: number): string {
+  if (!difference) return 'Conferido';
+  return `${difference < 0 ? 'Faltaram' : 'Sobraram'} ${formatMoney(Math.abs(difference))}`;
+}
 
 @Component({
   selector: 'app-closing-table',
   imports: [FORMATS],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<div class="scroll">
-    <table>
+  template: `<div class="box">
+    <table class="list">
       <thead>
         <tr>
           <th>Forma</th>
@@ -19,17 +25,23 @@ import { FORMATS } from '../../core/format';
       <tbody>
         @for (c of session().closings; track c.method) {
           <tr>
-            <td>{{ c.method | label }}</td>
-            <td class="num">{{ c.expected | money }}</td>
-            <td class="num">{{ c.counted | money }}</td>
-            <td class="num strong" [class.bad]="c.difference < 0" [class.good]="c.difference > 0">
+            <th class="m-title">{{ c.method | label }}</th>
+            <td class="num" data-label="Esperado">{{ c.expected | money }}</td>
+            <td class="num" data-label="Contado">{{ c.counted | money }}</td>
+            <td
+              class="num strong m-value"
+              [class.bad]="c.difference < 0"
+              [class.good]="c.difference > 0"
+            >
               {{ c.difference | money }}
             </td>
           </tr>
         }
         <tr class="total">
-          <td colspan="3">Diferença total</td>
-          <td class="num" data-testid="diferenca">{{ session().totalDifference | money }}</td>
+          <th colspan="3" class="m-title">Diferença total</th>
+          <td class="num m-value" data-testid="diferenca">
+            {{ session().totalDifference | money }}
+          </td>
         </tr>
       </tbody>
     </table>
