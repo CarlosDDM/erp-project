@@ -14,7 +14,6 @@ using Erp.Application.DTOs.Responses;
 using Erp.Application.Queries.FindAllProduct;
 using Erp.Application.Queries.FindProduct;
 using Erp.Application.Queries.FindProductByBarcode;
-using Erp.Application.Queries;
 using Erp.Domain.Common;
 using Erp.Domain.Enums;
 
@@ -149,7 +148,7 @@ public sealed class ProductController : Controller
 
         if (result.IsFailure)
         {
-            return QueryFailure(result.Error);
+            return ApiControllerBase.ProductQueryFailure(result.Error);
         }
 
         return Ok(result.Value);
@@ -180,7 +179,7 @@ public sealed class ProductController : Controller
 
         if (result.IsFailure)
         {
-            return QueryFailure(result.Error);
+            return ApiControllerBase.ProductQueryFailure(result.Error);
         }
 
         return Ok(result.Value);
@@ -211,23 +210,10 @@ public sealed class ProductController : Controller
 
         if (result.IsFailure)
         {
-            return QueryFailure(result.Error);
+            return ApiControllerBase.ProductQueryFailure(result.Error);
         }
 
         return Ok(result.Value);
-    }
-
-    private ObjectResult QueryFailure(string error)
-    {
-        var status = error == CompanyPriceLookup.CompanyDisabled
-            ? StatusCodes.Status400BadRequest
-            : StatusCodes.Status404NotFound;
-
-        return StatusCode(status, new
-        {
-            status,
-            message = error
-        });
     }
 
     [HttpPut("{id:int}")]

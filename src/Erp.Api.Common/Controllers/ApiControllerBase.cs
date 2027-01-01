@@ -2,6 +2,7 @@ using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Erp.Api.Responses;
+using Erp.Application.Queries;
 using Erp.Domain.Common;
 
 namespace Erp.Api.Controllers;
@@ -36,6 +37,19 @@ public abstract class ApiControllerBase : ControllerBase
         return onSuccess is null ? Ok(result.Value) : onSuccess(result.Value!);
     }
 
+    /// <summary>Como o <c>SendAsync</c>, com o código de falha das consultas de produto.</summary>
+    protected async Task<IActionResult> SendProductQueryAsync<T>(IRequest<Result<T>> request, CancellationToken ct, Func<T, IActionResult> onSuccess)
+    {
+        var invalid = await ValidateAsync(request, ct);
+
+        if (invalid is not null)
+            return invalid;
+
+        var result = await _mediator.Send(request, ct);
+
+        return result.IsFailure ? ProductQueryFailure(result.Error) : onSuccess(result.Value!);
+    }
+
     protected async Task<IActionResult> SendAsync(IRequest<Result> request, CancellationToken ct)
     {
         var invalid = await ValidateAsync(request, ct);
@@ -61,6 +75,16 @@ public abstract class ApiControllerBase : ControllerBase
             return null;
 
         return BadRequest(ErrorResponse.Validation(validation.Errors.Select(e => e.ErrorMessage)));
+    }
+
+    /// <summary>Consultas de produto: loja desativada é pedido inválido; o resto é não encontrado.</summary>
+    public static ObjectResult ProductQueryFailure(string error)
+    {
+        var status = error == CompanyPriceLookup.CompanyDisabled
+            ? StatusCodes.Status400BadRequest
+            : StatusCodes.Status404NotFound;
+
+        return new ObjectResult(new ErrorResponse(status, error)) { StatusCode = status };
     }
 
     private ObjectResult Failure(Result result)

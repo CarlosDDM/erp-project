@@ -15,7 +15,7 @@ public sealed record ProductResponse(
     DateTime? UpdatedAt,
     IReadOnlyList<ProductBlockResponse> Blocks,
     int? CategoryId = null,
-    /// <summary>Saldo na loja informada; nulo sem loja e fora da listagem.</summary>
+    // Saldo na loja informada; nulo sem loja e fora da listagem.
     decimal? StockQuantity = null
 );
 
