@@ -22,4 +22,7 @@ public interface IOrderRepository
     /// <summary>Soma das vendas pagas entre as que passam pelos mesmos filtros.</summary>
     Task<decimal> SumApprovedAsync(int? companyId = null, int? userId = null, OrderStatus? status = null,
         DateTime? from = null, DateTime? to = null, OrderPaymentMethod? paymentMethod = null, CancellationToken ct = default);
+
+    /// <summary>Marca o pedido recebido de uma venda cancelada na loja; gravar com IUnitOfWork.</summary>
+    Task MarkInboundCanceledAsync(int inboundOrderId, CancellationToken ct = default);
 }

@@ -81,6 +81,9 @@ public sealed class CancelOrderHandler : IRequestHandler<CancelOrderCommand, Res
                 return Fail(returned);
         }
 
+        if (order.InboundOrderId is int inboundOrderId)
+            await _repository.MarkInboundCanceledAsync(inboundOrderId, ct);
+
         var saved = await _unitOfWork.SaveChangesAsync(ct);
 
         if (saved.IsFailure)

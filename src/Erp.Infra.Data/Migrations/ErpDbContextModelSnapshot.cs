@@ -16,7 +16,7 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101203520_AddOrderOrigin";
+    public override string LastMigrationId => "20270101204236_AddIntegrations";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -225,6 +225,36 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Categories");
             });
 
+        modelBuilder.Entity("Erp.Domain.Entities.ChannelPayment", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("ChannelId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("ExternalCode")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<string>("Method")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ChannelId", "ExternalCode")
+                    .IsUnique()
+                    .HasDatabaseName("IX_SalesChannelPayments_ChannelId_ExternalCode");
+
+                b.ToTable("SalesChannelPayments");
+            });
+
         modelBuilder.Entity("Erp.Domain.Entities.Company", b =>
             {
                 var id = b.Property<int>("Id")
@@ -382,6 +412,273 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("IX_DevolutionItems_Status_CreatedAt");
 
                 b.ToTable("DevolutionItems");
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.InboundOrder", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("AttemptCount")
+                    .HasColumnType("integer");
+
+                b.Property<string>("BuyerAddress")
+                    .HasMaxLength(400)
+                    .HasColumnType("character varying(400)");
+
+                b.Property<string>("BuyerContact")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("BuyerName")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<int>("ChannelId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("ChannelWarning")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("ContentHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("Currency")
+                    .IsRequired()
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)");
+
+                b.Property<string>("ExternalNumber")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<DateTime?>("ExternalUpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<decimal>("Fees")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<bool>("NeedsReview")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTime?>("NextAttemptAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Payload")
+                    .IsRequired()
+                    .HasColumnType("text");
+
+                b.Property<string>("PayloadHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("PaymentCode")
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<bool>("PriceApproved")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Problem")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<DateTime?>("ProcessedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime>("ReceivedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Reference")
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<decimal>("Shipping")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<string>("SoldContentHash")
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("State")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<decimal>("Total")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
+                b.HasKey("Id");
+
+                b.HasIndex("NeedsReview")
+                    .HasDatabaseName("IX_InboundOrders_NeedsReview")
+                    .HasFilter("\"NeedsReview\"");
+
+                b.HasIndex("ReceivedAt")
+                    .HasDatabaseName("IX_InboundOrders_ReceivedAt");
+
+                b.HasIndex("ChannelId", "ExternalNumber")
+                    .IsUnique()
+                    .HasDatabaseName("IX_InboundOrders_ChannelId_ExternalNumber");
+
+                b.HasIndex("Status", "NextAttemptAt")
+                    .HasDatabaseName("IX_InboundOrders_Status_NextAttemptAt");
+
+                b.ToTable("InboundOrders");
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.InboundOrderAttempt", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Code")
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Detail")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<int>("InboundOrderId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Result")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("InboundOrderId")
+                    .HasDatabaseName("IX_InboundOrderAttempts_InboundOrderId");
+
+                b.ToTable("InboundOrderAttempts");
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.InboundOrderIssue", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<int>("InboundOrderId")
+                    .HasColumnType("integer");
+
+                b.Property<bool>("IsWarning")
+                    .HasColumnType("boolean");
+
+                b.Property<int?>("Line")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Message")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<int?>("ProductId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("InboundOrderId")
+                    .HasDatabaseName("IX_InboundOrderIssues_InboundOrderId");
+
+                b.ToTable("InboundOrderIssues");
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.InboundOrderItem", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Barcode")
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<decimal>("Discount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<string>("ExternalCode")
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<int>("InboundOrderId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Line")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Name")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<int?>("ProductId")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("Quantity")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("numeric(18,3)");
+
+                b.Property<int?>("RequestedProductId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Sku")
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<decimal>("UnitPrice")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("InboundOrderId")
+                    .HasDatabaseName("IX_InboundOrderItems_InboundOrderId");
+
+                b.ToTable("InboundOrderItems");
             });
 
         modelBuilder.Entity("Erp.Domain.Entities.Order", b =>
@@ -686,6 +983,83 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("IX_Roles_Type");
 
                 b.ToTable("Roles");
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.SalesChannel", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("ApiKeyHash")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .HasColumnType("character varying(64)");
+
+                b.Property<string>("ApiKeyHint")
+                    .IsRequired()
+                    .HasMaxLength(8)
+                    .HasColumnType("character varying(8)");
+
+                b.Property<int>("CompanyId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("IsDisabled")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<string>("ProtectedWebhookSecret")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<string>("PublicId")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("integer");
+
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CompanyId")
+                    .HasDatabaseName("IX_SalesChannels_CompanyId");
+
+                b.HasIndex("Name")
+                    .IsUnique()
+                    .HasDatabaseName("IX_SalesChannels_Name");
+
+                b.HasIndex("PublicId")
+                    .IsUnique()
+                    .HasDatabaseName("IX_SalesChannels_PublicId");
+
+                b.HasIndex("UserId")
+                    .HasDatabaseName("IX_SalesChannels_UserId");
+
+                b.ToTable("SalesChannels");
             });
 
         modelBuilder.Entity("Erp.Domain.Entities.SellingPrice", b =>
@@ -1178,6 +1552,15 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.NoAction);
             });
 
+        modelBuilder.Entity("Erp.Domain.Entities.ChannelPayment", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.SalesChannel", null)
+                    .WithMany("Payments")
+                    .HasForeignKey("ChannelId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Erp.Domain.Entities.Company", b =>
             {
                 b.HasOne("Erp.Domain.Entities.Company", null)
@@ -1284,6 +1667,42 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Erp.Domain.Entities.InboundOrder", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.SalesChannel", null)
+                    .WithMany()
+                    .HasForeignKey("ChannelId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.InboundOrderAttempt", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.InboundOrder", null)
+                    .WithMany("Attempts")
+                    .HasForeignKey("InboundOrderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.InboundOrderIssue", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.InboundOrder", null)
+                    .WithMany("Issues")
+                    .HasForeignKey("InboundOrderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.InboundOrderItem", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.InboundOrder", null)
+                    .WithMany("Items")
+                    .HasForeignKey("InboundOrderId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Erp.Domain.Entities.Order", b =>
             {
                 b.HasOne("Erp.Domain.Entities.CashSession", null)
@@ -1291,11 +1710,21 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("CashSessionId")
                     .OnDelete(DeleteBehavior.NoAction);
 
+                b.HasOne("Erp.Domain.Entities.SalesChannel", null)
+                    .WithMany()
+                    .HasForeignKey("ChannelId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
                 b.HasOne("Erp.Domain.Entities.Company", null)
                     .WithMany()
                     .HasForeignKey("CompanyId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
+
+                b.HasOne("Erp.Domain.Entities.InboundOrder", null)
+                    .WithOne()
+                    .HasForeignKey("Erp.Domain.Entities.Order", "InboundOrderId")
+                    .OnDelete(DeleteBehavior.NoAction);
 
                 b.HasOne("Erp.Domain.Entities.User", null)
                     .WithMany()
@@ -1346,6 +1775,21 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Erp.Domain.Entities.Product", null)
                     .WithMany("Blocks")
                     .HasForeignKey("ProductId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Erp.Domain.Entities.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.SalesChannel", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.Company", null)
+                    .WithMany()
+                    .HasForeignKey("CompanyId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
@@ -1535,6 +1979,15 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("DevolutionItems");
             });
 
+        modelBuilder.Entity("Erp.Domain.Entities.InboundOrder", b =>
+            {
+                b.Navigation("Attempts");
+
+                b.Navigation("Issues");
+
+                b.Navigation("Items");
+            });
+
         modelBuilder.Entity("Erp.Domain.Entities.Order", b =>
             {
                 b.Navigation("Devolutions");
@@ -1565,6 +2018,11 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Erp.Domain.Entities.Role", b =>
             {
                 b.Navigation("UserCompanies");
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.SalesChannel", b =>
+            {
+                b.Navigation("Payments");
             });
 
         modelBuilder.Entity("Erp.Domain.Entities.StockTransfer", b =>

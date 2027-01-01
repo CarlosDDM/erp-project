@@ -74,7 +74,7 @@ public sealed class OrderItem
     public static decimal CalculateTotal(decimal quantity, decimal unitPrice, decimal discount)
         => Gross(quantity, unitPrice) - discount;
 
-    internal static Result ValidateValues(decimal quantity, decimal discount)
+    public static Result ValidateValues(decimal quantity, decimal discount)
     {
         if (quantity <= 0)
             return Result.Fail("A quantidade deve ser maior que zero.");

@@ -132,4 +132,7 @@ public sealed class OrderRepository : IOrderRepository
         orderby order.CreatedAt descending, order.Id descending
         select new OrderSummary(order.Id, company.Id, company.Name, user.Id, user.Name, order.Amount, order.Status,
             order.CreatedAt, order.UpdatedAt, order.PaidAt, order.CanceledAt, order.CancelReason);
+
+    public async Task MarkInboundCanceledAsync(int inboundOrderId, CancellationToken ct = default)
+        => (await _context.InboundOrders.FirstOrDefaultAsync(o => o.Id == inboundOrderId, ct))?.MarkSaleCanceled(DateTime.UtcNow);
 }

@@ -11,7 +11,9 @@ namespace Erp.Api;
 /// <summary>Montagem comum aos dois serviços: erros, respostas, validadores, regras e banco.</summary>
 public static class ErpApi
 {
-    public static void AddErpApi(this WebApplicationBuilder builder)
+    /// <param name="builder">A aplicação sendo montada.</param>
+    /// <param name="integrations">Só o Gerencial recebe pedidos de fora; o PDV não registra nada disso.</param>
+    public static void AddErpApi(this WebApplicationBuilder builder, bool integrations = false)
     {
         builder.Services.AddControllers()
             .ConfigureApiBehaviorOptions(options =>
@@ -25,7 +27,10 @@ public static class ErpApi
         builder.Services.AddHealthChecks();
 
         builder.Services.AddMediatR(cfg =>
-            cfg.RegisterServicesFromAssemblies(typeof(CreateProductCommand).Assembly));
+        {
+            cfg.TypeEvaluator = type => integrations || type.Namespace != "Erp.Application.Integrations";
+            cfg.RegisterServicesFromAssemblies(typeof(CreateProductCommand).Assembly);
+        });
 
         builder.Services.AddValidatorsFromAssemblyContaining<CreateProductCommandValidator>();
 

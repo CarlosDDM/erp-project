@@ -133,6 +133,9 @@ public sealed class Product
         return Result.Ok();
     }
 
+    /// <summary>Marca que algo ligado ao produto mudou, para quem consulta só os alterados.</summary>
+    public void Touch() => this.UpdatedAt = DateTime.UtcNow;
+
     public void SetCategory(Category? category)
     {
         this.CategoryId = category?.Id;

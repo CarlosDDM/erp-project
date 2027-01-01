@@ -91,6 +91,9 @@ public sealed class SetProductBlockHandler : IRequestHandler<SetProductBlockComm
             _repository.Add(created.Value!);
         }
 
+        // Desbloquear apaga o registro: sem isto, os canais que pedem só os alterados não ficariam sabendo.
+        (await _productRepository.FindForUpdateAsync(command.ProductId, ct))?.Touch();
+
         var saved = await _unitOfWork.SaveChangesAsync(ct);
 
         return saved.IsFailure ? Fail(saved) : saved;

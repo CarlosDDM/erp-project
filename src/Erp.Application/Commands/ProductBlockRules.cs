@@ -7,11 +7,19 @@ namespace Erp.Application.Commands;
 /// <summary>Único lugar que decide se um bloqueio impede uma operação. Quem permite a operação não chama.</summary>
 internal static class ProductBlockRules
 {
+    private static string SaleBlocked(string name) => $"A venda de '{name}' está bloqueada nesta loja.";
+
+    /// <summary>A mensagem de um produto bloqueado para venda, com o motivo.</summary>
+    public static string SaleBlockedMessage(BlockedProduct block) => WithReason(SaleBlocked(block.ProductName), block.Reason);
+
+    private static string WithReason(string message, string? reason)
+        => reason is null ? message : $"{message} Motivo: {reason.TrimEnd('.')}.";
+
     /// <summary>Para vender na loja: criar ou aumentar um pedido e finalizá-lo.</summary>
     public static Task<Result> ValidateSaleAllowedAsync(this IProductBlockRepository repository,
         int companyId, IEnumerable<int> productIds, CancellationToken ct)
         => ValidateAsync(repository, ProductBlockType.Sale, companyId, productIds,
-            name => $"A venda de '{name}' está bloqueada nesta loja.", ct);
+            SaleBlocked, ct);
 
     /// <summary>Para mercadoria nova na loja: compra e ajuste de entrada.</summary>
     public static Task<Result> ValidateStockEntryAllowedAsync(this IProductBlockRepository repository,
@@ -34,9 +42,7 @@ internal static class ProductBlockRules
             return Result.Ok();
 
         // Todos de uma vez, para a pessoa não descobrir um bloqueio por tentativa.
-        var messages = blocked.Select(b => b.Reason is null
-            ? message(b.ProductName)
-            : $"{message(b.ProductName)} Motivo: {b.Reason.TrimEnd('.')}.");
+        var messages = blocked.Select(b => WithReason(message(b.ProductName), b.Reason));
 
         return Result.Fail(string.Join(' ', messages), ErrorType.Conflict);
     }

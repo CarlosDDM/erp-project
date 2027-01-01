@@ -85,6 +85,16 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
             .HasForeignKey(o => o.UserId)
             .OnDelete(DeleteBehavior.NoAction);
 
+        builder.HasOne<SalesChannel>()
+            .WithMany()
+            .HasForeignKey(o => o.ChannelId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder.HasOne<InboundOrder>()
+            .WithOne()
+            .HasForeignKey<Order>(o => o.InboundOrderId)
+            .OnDelete(DeleteBehavior.NoAction);
+
         builder.HasOne<CashSession>()
             .WithMany()
             .HasForeignKey(o => o.CashSessionId)

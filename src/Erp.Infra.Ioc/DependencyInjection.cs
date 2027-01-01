@@ -62,6 +62,8 @@ public static class DependencyInjection
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<IDevolutionRepository, DevolutionRepository>();
         services.AddScoped<ICashSessionRepository, CashSessionRepository>();
+        services.AddScoped<ISalesChannelRepository, SalesChannelRepository>();
+        services.AddScoped<IInboundOrderRepository, InboundOrderRepository>();
         services.AddScoped<IStockLedger, StockLedger>();
         services.AddScoped<IStorageService, S3StorageService>();
 
