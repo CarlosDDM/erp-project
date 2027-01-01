@@ -16,7 +16,7 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101000645_AddCashRegister";
+    public override string LastMigrationId => "20270101140857_AddProductCategories";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -178,6 +178,47 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("\"Status\" = 'Open'");
 
                 b.ToTable("CashSessions");
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.Category", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Level")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(80)
+                    .HasColumnType("character varying(80)");
+
+                b.Property<int?>("ParentId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Name")
+                    .IsUnique()
+                    .HasDatabaseName("IX_Categories_Name_Department")
+                    .HasFilter("\"ParentId\" IS NULL");
+
+                b.HasIndex("ParentId", "Name")
+                    .IsUnique()
+                    .HasDatabaseName("IX_Categories_ParentId_Name");
+
+                b.ToTable("Categories");
             });
 
         modelBuilder.Entity("Erp.Domain.Entities.Company", b =>
@@ -499,6 +540,9 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(50)
                     .HasColumnType("character varying(50)");
 
+                b.Property<int?>("CategoryId")
+                    .HasColumnType("integer");
+
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
 
@@ -533,6 +577,9 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .IsUnique()
                     .HasDatabaseName("IX_Products_Barcode")
                     .HasFilter("\"IsDeleted\" = false");
+
+                b.HasIndex("CategoryId")
+                    .HasDatabaseName("IX_Products_CategoryId");
 
                 b.HasIndex("Name")
                     .HasDatabaseName("IX_Products_Name");
@@ -1006,6 +1053,14 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("Erp.Domain.Entities.Category", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.Category", null)
+                    .WithMany()
+                    .HasForeignKey("ParentId")
+                    .OnDelete(DeleteBehavior.NoAction);
+            });
+
         modelBuilder.Entity("Erp.Domain.Entities.Company", b =>
             {
                 b.HasOne("Erp.Domain.Entities.Company", null)
@@ -1154,6 +1209,14 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("OrderId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.Product", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.Category", null)
+                    .WithMany()
+                    .HasForeignKey("CategoryId")
+                    .OnDelete(DeleteBehavior.NoAction);
             });
 
         modelBuilder.Entity("Erp.Domain.Entities.SellingPrice", b =>

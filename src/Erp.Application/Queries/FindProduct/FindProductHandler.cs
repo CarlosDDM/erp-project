@@ -66,7 +66,8 @@ public sealed class FindProductHandler : IRequestHandler<FindProductQuery, Resul
                 ? null 
                 : new SellingPriceResponse(current.Id, current.Price, current.CreatedAt, current.CompanyId),
             CreatedAt: product.CreatedAt,
-            UpdatedAt: product.UpdatedAt
+            UpdatedAt: product.UpdatedAt,
+            CategoryId: product.CategoryId
         );
 
         return Result<ProductResponse>.Ok(response);  

@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
+using Erp.Application.Commands.Categories;
 using Erp.Application.DTOs.Responses;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
@@ -10,11 +11,13 @@ namespace Erp.Application.Commands.Product.CreateProduct;
 public sealed class CreateProductHandler : IRequestHandler<CreateProductCommand, Result<ProductResponse>>
 {
     private readonly IProductRepository _repository;
+    private readonly ICategoryRepository _categoryRepository;
     private readonly ILogger<CreateProductHandler> _logger;
 
-    public CreateProductHandler(IProductRepository repository, ILogger<CreateProductHandler> logger)
+    public CreateProductHandler(IProductRepository repository, ICategoryRepository categoryRepository, ILogger<CreateProductHandler> logger)
     {
         _repository = repository;
+        _categoryRepository = categoryRepository;
         _logger = logger;
     }
 
@@ -43,6 +46,19 @@ public sealed class CreateProductHandler : IRequestHandler<CreateProductCommand,
 
         var product = productResult.Value!;
 
+        if (command.CategoryId is not null)
+        {
+            var category = await _categoryRepository.FindOptionalAsync(command.CategoryId, ct);
+
+            if (category.IsFailure)
+            {
+                _logger.LogWarning("Falha ao criar o produto: {Error}", category.Error);
+                return Result<ProductResponse>.Fail(category.Error, category.ErrorType);
+            }
+
+            product.SetCategory(category.Value);
+        }
+
         await _repository.AddAsync(product, ct);
 
         _logger.LogInformation("Product criado com sucesso. Id: {ProductId}", product.Id);
@@ -60,7 +76,8 @@ public sealed class CreateProductHandler : IRequestHandler<CreateProductCommand,
                 ? null
                 : new SellingPriceResponse(current.Id, current.Price, current.CreatedAt, current.CompanyId),
             CreatedAt: product.CreatedAt,
-            UpdatedAt: product.UpdatedAt
+            UpdatedAt: product.UpdatedAt,
+            CategoryId: product.CategoryId
             );
 
         return Result<ProductResponse>.Ok(response);

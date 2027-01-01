@@ -9,5 +9,6 @@ public sealed record CreateProductCommand(
     string Name,
     ProductType Type,
     string? Brand,
-    string? Barcode
+    string? Barcode,
+    int? CategoryId = null
 ) : IRequest<Result<ProductResponse>>;

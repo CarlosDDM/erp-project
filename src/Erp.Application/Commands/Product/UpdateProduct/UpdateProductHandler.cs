@@ -78,7 +78,8 @@ public sealed class UpdateProductHandler : IRequestHandler<UpdateProductCommand,
                     current.CompanyId
                     ),
             CreatedAt: productUpdated.CreatedAt,
-            UpdatedAt: productUpdated.UpdatedAt
+            UpdatedAt: productUpdated.UpdatedAt,
+            CategoryId: productUpdated.CategoryId
         );
 
       return Result<ProductResponse>.Ok(response);

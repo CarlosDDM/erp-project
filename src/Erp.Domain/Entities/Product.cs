@@ -11,6 +11,10 @@ public sealed class Product
     public string? Brand { get; private set; }
     public ProductType Type { get; private set; }
     public string? ImageUrl { get; private set; }
+
+    /// <summary>Departamento, seção ou categoria; nulo enquanto não classificado.</summary>
+    public int? CategoryId { get; private set; }
+
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
     public bool IsDeleted { get; private set; } = false;
@@ -122,6 +126,12 @@ public sealed class Product
         this.ImageUrl = imagePath;
         this.UpdatedAt = DateTime.UtcNow;
         return Result.Ok();
+    }
+
+    public void SetCategory(Category? category)
+    {
+        this.CategoryId = category?.Id;
+        this.UpdatedAt = DateTime.UtcNow;
     }
 
     /// <summary>Regra única de quantidade para estoque, compra, venda e devolução.</summary>

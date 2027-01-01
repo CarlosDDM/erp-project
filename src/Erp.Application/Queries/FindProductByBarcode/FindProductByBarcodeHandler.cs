@@ -70,7 +70,8 @@ public sealed class FindProductByBarcodeHandler : IRequestHandler<FindProductByB
                     CompanyId: current.CompanyId
                 ),
             CreatedAt: product.CreatedAt,
-            UpdatedAt: product.UpdatedAt
+            UpdatedAt: product.UpdatedAt,
+            CategoryId: product.CategoryId
         );
 
         return Result<ProductResponse>.Ok(response);

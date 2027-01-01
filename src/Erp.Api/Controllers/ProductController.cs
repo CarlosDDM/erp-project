@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Erp.Application.Commands.Product.CreateProduct;
 using Erp.Application.Commands.Product.DeleteProduct;
+using Erp.Application.Commands.Product.SetProductCategory;
 using Erp.Application.Commands.Product.UpdateProduct;
 using Erp.Application.Commands.Product.UpdateProductImage;
 using Erp.Application.DTOs.Requests;
@@ -10,6 +11,7 @@ using Erp.Application.Queries;
 using Erp.Application.Queries.FindAllProduct;
 using Erp.Application.Queries.FindProduct;
 using Erp.Application.Queries.FindProductByBarcode;
+using Erp.Domain.Common;
 
 namespace Erp.Api.Controllers;
 
@@ -60,7 +62,8 @@ public sealed class ProductController : Controller
             request.Name,
             request.Type,
             request.Brand,
-            request.Barcode
+            request.Barcode,
+            request.CategoryId
         );
 
         var validationResult = await _validator.ValidateAsync(command, ct);
@@ -247,6 +250,25 @@ public sealed class ProductController : Controller
         
         return Ok(result.Value);
 
+    }
+
+    [HttpPut("{id:int}/category")]
+    public async Task<IActionResult> PutProductCategory([FromRoute] int id, [FromBody] SetProductCategoryRequest request, CancellationToken ct = default)
+        => CommandResult(await _mediator.Send(new SetProductCategoryCommand(id, request.CategoryId), ct));
+
+    private IActionResult CommandResult(Result result)
+    {
+        if (result.IsSuccess)
+            return NoContent();
+
+        var status = result.ErrorType switch
+        {
+            ErrorType.NotFound => StatusCodes.Status404NotFound,
+            ErrorType.Conflict => StatusCodes.Status409Conflict,
+            _ => StatusCodes.Status400BadRequest
+        };
+
+        return StatusCode(status, new { status, message = result.Error });
     }
 
     [HttpPatch("{id:int}/image")]

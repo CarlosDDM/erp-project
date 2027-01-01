@@ -10,6 +10,8 @@ public interface IProductRepository
     Task<PagedResult<Product>> ListAllAsync(int pageNumber, int pageSize, Company company, CancellationToken ct = default);
     Task<Product?> FirstOrDefaultAsync(int id, CancellationToken ct = default);
     Task<Product?> FirstOrDefaultAsync(int id, Company company, CancellationToken ct = default);
+    /// <summary>Rastreado e sem preços; gravar com IUnitOfWork.</summary>
+    Task<Product?> FindForUpdateAsync(int id, CancellationToken ct = default);
     Task<Product?> FirstOrDefaultByBarcodeAsync(string barcode, CancellationToken ct = default);
     Task<Product?> FirstOrDefaultByBarcodeAsync(string barcode, Company company, CancellationToken ct = default);
     /// <summary>Produtos não excluídos, em uma única consulta, sem preços.</summary>

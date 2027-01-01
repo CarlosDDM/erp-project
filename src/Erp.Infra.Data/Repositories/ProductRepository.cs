@@ -78,6 +78,11 @@ public sealed class ProductRepository : IProductRepository
             .FirstOrDefaultAsync(x => x.Id == id, ct);
     }
 
+    public async Task<Product?> FindForUpdateAsync(int id, CancellationToken ct = default)
+    {
+        return await _context.Products.FirstOrDefaultAsync(x => x.Id == id, ct);
+    }
+
     public async Task<Product?> FirstOrDefaultByBarcodeAsync(string barcode, CancellationToken ct = default)
     {
         return await ProductsWithNetworkPrice()

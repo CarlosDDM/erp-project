@@ -53,6 +53,14 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.HasIndex(p => p.Name)
             .HasDatabaseName("IX_Products_Name");
 
+        builder.HasIndex(p => p.CategoryId)
+            .HasDatabaseName("IX_Products_CategoryId");
+
+        builder.HasOne<Category>()
+            .WithMany()
+            .HasForeignKey(p => p.CategoryId)
+            .OnDelete(DeleteBehavior.NoAction);
+
         builder.HasMany(p => p.OrderItems)
             .WithOne()
             .HasForeignKey(oi => oi.ProductId)

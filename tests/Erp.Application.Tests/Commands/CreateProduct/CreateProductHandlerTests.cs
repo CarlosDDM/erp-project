@@ -15,9 +15,11 @@ public sealed class CreateProductHandlerTests
     private readonly ILogger<CreateProductHandler> _logger = Substitute.For<ILogger<CreateProductHandler>>();
     private readonly CreateProductHandler _handler;
 
+    private readonly ICategoryRepository _categoryRepository = Substitute.For<ICategoryRepository>();
+
     public CreateProductHandlerTests()
     {
-        _handler = new CreateProductHandler(_repository, _logger);
+        _handler = new CreateProductHandler(_repository, _categoryRepository, _logger);
     }
 
     private static CreateProductCommand CriarCommandValido(

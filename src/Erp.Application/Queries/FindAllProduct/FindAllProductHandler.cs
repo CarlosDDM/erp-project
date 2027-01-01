@@ -66,7 +66,8 @@ public sealed class FindAllProductHandler : IRequestHandler<FindAllProductQuery,
                     current.CompanyId
                 ),
             p.CreatedAt,
-            p.UpdatedAt
+            p.UpdatedAt,
+            p.CategoryId
             );
         }).ToList();
 

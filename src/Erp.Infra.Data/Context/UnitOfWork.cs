@@ -29,5 +29,9 @@ public sealed class UnitOfWork : IUnitOfWork
         {
             return Result.Fail("Já existe um registro com os mesmos dados.", ErrorType.Conflict);
         }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation })
+        {
+            return Result.Fail("Um registro ligado a esta operação foi excluído ou passou a ser usado. Tente novamente.", ErrorType.Conflict);
+        }
     }
 }

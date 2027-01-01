@@ -11,5 +11,6 @@ public sealed record ProductResponse(
     string? ImageUrl,
     SellingPriceResponse? CurrentPrice,
     DateTime CreatedAt,
-    DateTime? UpdatedAt
+    DateTime? UpdatedAt,
+    int? CategoryId = null
 );

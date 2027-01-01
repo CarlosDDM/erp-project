@@ -9,6 +9,7 @@ public sealed class ErpDbContext: DbContext
     {}
 
     public DbSet<Product> Products => Set<Product>();
+    public DbSet<Category> Categories => Set<Category>();
     public DbSet<SellingPrice> SellingPrices => Set<SellingPrice>(); 
     public DbSet<Company> Companies => Set<Company>();
     public DbSet<User> Users => Set<User>();

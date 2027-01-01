@@ -6,5 +6,6 @@ public sealed record CreateProductRequest(
     string Name,
     ProductType Type,
     string? Brand = null,
-    string? Barcode = null
+    string? Barcode = null,
+    int? CategoryId = null
 );
