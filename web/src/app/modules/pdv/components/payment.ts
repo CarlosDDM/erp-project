@@ -35,7 +35,7 @@ export function settle(total: number, lines: PaymentLine[]): { left: number; cha
   template: `<div class="stack">
     <app-total-tag
       [value]="balance().left || balance().change"
-      [label]="balance().left ? 'Falta receber' : balance().change ? 'Troco' : 'Tudo certo'"
+      [label]="balance().left ? 'Falta receber' : balance().change ? 'Troco' : 'Pago'"
     />
     @if (lines().length) {
       <ul>
@@ -105,17 +105,17 @@ export function settle(total: number, lines: PaymentLine[]): { left: number; cha
     }
     .methods button {
       min-height: 52px;
-      border: 2px solid var(--line);
-      border-radius: 4px;
-      background: none;
+      border: 1px solid var(--edge);
+      border-radius: 6px;
+      background: var(--surface);
       font: inherit;
       font-weight: 600;
       cursor: pointer;
     }
     .methods button[aria-pressed='true'] {
-      border-color: var(--ink);
-      background: var(--ink);
-      color: #fff;
+      border-color: var(--action);
+      background: var(--tint);
+      color: var(--action);
     }
     .add {
       align-items: flex-end;

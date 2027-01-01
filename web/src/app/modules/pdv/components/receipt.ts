@@ -52,7 +52,8 @@ import { FORMATS } from '../../../core/format';
       max-height: 300px;
       overflow: auto;
       padding: 16px;
-      background: var(--shelf);
+      border-radius: 8px;
+      background: var(--bg);
       font-size: 14px;
     }
     .c {

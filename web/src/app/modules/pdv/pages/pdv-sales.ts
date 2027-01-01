@@ -8,10 +8,11 @@ import { UI } from '../../../ui';
   imports: [UI, OrderList],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ui-page-header
-      title="Vendas desta loja"
-      text="Abra uma venda para cancelar ou devolver itens."
+      title="Histórico"
+      text="Vendas desta loja. Abra uma para cancelar ou devolver itens."
     /><app-order-list [fixedCompany]="session.current.companyId" />`,
-  styles: ':host { display: block; padding: 24px; }',
+  styles:
+    ':host { display: block; min-height: 100%; padding: 24px; background: var(--surface); } @media (max-width: 600px) { :host { padding: 16px 12px; } }',
 })
 export class PdvSales {
   protected readonly session = inject(Session);

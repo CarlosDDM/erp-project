@@ -6,7 +6,7 @@ import { CashRegisterService } from '../services/cash-register.service';
 import { FORMATS } from '../../../core/format';
 import { Session } from '../../../core/session';
 import { createTask } from '../../../core/task';
-import { ClosingTable } from '../../../shared/sales/closing-table';
+import { ClosingTable, differenceText } from '../../../shared/sales/closing-table';
 import { PAYMENT_METHODS, PaymentMethod } from '../../../shared/sales/payment-methods';
 import { UI } from '../../../ui';
 import { Confirm } from '../../../ui/confirm';
@@ -17,7 +17,7 @@ import { Register } from '../services/register.store';
   selector: 'app-close-register',
   imports: [UI, FORMATS, FormsModule, ClosingTable],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<ui-panel>
+  template: `<ui-panel box>
     @if (closed(); as s) {
       <ui-page-header title="Caixa fechado" [text]="result()" /><app-closing-table [session]="s" />
       <div class="row">
@@ -48,6 +48,10 @@ import { Register } from '../services/register.store';
     }
   </ui-panel>`,
   styles: `
+    app-closing-table {
+      display: block;
+      margin-bottom: 16px;
+    }
     :host {
       display: block;
       padding: 32px 24px;
@@ -69,14 +73,7 @@ export class CloseRegister {
   protected readonly counted = signal<Partial<Record<PaymentMethod, number | null>>>({});
   protected readonly note = signal('');
   protected readonly closed = signal<Schema['CashSessionResponse'] | null>(null);
-  protected readonly result = computed(() => {
-    const difference = this.closed()?.totalDifference ?? 0;
-    return difference === 0
-      ? 'Os valores bateram.'
-      : difference < 0
-        ? 'Faltou dinheiro em relação ao esperado.'
-        : 'Sobrou dinheiro em relação ao esperado.';
-  });
+  protected readonly result = computed(() => differenceText(this.closed()?.totalDifference ?? 0));
 
   protected set(method: PaymentMethod, value: number | null): void {
     this.counted.update((c) => ({ ...c, [method]: value }));

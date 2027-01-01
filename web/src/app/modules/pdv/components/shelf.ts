@@ -11,13 +11,14 @@ import type { Schema } from '../../../core/api/api';
 import { load } from '../../../core/load';
 import { Session } from '../../../core/session';
 import { blockFor } from '../../../shared/catalog/blocks';
+import { departmentColor, departmentIndex } from '../../../shared/catalog/departments';
 import { UI } from '../../../ui';
 import { ShelfService } from '../services/shelf.service';
 import { ShelfProduct } from './shelf-product';
 
 const STEP = 40;
 
-/** Prateleira: produtos por departamento, para vender com um toque. */
+/** Produtos por departamento, para vender com um toque. */
 @Component({
   selector: 'app-shelf',
   imports: [UI, ShelfProduct],
@@ -37,7 +38,7 @@ const STEP = 40;
             [attr.aria-pressed]="department() === d.id"
             (click)="department.set(d.id)"
           >
-            {{ d.name }}
+            <i aria-hidden="true" [style.background]="color(d.id)"></i>{{ d.name }}
           </button>
         }
       </div>
@@ -51,6 +52,7 @@ const STEP = 40;
                 appShelfProduct
                 type="button"
                 [product]="p"
+                [department]="index().get(p.categoryId ?? 0)"
                 [disabled]="!p.currentPrice && !isBlocked(p)"
                 [blocked]="isBlocked(p)"
                 (click)="picked.emit(p)"
@@ -85,42 +87,57 @@ const STEP = 40;
     }
     .tabs {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
-      padding-bottom: 6px;
-      overflow-x: auto;
+      margin-bottom: 16px;
     }
     .tabs button {
-      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       min-height: 44px;
-      padding: 0 18px;
-      border: 0;
-      border-radius: 4px;
-      background: var(--paper);
-      color: var(--blue);
-      font:
-        600 16px Barlow,
-        sans-serif;
+      padding: 0 16px;
+      border: 1px solid var(--edge);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+      font: 500 15px var(--sans);
       cursor: pointer;
     }
-    .tabs button:hover {
-      background: #e3e6f3;
+    .tabs i {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
     }
     .tabs button[aria-pressed='true'] {
-      background: var(--blue);
-      color: #fff;
+      border-color: var(--action);
+      background: var(--tint);
+      color: var(--action);
+      font-weight: 600;
     }
     .shelf {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
-      row-gap: 6px;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+      gap: 12px;
     }
     .more {
-      margin: 20px auto;
       display: flex;
+      margin: 20px auto;
     }
-    ui-empty {
-      margin-top: 16px;
-      background: var(--paper);
+    @media (max-width: 760px) {
+      .tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding: 3px;
+        margin-bottom: 12px;
+      }
+      .tabs button {
+        flex: none;
+      }
+      .shelf {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 8px;
+      }
     }
   `,
 })
@@ -137,6 +154,8 @@ export class Shelf {
   protected isBlocked(product: Schema['ProductResponse']): boolean {
     return blockFor(product, 'Sale', this.session.companyId()) !== undefined;
   }
+  protected readonly color = departmentColor;
+  protected readonly index = computed(() => departmentIndex(this.departments.data() ?? []));
   protected readonly department = signal<number | null>(null);
   protected readonly size = linkedSignal(() => {
     this.department();

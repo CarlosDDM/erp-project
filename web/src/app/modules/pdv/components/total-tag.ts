@@ -1,38 +1,35 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { FORMATS } from '../../../core/format';
 
-/** A etiqueta de preço: reservada ao valor que o cliente vai pagar. */
+/** O único amarelo do sistema: o valor que o cliente vai pagar. */
 @Component({
   selector: 'app-total-tag',
   imports: [FORMATS],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<i></i><span>{{ label() }}</span
+  template: `<span>{{ label() }}</span
     ><strong data-testid="total" aria-live="polite">{{ value() | money }}</strong>`,
   styles: `
     :host {
-      position: relative;
-      display: grid;
-      padding: 14px 20px 14px 64px;
-      background: var(--tag);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      column-gap: 12px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: var(--total);
       color: var(--ink);
-      clip-path: polygon(40px 0, 100% 0, 100% 100%, 40px 100%, 0 50%);
-    }
-    i {
-      position: absolute;
-      left: 30px;
-      top: calc(50% - 8px);
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #fff;
     }
     span {
+      font-size: 18px;
       font-weight: 600;
-      text-align: right;
     }
     strong {
-      font: 700 clamp(44px, 5vw, 68px)/1 var(--display);
-      text-align: right;
+      margin-left: auto;
+      font-size: clamp(36px, 4vw, 48px);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
       white-space: nowrap;
     }
   `,

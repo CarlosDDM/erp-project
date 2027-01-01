@@ -3,6 +3,7 @@ import {
   Component,
   Injector,
   afterNextRender,
+  computed,
   inject,
   signal,
   viewChild,
@@ -12,14 +13,16 @@ import { Session } from '../../../core/session';
 import { Toasts } from '../../../core/toasts';
 import { blockFor, blockMessage } from '../../../shared/catalog/blocks';
 import { PickedProduct, Product, ProductSearch } from '../../../shared/catalog/product-search';
+import type { PaymentMethod } from '../../../shared/sales/payment-methods';
 import { UI } from '../../../ui';
 import { Confirm } from '../../../ui/confirm';
 import { HeldSales } from '../components/held-sales';
 import { ItemForm } from '../components/item-form';
 import { Payment } from '../components/payment';
+import { QuickPay } from '../components/quick-pay';
 import { SaleDone } from '../components/sale-done';
 import { Shelf } from '../components/shelf';
-import { Ticket } from '../components/ticket';
+import { PAY_BUTTONS, Ticket } from '../components/ticket';
 import { WeightForm } from '../components/weight-form';
 import { Order, OrderItem, SaleStore } from '../services/sale.store';
 
@@ -36,6 +39,7 @@ import { Order, OrderItem, SaleStore } from '../services/sale.store';
     ItemForm,
     HeldSales,
     Payment,
+    QuickPay,
     SaleDone,
   ],
   providers: [SaleStore],
@@ -46,16 +50,16 @@ import { Order, OrderItem, SaleStore } from '../services/sale.store';
         <ui-icon name="barcode" /><app-product-search
           [companyId]="session.current.companyId"
           label="Produto"
-          placeholder="Leia o código, digite o nome ou 3*código"
+          placeholder="Passe o código de barras ou digite o nome"
           [note]="saleNote"
           (picked)="picked($event)"
-        /><kbd title="Volta para este campo">F2</kbd>
+        /><kbd title="Volta para este campo. 3*código lê três unidades.">F2</kbd>
       </div>
       <app-shelf (picked)="picked({ product: $event, quantity: null })" />
     </section>
     <app-ticket
       (edit)="editing.set($event)"
-      (pay)="paying.set(true)"
+      (pay)="receive($event)"
       (hold)="hold()"
       (discard)="discard()"
       (showHeld)="choosing.set(true)"
@@ -89,11 +93,21 @@ import { Order, OrderItem, SaleStore } from '../services/sale.store';
     }
     @if (paying() && sale.order(); as o) {
       <ui-dialog
-        title="Receber"
-        [width]="480"
-        (closed)="paying.set(false); shelf()?.reload(); focus()"
-        ><app-payment [order]="o" (paid)="finished($event)"
-      /></ui-dialog>
+        [title]="splitting() ? 'Receber' : payTitle()"
+        [width]="440"
+        (closed)="paying.set(null); shelf()?.reload(); focus()"
+      >
+        @if (splitting()) {
+          <app-payment [order]="o" (paid)="finished($event)" />
+        } @else {
+          <app-quick-pay
+            [order]="o"
+            [method]="paying()!"
+            (paid)="finished($event)"
+            (split)="splitting.set(true)"
+          />
+        }
+      </ui-dialog>
     }
     @if (done(); as o) {
       <ui-dialog title="Venda concluída" [width]="440" (closed)="next()"
@@ -103,70 +117,80 @@ import { Order, OrderItem, SaleStore } from '../services/sale.store';
   styles: `
     :host {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 400px;
+      grid-template-columns: minmax(0, 1fr) 420px;
       grid-template-rows: minmax(0, 1fr);
       height: 100%;
-      background: var(--shelf);
     }
     section {
       display: grid;
-      grid-template-rows: auto 1fr;
+      align-content: start;
+      grid-template-columns: minmax(0, 1fr);
       gap: 16px;
-      padding: 18px 24px;
+      padding: 20px 24px;
       overflow: auto;
     }
+    app-ticket {
+      border-left: 1px solid var(--line);
+    }
     .search {
-      position: sticky;
-      top: -18px;
-      z-index: 3;
       display: flex;
       align-items: center;
       gap: 12px;
-      margin: -18px -24px 0;
-      padding: 18px 24px 10px;
-      background: var(--shelf);
+      min-height: 64px;
+      padding: 0 18px;
+      border: 2px solid var(--action);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--action);
     }
-    .search ui-icon {
-      font-size: 26px;
-      color: var(--blue);
+    .search:focus-within {
+      outline: 3px solid var(--action);
+      outline-offset: 2px;
+    }
+    .search > ui-icon {
+      font-size: 20px;
     }
     .search app-product-search {
       flex: 1;
     }
-    .search app-product-search ::ng-deep > input {
-      min-height: 54px;
-      border: 2px solid var(--blue);
-      font-size: 18px;
+    .search app-product-search ::ng-deep > input:not(#_) {
+      height: 56px;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      font-size: 20px;
     }
     kbd {
-      padding: 1px 7px;
-      border: 1px solid var(--soft);
-      border-radius: 3px;
       color: var(--soft);
-      font:
-        500 14px Barlow,
-        sans-serif;
+      font: 400 14px var(--sans);
     }
     .switch {
       display: none;
     }
-    @media (max-width: 1000px) {
+    @media (max-width: 1100px) {
       :host {
-        grid-template-columns: minmax(0, 1fr) 340px;
+        grid-template-columns: minmax(0, 1fr) 360px;
       }
     }
     @media (max-width: 760px) {
       :host {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         grid-template-rows: minmax(0, 1fr) auto;
       }
       section {
-        padding: 14px 16px;
+        gap: 12px;
+        padding: 12px;
+      }
+      app-ticket {
+        border: 0;
       }
       .search {
-        top: -14px;
-        margin: -14px -16px 0;
-        padding: 14px 16px 8px;
+        min-height: 56px;
+        padding: 0 12px;
+      }
+      .search app-product-search ::ng-deep > input:not(#_) {
+        height: 48px;
+        font-size: 16px;
       }
       kbd,
       app-ticket,
@@ -181,19 +205,19 @@ import { Order, OrderItem, SaleStore } from '../services/sale.store';
         justify-content: space-between;
         align-items: center;
         min-height: 60px;
-        padding: 0 20px;
+        padding: 0 16px;
         border: 0;
-        background: var(--blue);
+        background: var(--action);
         color: #fff;
-        font:
-          600 18px Barlow,
-          sans-serif;
+        font: 600 17px var(--sans);
+        cursor: pointer;
       }
       .switch b {
         padding: 2px 12px;
-        background: var(--tag);
+        border-radius: 6px;
+        background: var(--total);
         color: var(--ink);
-        font: 700 26px var(--display);
+        font-size: 22px;
       }
     }
   `,
@@ -212,7 +236,11 @@ export class Sale {
   protected readonly weighing = signal<Product | null>(null);
   protected readonly editing = signal<OrderItem | null>(null);
   protected readonly choosing = signal(false);
-  protected readonly paying = signal(false);
+  protected readonly paying = signal<PaymentMethod | null>(null);
+  protected readonly splitting = signal(false);
+  protected readonly payTitle = computed(
+    () => `Receber em ${PAY_BUTTONS.find((p) => p.method === this.paying())?.label}`,
+  );
   protected readonly done = signal<Order | null>(null);
 
   constructor() {
@@ -227,15 +255,25 @@ export class Sale {
   }
 
   protected shortcut(event: KeyboardEvent): void {
+    const method = PAY_BUTTONS.find((p) => p.key === event.key)?.method;
+    // As teclas de receber nunca chegam ao navegador: F5 recarregaria a página no meio da venda.
+    if (method) event.preventDefault();
     if (document.querySelector('dialog[open]')) return;
-    const action = {
-      F2: () => this.focus(),
-      F4: () => this.sale.canPay() && this.paying.set(true),
-      F8: () => this.sale.items().length && this.hold(),
-    }[event.key];
+    const action = method
+      ? () => this.receive(method)
+      : {
+          F2: () => this.focus(),
+          F8: () => this.sale.items().length && this.hold(),
+        }[event.key];
     if (!action) return;
     event.preventDefault();
     action();
+  }
+
+  protected receive(method: PaymentMethod): void {
+    if (!this.sale.canPay()) return;
+    this.splitting.set(false);
+    this.paying.set(method);
   }
 
   protected readonly saleNote = (product: Product): string | null =>
@@ -299,7 +337,7 @@ export class Sale {
   }
 
   protected finished(order: Order): void {
-    this.paying.set(false);
+    this.paying.set(null);
     this.done.set(order);
     this.sale.clear();
     this.view.set('shelf');

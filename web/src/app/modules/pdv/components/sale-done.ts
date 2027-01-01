@@ -11,7 +11,7 @@ import { TotalTag } from './total-tag';
   template: `<div class="stack">
     <app-total-tag
       [value]="order().change"
-      [label]="order().change ? 'Entregue de troco' : 'Sem troco'"
+      [label]="order().change ? 'Troco' : 'Sem troco'"
     /><app-receipt [order]="order()" />
     <div class="row end">
       <button uiButton kind="secondary" type="button" (click)="print()">Imprimir</button

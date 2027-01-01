@@ -1,107 +1,107 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, linkedSignal } from '@angular/core';
 import type { Schema } from '../../../core/api/api';
 import { FORMATS } from '../../../core/format';
-import { ProductThumb } from '../../../ui/product-thumb';
+import { DepartmentTag } from '../../../shared/catalog/department-tag';
+import type { Department } from '../../../shared/catalog/departments';
+import { Icon } from '../../../ui/icon';
 
-/** Um produto apoiado na prateleira, com a etiqueta de preço presa no trilho. */
+/** Um produto para vender com um toque: departamento, nome e preço; a foto só quando existe. */
 @Component({
   selector: 'button[appShelfProduct]',
-  imports: [FORMATS, ProductThumb],
+  imports: [FORMATS, DepartmentTag, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   // Continua clicável e focável: ao escolher, o caixa vê o motivo.
   host: { '[attr.aria-disabled]': 'blocked() || null' },
-  template: `<ui-product-thumb [name]="product().name" [image]="product().imageUrl" /><span
-      class="name"
-      >{{ product().name }}</span
-    >
-    <span class="rail"
-      ><b [class.none]="!product().currentPrice" [class.off]="blocked()">
-        @if (blocked()) {
-          Venda bloqueada
-        } @else if (product().currentPrice; as price) {
-          {{ price.price | money }}
-          @if (product().type !== 'Unit') {
-            <small>/{{ product().type === 'Kg' ? 'kg' : 'L' }}</small>
-          }
-        } @else {
-          Sem preço
+  template: `@if (product().imageUrl && !broken()) {
+      <img [src]="product().imageUrl" alt="" loading="lazy" (error)="broken.set(true)" />
+    }
+    <app-department [department]="department()" />
+    <span class="name">{{ product().name }}</span>
+    <span class="price">
+      @if (blocked()) {
+        <span class="blocked"><ui-icon name="lock" />Venda bloqueada</span>
+      } @else if (product().currentPrice; as price) {
+        {{ price.price | money }}
+        @if (product().type !== 'Unit') {
+          <small>/{{ product().type === 'Kg' ? 'kg' : 'L' }}</small>
         }
-      </b></span
-    >`,
+      } @else {
+        <span class="none">Sem preço</span>
+      }
+    </span>`,
   styles: `
     :host {
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      align-items: end;
-      padding: 14px 0 0;
-      border: 0;
-      background: none;
-      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 124px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
       font: inherit;
-      text-align: center;
+      text-align: left;
       cursor: pointer;
+    }
+    :host(:hover:enabled) {
+      border-color: var(--action);
     }
     :host(:disabled),
     :host([aria-disabled='true']) {
+      background: var(--neutral);
+      color: var(--soft);
       cursor: not-allowed;
     }
-    :host(:disabled) ui-product-thumb,
-    :host(:disabled) .name,
-    :host([aria-disabled='true']) ui-product-thumb,
-    :host([aria-disabled='true']) .name {
-      opacity: 0.45;
-    }
-    ui-product-thumb {
-      width: 88px;
+    img {
+      width: 100%;
       height: 88px;
-      margin: 0 auto 8px;
-      transition: transform 0.12s;
+      object-fit: contain;
+      background: #fff;
     }
-    :host(:hover:enabled) ui-product-thumb {
-      transform: translateY(-5px);
-    }
-    :host(:active:enabled) ui-product-thumb {
-      transform: translateY(0);
+    app-department {
+      font-size: 13px;
+      color: var(--soft);
     }
     .name {
       display: -webkit-box;
-      align-self: start;
-      height: 2.5em;
-      margin: 0 8px 8px;
       overflow: hidden;
+      font-size: 17px;
       font-weight: 500;
-      font-size: 15px;
       line-height: 1.25;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
     }
-    .rail {
-      display: block;
-      height: 34px;
-      background: linear-gradient(var(--steel) 0 8px, transparent 8px);
+    .price {
+      margin-top: auto;
+      font-size: 20px;
+      font-weight: 600;
     }
-    b {
-      display: inline-block;
-      padding: 4px 12px 3px;
-      background: var(--tag);
-      font: 700 21px/1.1 var(--display);
-      white-space: nowrap;
+    small {
+      font-size: 14px;
+      font-weight: 500;
     }
-    b small {
-      font-size: 15px;
+    .blocked,
+    .none {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
     }
-    b.none {
-      background: var(--steel);
-      font-size: 16px;
+    .blocked {
+      color: var(--red);
     }
-    b.off {
-      background: var(--red);
-      color: #fff;
-      font-size: 16px;
+    .blocked ui-icon {
+      font-size: 11px;
     }
   `,
 })
 export class ShelfProduct {
   readonly product = input.required<Schema['ProductResponse']>();
   readonly blocked = input(false);
+  readonly department = input<Department>();
+  protected readonly broken = linkedSignal(() => {
+    this.product();
+    return false;
+  });
 }

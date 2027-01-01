@@ -10,7 +10,7 @@ import { Register } from '../services/register.store';
   selector: 'app-open-register',
   imports: [UI, FORMATS],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<ui-panel>
+  template: `<ui-panel box>
     @if (register.open(); as other) {
       <h1>Seu caixa está aberto em {{ other.companyName }}</h1>
       <p>Feche esse caixa antes de abrir outro, ou continue a vender lá.</p>
@@ -37,8 +37,7 @@ import { Register } from '../services/register.store';
     }
     ui-panel {
       width: min(480px, 100%);
-      padding: 32px;
-      border-top: 10px solid var(--tag);
+      padding: 28px;
     }
     h1,
     p {

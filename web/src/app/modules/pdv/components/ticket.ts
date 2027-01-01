@@ -1,55 +1,77 @@
-import { ChangeDetectionStrategy, Component, inject, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, linkedSignal, output } from '@angular/core';
 import { FORMATS } from '../../../core/format';
+import { PaymentMethod } from '../../../shared/sales/payment-methods';
 import { UI } from '../../../ui';
 import { OrderItem, SaleStore } from '../services/sale.store';
 import { TotalTag } from './total-tag';
 
-/** A venda como um cupom: itens, total e o que fazer com ela. */
+/** Formas de receber direto da venda, com a tecla de cada uma. */
+export const PAY_BUTTONS: { method: PaymentMethod; label: string; key: string }[] = [
+  { method: 'Cash', label: 'Dinheiro', key: 'F4' },
+  { method: 'Pix', label: 'Pix', key: 'F5' },
+  { method: 'DebitCard', label: 'Débito', key: 'F6' },
+  { method: 'CreditCard', label: 'Crédito', key: 'F7' },
+];
+
+/** A venda: itens, total e o que fazer com ela. */
 @Component({
   selector: 'app-ticket',
   imports: [UI, FORMATS, TotalTag],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: ` <header>
+  template: `<header>
       <h2>{{ sale.order() ? 'Venda ' + sale.order()!.id : 'Nova venda' }}</h2>
       <span class="soft"
         ><b data-testid="itens">{{ sale.items().length }}</b>
         {{ sale.items().length === 1 ? 'item' : 'itens' }}</span
       >
     </header>
-    <div class="paper">
+    <div class="items">
       @if (sale.items().length) {
         <ul>
           @for (i of sale.items(); track i.id) {
-            <li [class.last]="i.productId === sale.last()">
-              <span class="name">{{ i.productName }}</span><b class="sum">{{ i.total | money }}</b>
-              <span class="soft"
-                >{{ i.quantity | qty }} x {{ i.unitPrice | money }}
-                @if (i.discount) {
-                  , menos {{ i.discount | money }}
-                }
-              </span>
-              <span class="tools"
-                ><button
-                  type="button"
-                  [attr.aria-label]="'Alterar ' + i.productName"
-                  (click)="edit.emit(i)"
-                >
-                  Alterar</button
-                ><button
-                  type="button"
-                  [attr.aria-label]="'Remover ' + i.productName"
-                  (click)="sale.remove(i.productId)"
-                >
-                  Remover
-                </button></span
+            <li [class.selected]="i.productId === selected()">
+              <button
+                type="button"
+                class="line"
+                [attr.aria-expanded]="i.productId === selected()"
+                (click)="selected.set(i.productId)"
               >
+                <span class="name">{{ i.productName }}</span><b>{{ i.total | money }}</b>
+                <span class="soft"
+                  >{{ i.quantity | qty }} x {{ i.unitPrice | money }}
+                  @if (i.discount) {
+                    , menos {{ i.discount | money }}
+                  }
+                </span>
+              </button>
+              @if (i.productId === selected()) {
+                <div class="tools">
+                  <button
+                    uiButton
+                    kind="secondary"
+                    type="button"
+                    [attr.aria-label]="'Alterar ' + i.productName"
+                    (click)="edit.emit(i)"
+                  >
+                    Alterar</button
+                  ><button
+                    uiButton
+                    kind="secondary"
+                    type="button"
+                    class="remove"
+                    [attr.aria-label]="'Remover ' + i.productName"
+                    (click)="sale.remove(i.productId)"
+                  >
+                    Remover
+                  </button>
+                </div>
+              }
             </li>
           }
         </ul>
       } @else {
         <div class="free">
-          <ui-icon name="barcode" />
-          <h1>Caixa livre</h1>
+          <h2>Caixa livre</h2>
           <p class="soft">Leia um código ou toque em um produto.</p>
         </div>
       }
@@ -61,39 +83,46 @@ import { TotalTag } from './total-tag';
         </p>
       }
       <app-total-tag [value]="sale.total()" />
-      <button
-        uiButton
-        type="button"
-        class="pay"
-        data-testid="receber"
-        [disabled]="!sale.canPay()"
-        (click)="pay.emit()"
-      >
-        <ui-icon name="money" /> Receber <kbd>F4</kbd>
-      </button>
+      <div class="pay">
+        @for (p of payButtons; track p.method) {
+          <button
+            uiButton
+            [kind]="p.method === 'Cash' ? 'primary' : 'secondary'"
+            type="button"
+            [attr.data-testid]="'receber-' + p.method"
+            [attr.aria-keyshortcuts]="p.key"
+            [disabled]="!sale.canPay()"
+            (click)="pay.emit(p.method)"
+          >
+            <span>{{ p.label }}</span><kbd aria-hidden="true">{{ p.key }}</kbd>
+          </button>
+        }
+      </div>
       <div class="two">
         <button
           uiButton
           kind="secondary"
           type="button"
+          aria-keyshortcuts="F8"
           [disabled]="!sale.items().length"
           (click)="hold.emit()"
         >
-          Deixar em espera <kbd>F8</kbd>
+          Deixar em espera
         </button>
         <button
           uiButton
-          kind="quiet"
+          kind="secondary"
           type="button"
+          class="remove"
           [disabled]="!sale.order()"
           (click)="discard.emit()"
         >
-          Cancelar esta venda
+          Cancelar venda
         </button>
       </div>
       @if (sale.held().length) {
-        <button uiButton kind="secondary" type="button" class="held" (click)="showHeld.emit()">
-          <ui-icon name="pause" /> Vendas em espera ({{ sale.held().length }})
+        <button uiButton kind="secondary" type="button" (click)="showHeld.emit()">
+          Vendas em espera ({{ sale.held().length }})
         </button>
       }
     </footer>`,
@@ -102,17 +131,16 @@ import { TotalTag } from './total-tag';
       display: grid;
       grid-template-rows: auto minmax(0, 1fr) auto;
       height: 100%;
-      padding: 18px;
-      background: var(--paper);
+      background: var(--surface);
     }
     header {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
-      padding-bottom: 10px;
-      border-bottom: 2px dashed var(--steel);
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
     }
-    .paper {
+    .items {
       overflow: auto;
     }
     ul {
@@ -121,99 +149,124 @@ import { TotalTag } from './total-tag';
       list-style: none;
     }
     li {
+      border-bottom: 1px solid var(--line);
+    }
+    li.selected {
+      background: #eef2fb;
+    }
+    .line {
       display: grid;
       grid-template-columns: 1fr auto;
       gap: 0 12px;
-      padding: 10px 8px 4px;
-      border-bottom: 1px solid var(--line);
+      width: 100%;
+      padding: 12px 20px;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
     }
-    li.last {
-      background: #fff6cc;
+    .line:focus-visible {
+      outline-offset: -3px;
+    }
+    .line .name,
+    .line b {
+      font-size: 17px;
     }
     .name {
-      font-weight: 600;
+      font-weight: 500;
     }
-    .sum {
+    .line b {
       text-align: right;
     }
     .tools {
       display: flex;
       justify-content: flex-end;
+      gap: 8px;
+      padding: 0 20px 12px;
     }
     .tools button {
-      min-height: 36px;
-      padding: 0 8px;
-      border: 0;
-      background: none;
-      color: var(--blue);
-      font:
-        500 15px Barlow,
-        sans-serif;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      cursor: pointer;
+      min-height: 44px;
     }
-    .tools button:last-child {
-      margin-right: -8px;
+    .remove:not(:disabled) {
+      color: var(--red);
     }
     .free {
       display: grid;
       place-content: center;
       justify-items: center;
+      gap: 4px;
       height: 100%;
-      min-height: 200px;
+      min-height: 140px;
+      padding: 20px;
       text-align: center;
-    }
-    .free ui-icon {
-      font-size: 54px;
-      color: var(--steel);
-    }
-    .free h1 {
-      font-size: 44px;
     }
     footer {
       display: grid;
       gap: 10px;
-      padding-top: 12px;
-      border-top: 2px dashed var(--steel);
+      padding: 16px 20px 20px;
     }
     .off {
       display: flex;
       justify-content: space-between;
       max-width: none;
     }
-    .pay {
-      min-height: 64px;
-      font-size: 22px;
-    }
+    .pay,
     .two {
       display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 6px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .pay button {
+      justify-content: space-between;
+      min-height: 60px;
+      padding: 0 16px;
+      border-color: var(--action);
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .pay button.secondary {
+      color: var(--action);
     }
     .two button {
-      padding-inline: 8px;
+      min-height: 48px;
       white-space: normal;
     }
     kbd {
-      padding: 1px 7px;
-      border: 1px solid currentColor;
-      border-radius: 3px;
-      font:
-        500 14px Barlow,
-        sans-serif;
+      font: 500 14px var(--sans);
     }
     @media (pointer: coarse) {
       kbd {
         display: none;
       }
     }
+    @media (max-height: 760px) {
+      header,
+      footer {
+        padding-block: 10px;
+      }
+      footer {
+        gap: 8px;
+      }
+      .pay button {
+        min-height: 48px;
+      }
+      .two button {
+        min-height: 44px;
+      }
+    }
   `,
 })
 export class Ticket {
   protected readonly sale = inject(SaleStore);
+  protected readonly payButtons = PAY_BUTTONS;
+  /** A linha aberta: a última lida, até o operador tocar em outra. */
+  protected readonly selected = linkedSignal(
+    () => this.sale.last() ?? this.sale.items().at(-1)?.productId ?? null,
+  );
   readonly edit = output<OrderItem>();
-  readonly pay = output<void>();
+  readonly pay = output<PaymentMethod>();
   readonly hold = output<void>();
   readonly discard = output<void>();
   readonly showHeld = output<void>();

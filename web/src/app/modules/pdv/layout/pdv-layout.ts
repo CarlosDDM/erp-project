@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { Session } from '../../../core/session';
 import { UI } from '../../../ui';
 import { CashMovement } from '../components/cash-movement';
@@ -12,31 +14,29 @@ import { Register } from '../services/register.store';
   providers: [Register],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<header>
-      <div class="who">
-        <strong>{{ session.operator()?.companyName }}</strong><span>{{
-          session.operator()?.userName
-        }}</span>
-      </div>
+      <a class="who" routerLink="/pdv">Caixa de {{ session.operator()?.userName }}</a>
       @if (register.here()) {
         <nav aria-label="Caixa">
-          <a routerLink="/pdv" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }"
-            ><ui-icon name="sale" />Vender</a
-          ><a routerLink="/pdv/vendas" routerLinkActive="on"><ui-icon name="report" />Vendas</a>
-          <button type="button" (click)="moving.set('supply')">
-            <ui-icon name="add" />Suprimento</button
-          ><button type="button" (click)="moving.set('withdrawal')">
-            <ui-icon name="remove" />Sangria</button
-          ><a routerLink="/pdv/fechar" routerLinkActive="on"
-            ><ui-icon name="register" />Fechar caixa</a
+          @if (away()) {
+            <a routerLink="/pdv">Voltar à venda</a>
+          }
+          <a routerLink="/pdv/vendas" routerLinkActive="on" ariaCurrentWhenActive="page"
+            >Histórico</a
+          >
+          <button type="button" (click)="moving.set('supply')">Suprimento</button>
+          <button type="button" (click)="moving.set('withdrawal')">Sangria</button>
+          <a routerLink="/pdv/fechar" routerLinkActive="on" ariaCurrentWhenActive="page"
+            >Fechar caixa</a
           >
         </nav>
       }
-      <nav class="end">
-        <a routerLink="/inicio"><ui-icon name="category" />Módulos</a
-        ><button type="button" (click)="leave()"><ui-icon name="leave" />Trocar operador</button>
-      </nav>
+      <div class="end">
+        <span class="soft">{{ session.operator()?.companyName }}</span>
+        <a routerLink="/inicio">Sair do PDV</a>
+      </div>
     </header>
     <main>
+      <h1 class="sr-only">PDV</h1>
       <ui-load [of]="register.state">
         @if (register.here()) {
           <router-outlet />
@@ -59,102 +59,82 @@ import { Register } from '../services/register.store';
     :host {
       display: grid;
       grid-template-rows: auto minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr);
       height: 100%;
+      background: var(--bg);
     }
     header {
       display: flex;
-      align-items: stretch;
-      gap: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 8px;
+      min-height: 60px;
       padding: 0 24px;
-      background: var(--blue);
-      color: #fff;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
     }
-    .who {
-      display: grid;
-      align-content: center;
-      padding: 6px 0;
-      line-height: 1.2;
-    }
-    strong {
-      font: 700 21px/1.1 var(--display);
-    }
-    .who span {
-      font-size: 14px;
-      color: #ccd4ff;
-    }
-    nav {
+    nav,
+    .end {
       display: flex;
+      align-items: center;
     }
     .end {
+      gap: 8px;
       margin-left: auto;
     }
-    nav a,
-    nav button {
+    header a,
+    header button {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      min-height: 58px;
+      min-height: 44px;
       padding: 0 12px;
       border: 0;
+      border-radius: 6px;
       background: none;
-      color: #fff;
-      font:
-        500 16px Barlow,
-        sans-serif;
-      text-decoration: none;
+      color: var(--ink);
+      font: 500 15px var(--sans);
       white-space: nowrap;
       cursor: pointer;
     }
-    nav a:hover,
-    nav button:hover {
-      background: var(--blue-deep);
+    header a:hover,
+    header button:hover {
+      background: var(--bg);
     }
-    nav .on,
-    nav .on:hover {
-      background: var(--tag);
-      color: var(--ink);
+    header .who {
+      margin-right: 8px;
+      padding: 0;
+      font-size: 17px;
       font-weight: 600;
     }
-    header :focus-visible {
-      outline-color: var(--tag);
-      outline-offset: -4px;
+    header .on {
+      color: var(--action);
+      background: var(--tint);
     }
     main {
       overflow: auto;
-      background: var(--shelf);
     }
     main > ui-load {
       height: 100%;
     }
-    @media (max-width: 1180px) {
-      .end a,
-      .end button {
-        font-size: 0;
-        gap: 0;
-      }
-      .end ui-icon {
-        font-size: 18px;
-      }
-    }
     @media (max-width: 900px) {
       header {
-        flex-wrap: wrap;
-        gap: 0;
-        padding: 4px 0 0;
+        padding: 0 12px;
       }
-      .who {
-        flex: 1;
-        padding-left: 16px;
-      }
-      nav:not(.end) {
-        order: 3;
-        flex: 1 0 100%;
-        overflow-x: auto;
+      nav > * {
+        flex: none;
       }
       nav a,
       nav button {
-        flex: none;
-        min-height: 48px;
+        padding: 0 8px;
+      }
+      nav {
+        order: 3;
+        flex: 1 0 100%;
+        flex-wrap: wrap;
+        padding: 3px 0;
+      }
+      .end .soft {
+        display: none;
       }
     }
   `,
@@ -164,8 +144,13 @@ export class PdvLayout {
   protected readonly session = inject(Session);
   protected readonly register = inject(Register);
   protected readonly moving = signal<'supply' | 'withdrawal' | null>(null);
-  protected leave(): void {
-    this.session.leave();
-    void this.router.navigateByUrl('/entrar');
-  }
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+  /** Fora da tela de venda, aparece o caminho de volta. */
+  protected readonly away = computed(() => /^\/pdv\/./.test(this.url()));
 }

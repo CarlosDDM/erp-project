@@ -12,7 +12,7 @@ export default [
     providers: [PDV_SERVICES],
     children: [
       { path: '', component: Sale, title: 'PDV' },
-      { path: 'vendas', component: PdvSales, title: 'Vendas do PDV' },
+      { path: 'vendas', component: PdvSales, title: 'Histórico' },
       { path: 'fechar', component: CloseRegister, title: 'Fechar caixa' },
     ],
   },
