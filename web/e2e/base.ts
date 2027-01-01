@@ -1,0 +1,134 @@
+import { APIRequestContext, Page, expect, test as base } from '@playwright/test';
+
+export interface Store {
+  companyId: number;
+  companyName: string;
+  userId: number;
+  userName: string;
+  roleId: number;
+  code: string;
+}
+export interface Item {
+  id: number;
+  name: string;
+  barcode: string;
+}
+
+let sequence = 0;
+/** Cada teste cria a própria loja e os próprios produtos, para rodarem juntos sem se atrapalhar. */
+const unique = (): string => `${Date.now() % 1e9}${process.pid % 1000}${sequence++}`;
+
+export class Erp {
+  constructor(private readonly request: APIRequestContext) {}
+
+  async send<T = { id: number }>(
+    method: 'post' | 'put' | 'patch' | 'get',
+    path: string,
+    data?: object,
+  ): Promise<T> {
+    const response = await this.request[method](`/api/${path}`, { data });
+    expect(
+      response.ok(),
+      `${method} ${path}: ${response.status()} ${await response.text()}`,
+    ).toBeTruthy();
+    return (response.status() === 204 ? undefined : await response.json()) as T;
+  }
+
+  async store(): Promise<Store> {
+    const code = unique();
+    const companyName = `Loja ${code}`,
+      userName = `Operador ${code}`;
+    const company = await this.send('post', 'company', { name: companyName, type: 'Matriz' });
+    const role = await this.send('post', 'role', { type: `Perfil ${code}` });
+    const user = await this.send('post', 'user', {
+      name: userName,
+      login: `op${code}`,
+      password: 'senha-de-teste',
+      companies: [{ companyId: company.id, roleId: role.id }],
+    });
+    return { companyId: company.id, companyName, userId: user.id, userName, roleId: role.id, code };
+  }
+
+  async product(
+    store: Store,
+    name: string,
+    options: { price?: number; stock?: number; cost?: number; type?: 'Unit' | 'Kg' } = {},
+  ): Promise<Item> {
+    const barcode = String(1e12 + Math.floor(Math.random() * 8e12));
+    const item = { name: `${name} ${store.code}`, barcode };
+    const { id } = await this.send('post', 'product', { ...item, type: options.type ?? 'Unit' });
+    if (options.price)
+      await this.send('post', 'sellingprice', { productId: id, price: options.price });
+    if (options.stock)
+      await this.send('post', 'stock/adjustments', {
+        companyId: store.companyId,
+        productId: id,
+        userId: store.userId,
+        quantity: options.stock,
+        reason: 'Contagem',
+        unitCost: options.cost ?? null,
+      });
+    return { id, ...item };
+  }
+
+  async stock(store: { companyId: number }, item: Item): Promise<number> {
+    const page = await this.send<{ items: { quantity: number }[] }>(
+      'get',
+      `stock?companyId=${store.companyId}&productId=${item.id}`,
+    );
+    return page.items[0]?.quantity ?? 0;
+  }
+
+  openRegister = (s: Store, openingAmount = 100): Promise<{ id: number }> =>
+    this.send('post', 'cashsession/open', {
+      companyId: s.companyId,
+      userId: s.userId,
+      openingAmount,
+    });
+
+  async sale(s: Store, item: Item, quantity: number): Promise<{ id: number; amount: number }> {
+    const order = await this.send<{ id: number; amount: number }>('post', 'order', {
+      companyId: s.companyId,
+      userId: s.userId,
+      items: [{ productId: item.id, quantity }],
+    });
+    await this.send('post', `order/${order.id}/checkout`, {
+      payments: [{ method: 'Cash', amount: order.amount }],
+    });
+    return order;
+  }
+}
+
+export async function enter(page: Page, store: Store, path: string): Promise<void> {
+  const { companyId, companyName, userId, userName } = store;
+  await page.addInitScript(
+    (operator) => localStorage.setItem('erp.operador', JSON.stringify(operator)),
+    { companyId, companyName, userId, userName },
+  );
+  await page.goto(path);
+}
+
+export const toast = (page: Page, text: string | RegExp) =>
+  expect(page.locator('ui-toasts').getByText(text)).toBeVisible();
+
+/** Todo teste falha se a tela registrar um erro no console. Respostas 4xx esperadas não contam. */
+export const test = base.extend<{ erp: Erp; clean: void }>({
+  erp: async ({ request }, use) => use(new Erp(request)),
+  clean: [
+    async ({ page }, use) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      page.on('console', (m) => {
+        if (m.type() === 'error' && !m.text().startsWith('Failed to load resource'))
+          errors.push(m.text());
+      });
+      page.on('response', (r) => {
+        if (r.status() >= 500) errors.push(`${r.status()} ${r.url()}`);
+      });
+      await use();
+      expect(errors).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+export { expect };

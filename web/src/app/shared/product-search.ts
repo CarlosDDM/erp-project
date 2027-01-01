@@ -1,0 +1,231 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { Api, Schema } from '../core/api/api';
+import { FORMATS } from '../core/format';
+import { messageOf } from '../core/load';
+import { Toasts } from '../core/toasts';
+
+export type Product = Schema['ProductResponse'];
+export interface PickedProduct {
+  product: Product;
+  /** Informada como "3*código"; nula quando não foi digitada. */ quantity: number | null;
+}
+
+/** Separa "3*7891234567890" em quantidade e termo. */
+export function parseEntry(text: string): { quantity: number | null; term: string } {
+  const match = /^\s*(\d+(?:[.,]\d{1,3})?)\s*\*\s*(.*)$/.exec(text);
+  return match
+    ? { quantity: Number(match[1].replace(',', '.')), term: match[2].trim() }
+    : { quantity: null, term: text.trim() };
+}
+
+/** Busca por nome ou marca, ou lê o código de barras. Setas e Enter escolhem sem usar o mouse. */
+@Component({
+  selector: 'app-product-search',
+  imports: [FORMATS],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: ` <input
+      #box
+      type="text"
+      role="combobox"
+      autocomplete="off"
+      aria-controls="resultados"
+      [attr.aria-expanded]="open()"
+      [attr.aria-label]="label()"
+      [placeholder]="placeholder()"
+      [value]="text()"
+      (input)="type(box.value)"
+      (keydown)="key($event)"
+      (blur)="close()"
+    />
+    @if (open()) {
+      <ul id="resultados" role="listbox">
+        @for (p of results(); track p.id; let i = $index) {
+          <li
+            role="option"
+            [attr.aria-selected]="i === active()"
+            (mousedown)="$event.preventDefault(); pick(p)"
+          >
+            <span
+              >{{ p.name }}
+              @if (p.brand) {
+                <small>{{ p.brand }}</small>
+              }
+            </span>
+            @if (showPrice()) {
+              <b>{{ p.currentPrice ? (p.currentPrice.price | money) : 'sem preço' }}</b>
+            }
+          </li>
+        } @empty {
+          <li class="none">Nenhum produto encontrado para “{{ text() }}”.</li>
+        }
+      </ul>
+    }`,
+  styles: `
+    :host {
+      position: relative;
+      display: block;
+    }
+    ul {
+      position: absolute;
+      z-index: 5;
+      inset: calc(100% + 4px) 0 auto;
+      max-height: 340px;
+      margin: 0;
+      padding: 0;
+      overflow: auto;
+      list-style: none;
+      background: #fff;
+      border: 2px solid var(--ink);
+      border-radius: 4px;
+    }
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+    li[aria-selected='true'],
+    li:not(.none):hover {
+      background: var(--shelf);
+    }
+    small {
+      color: var(--soft);
+      font-size: 14px;
+    }
+    .none {
+      cursor: default;
+      color: var(--soft);
+    }
+  `,
+})
+export class ProductSearch {
+  readonly companyId = input<number>();
+  readonly label = input('Buscar produto');
+  readonly placeholder = input('Nome, marca ou código de barras');
+  readonly showPrice = input(true);
+  readonly picked = output<PickedProduct>();
+
+  private readonly api = inject(Api);
+  private readonly toasts = inject(Toasts);
+  private readonly box = viewChild.required<ElementRef<HTMLInputElement>>('box');
+  private timer?: ReturnType<typeof setTimeout>;
+  private searched = '';
+  private scans: Promise<void> = Promise.resolve();
+
+  protected readonly text = signal('');
+  protected readonly results = signal<Product[]>([]);
+  protected readonly open = signal(false);
+  protected readonly active = signal(0);
+
+  focus(): void {
+    this.box().nativeElement.focus();
+  }
+
+  protected type(value: string): void {
+    this.text.set(value);
+    clearTimeout(this.timer);
+    const { term } = parseEntry(value);
+
+    if (term.length < 2 || isBarcode(term)) this.close();
+    else this.timer = setTimeout(() => void this.search(term), 250);
+  }
+
+  protected key(event: KeyboardEvent): void {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const count = this.results().length;
+      if (count)
+        this.active.update((i) => (i + (event.key === 'ArrowDown' ? 1 : count - 1)) % count);
+    } else if (event.key === 'Escape' && this.open()) {
+      event.stopPropagation();
+      event.preventDefault();
+      this.close();
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      void this.confirm();
+    }
+  }
+
+  protected pick(product: Product): void {
+    const { quantity } = parseEntry(this.text());
+    this.clear();
+    this.picked.emit({ product, quantity });
+  }
+
+  protected close(): void {
+    this.open.set(false);
+    this.active.set(0);
+  }
+
+  private async confirm(): Promise<void> {
+    const { term, quantity } = parseEntry(this.text());
+    clearTimeout(this.timer);
+    if (!term) return;
+
+    if (isBarcode(term)) {
+      // O campo esvazia na hora e as leituras entram em fila: o leitor não espera a resposta.
+      this.clear();
+      this.scans = this.scans.then(() => this.scan(term, quantity));
+      return;
+    }
+
+    if (this.searched !== term || !this.open()) {
+      await this.search(term);
+      if (this.results().length !== 1) return;
+    }
+
+    const chosen = this.results()[this.active()];
+    if (chosen) this.pick(chosen);
+  }
+
+  private async scan(barcode: string, quantity: number | null): Promise<void> {
+    try {
+      const product = await firstValueFrom(
+        this.api.get('/api/Product/barcode/{barcode}', {
+          path: { barcode },
+          query: { companyId: this.companyId() },
+        }),
+      );
+      this.picked.emit({ product, quantity });
+    } catch (error) {
+      this.toasts.error(`${barcode}: ${messageOf(error)}`);
+    }
+  }
+
+  private async search(term: string): Promise<void> {
+    try {
+      const page = await firstValueFrom(
+        this.api.get('/api/Product', {
+          query: { Search: term, CompanyId: this.companyId(), PageSize: 12 },
+        }),
+      );
+      // Resposta atrasada de um termo que já mudou.
+      if (parseEntry(this.text()).term !== term) return;
+      this.searched = term;
+      this.results.set(page.items);
+      this.active.set(0);
+      this.open.set(true);
+    } catch (error) {
+      this.toasts.error(messageOf(error));
+    }
+  }
+
+  private clear(): void {
+    this.text.set('');
+    this.box().nativeElement.value = '';
+    this.close();
+  }
+}
+
+const isBarcode = (term: string): boolean => /^\d{8,20}$/.test(term);

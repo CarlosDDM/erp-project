@@ -1,0 +1,201 @@
+@import '@fontsource/barlow/400.css';
+@import '@fontsource/barlow/500.css';
+@import '@fontsource/barlow/600.css';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+
+:root {
+  --tag: #ffd21f;
+  --ink: #1d1b16;
+  --soft: #5d5a52;
+  --paper: #fff;
+  --shelf: #f0f1ef;
+  --line: #d5d6d2;
+  --red: #b80f2a;
+  --green: #1c6b3f;
+  --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body,
+app-root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font:
+    16px/1.5 Barlow,
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+app-root {
+  display: block;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+h1 {
+  font-size: 34px;
+}
+h2 {
+  font-size: 24px;
+}
+h3 {
+  font-size: 20px;
+}
+p {
+  margin: 0;
+  max-width: 70ch;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+input:not([type='checkbox'], [type='radio'], [type='file']),
+select,
+textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #8b8a83;
+  border-radius: 4px;
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+}
+input[type='checkbox'],
+input[type='radio'] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--ink);
+  flex: none;
+}
+textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+input:disabled,
+select:disabled {
+  background: var(--shelf);
+  color: var(--soft);
+}
+.check {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--soft);
+  padding: 8px 12px 8px 0;
+  border-bottom: 2px solid var(--ink);
+  white-space: nowrap;
+}
+td {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+th:last-child,
+td:last-child {
+  padding-right: 0;
+}
+th:last-child:has(.soft) {
+  text-align: right;
+  padding-right: 12px;
+}
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+.scroll {
+  overflow-x: auto;
+}
+.total td {
+  font-weight: 600;
+  border-bottom: 0;
+  border-top: 2px solid var(--ink);
+}
+
+/* Formulários e filtros: colunas que se acomodam à largura. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+.row.end {
+  justify-content: flex-end;
+}
+.stack {
+  display: grid;
+  gap: 20px;
+}
+.soft {
+  color: var(--soft);
+}
+.bad {
+  color: var(--red);
+}
+.good {
+  color: var(--green);
+}
+.strong {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print,
+  .print * {
+    visibility: visible;
+  }
+  .print {
+    position: fixed;
+    inset: 0 auto auto 0;
+    width: 76mm;
+  }
+}

@@ -1,0 +1,35 @@
+import { defineConfig } from '@playwright/test';
+
+const port = 5198;
+
+/** As telas são servidas pela própria API, como na loja, sobre um PostgreSQL temporário. */
+export default defineConfig({
+  testDir: 'e2e',
+  fullyParallel: true,
+  workers: 4,
+  forbidOnly: !!process.env['CI'],
+  reporter: [['list']],
+  timeout: 45_000,
+  expect: { timeout: 8_000 },
+  use: {
+    baseURL: `http://127.0.0.1:${port}`,
+    // Usa o Edge já instalado no Windows; em outro sistema, defina E2E_BROWSER.
+    channel: process.env['E2E_BROWSER'] ?? 'msedge',
+    locale: 'pt-BR',
+    timezoneId: 'America/Sao_Paulo',
+    viewport: { width: 1280, height: 800 },
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+  },
+  projects: [
+    { name: 'primeiro-acesso', testMatch: 'primeiro-acesso.spec.ts' },
+    { name: 'telas', testIgnore: 'primeiro-acesso.spec.ts', dependencies: ['primeiro-acesso'] },
+  ],
+  webServer: {
+    command: `node e2e/server.mjs ${port}`,
+    url: `http://127.0.0.1:${port}/api/Company`,
+    timeout: 180_000,
+    reuseExistingServer: false,
+    gracefulShutdown: { signal: 'SIGTERM', timeout: 10_000 },
+  },
+});

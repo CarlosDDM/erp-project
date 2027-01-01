@@ -1,0 +1,6 @@
+dist
+node_modules
+.angular
+openapi.json
+src/app/core/api/schema.ts
+package-lock.json
