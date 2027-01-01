@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  afterNextRender,
   effect,
   input,
   output,
@@ -29,34 +30,36 @@ import {
       display: contents;
     }
     dialog {
-      max-width: calc(100vw - 32px);
-      max-height: calc(100dvh - 32px);
+      max-width: calc(100vw - 24px);
+      max-height: calc(100dvh - 24px);
       padding: 0;
       border: 0;
-      border-radius: 6px;
+      border-radius: 10px;
       color: inherit;
-      border-top: 8px solid var(--blue);
     }
     dialog::backdrop {
-      background: rgb(20 35 106 / 0.5);
+      background: rgb(27 33 48 / 0.5);
     }
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      padding: 18px 24px 0;
+      padding: 14px 20px 0;
     }
     div {
-      padding: 18px 24px 24px;
+      padding: 14px 20px 20px;
     }
     .x {
+      flex: none;
       width: 44px;
       height: 44px;
       margin-right: -12px;
       border: 0;
+      border-radius: 6px;
       background: none;
-      font-size: 28px;
+      color: var(--soft);
+      font-size: 26px;
       line-height: 1;
       cursor: pointer;
     }
@@ -72,9 +75,16 @@ export class Dialog {
     effect((cleanup) => {
       const box = this.box().nativeElement;
       box.showModal();
-      // Foca o primeiro campo, e não o botão de fechar.
-      box.querySelector<HTMLElement>('div input, div select, div textarea, div button')?.focus();
       cleanup(() => box.close());
+    });
+
+    // Depois do conteúdo desenhado: foca o que a tela marcou ou o primeiro campo, e não o de fechar.
+    afterNextRender(() => {
+      const box = this.box().nativeElement;
+      (
+        box.querySelector<HTMLElement>('[data-autofocus]') ??
+        box.querySelector<HTMLElement>('div input, div select, div textarea, div button')
+      )?.focus();
     });
   }
 }

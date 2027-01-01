@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { map } from 'rxjs';
 import { Api } from '../../core/api/api';
-import type { ModuleStatus } from '../../core/modules';
+import { pending } from '../../core/modules';
 import { Session } from '../../core/session';
 
 /** Preços que estão abaixo do que o markup pede. */
@@ -15,9 +15,7 @@ export default () =>
       },
     })
     .pipe(
-      map(({ totalCount: n }): ModuleStatus => ({
-        value: String(n),
-        label: n === 1 ? 'preço abaixo do recomendado' : 'preços abaixo do recomendado',
-        alert: n > 0,
-      })),
+      map(({ totalCount }) =>
+        pending(totalCount, 'preço abaixo do recomendado', 'preços abaixo do recomendado'),
+      ),
     );

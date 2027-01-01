@@ -1,13 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 export interface Bar {
   label: string;
   value: number;
   text: string;
   note?: string;
+  color?: string;
+  /** Participação no total, em %: é a largura da barra. */
+  share: number;
 }
 
-/** Comparação em barras horizontais, com o valor escrito em cada linha. */
+/** Comparação em barras horizontais, com o nome e o valor escritos em cada linha. */
 @Component({
   selector: 'ui-bars',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -16,11 +19,13 @@ export interface Bar {
       <li>
         <div class="top">
           <span>{{ b.label }}</span><b>{{ b.text }}</b>
+          @if (b.note) {
+            <small>{{ b.note }}</small>
+          }
         </div>
-        <div class="track"><div [style.width.%]="width(b)"></div></div>
-        @if (b.note) {
-          <small>{{ b.note }}</small>
-        }
+        <div class="track" aria-hidden="true">
+          <div [style.width.%]="b.share" [style.background]="b.color"></div>
+        </div>
       </li>
     }
   </ul>`,
@@ -34,27 +39,35 @@ export interface Bar {
     }
     .top {
       display: flex;
-      justify-content: space-between;
-      gap: 16px;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+    span {
+      flex: 1;
+    }
+    b {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    small {
+      min-width: 48px;
+      color: var(--soft);
+      font-size: 15px;
+      text-align: right;
     }
     .track {
-      height: 12px;
-      background: var(--shelf);
+      height: 6px;
+      border-radius: 3px;
+      background: var(--neutral);
     }
     .track div {
       height: 100%;
-      background: var(--blue);
-    }
-    small {
-      font-size: 14px;
-      color: var(--soft);
+      border-radius: 3px;
+      background: var(--action);
     }
   `,
 })
 export class Bars {
   readonly bars = input.required<Bar[]>();
-  private readonly max = computed(() => Math.max(0, ...this.bars().map((b) => b.value)));
-  protected width(bar: Bar): number {
-    return this.max() > 0 ? Math.max(0, (bar.value / this.max()) * 100) : 0;
-  }
 }

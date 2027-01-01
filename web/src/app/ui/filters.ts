@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-/** Faixa de filtros acima de uma lista, com os campos alinhados pela base. */
+/**
+ * Faixa compacta de filtros. Os campos mostram o nome dentro (primeira opção) e o rótulo fica para a
+ * leitura de tela; use `class="labeled"` quando o rótulo precisa aparecer.
+ */
 @Component({
   selector: 'ui-filters',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -9,12 +12,43 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
     :host {
       display: flex;
       flex-wrap: wrap;
-      align-items: flex-end;
-      gap: 12px 16px;
-      margin-bottom: 20px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
     }
     :host ::ng-deep > form {
       display: contents;
+    }
+    /* Opções longas, como o caminho de uma categoria, não alargam a faixa. */
+    :host ::ng-deep ui-field:not(.labeled) {
+      max-width: 240px;
+    }
+    :host ::ng-deep ui-field:not(.labeled) > label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    :host ::ng-deep ui-field.labeled {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    :host ::ng-deep ui-field.labeled > label {
+      margin: 0;
+      white-space: nowrap;
+    }
+    :host ::ng-deep ui-field.labeled ui-money,
+    :host ::ng-deep ui-field.labeled ui-number {
+      width: 120px;
+    }
+    :host ::ng-deep select {
+      width: auto;
+      max-width: min(240px, 100%);
+      font-weight: 500;
+      border-color: var(--edge);
     }
   `,
 })

@@ -6,7 +6,6 @@ export const pdvModule: AppModule = {
   name: 'PDV',
   description: 'Vender, receber e fechar o caixa',
   icon: 'register',
-  color: '#ffc9c4',
   links: [],
   ownLayout: true,
   load: () => import('./pdv.routes'),

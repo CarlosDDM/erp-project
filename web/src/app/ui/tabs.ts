@@ -23,32 +23,35 @@ export interface Tab {
   styles: `
     :host {
       display: block;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
     }
     div {
       display: flex;
       gap: 4px;
       overflow-x: auto;
-      border-bottom: 2px solid var(--blue);
+      border-bottom: 1px solid var(--line);
     }
     button {
       flex: none;
       min-height: 44px;
-      padding: 8px 16px;
+      padding: 0 14px;
       border: 0;
-      border-radius: 4px 4px 0 0;
+      border-bottom: 3px solid transparent;
       background: none;
-      font: inherit;
-      font-weight: 600;
+      color: var(--soft);
+      font: 500 15px var(--sans);
       cursor: pointer;
     }
     button:hover {
-      background: var(--shelf);
+      color: var(--ink);
     }
-    [aria-selected='true'],
-    [aria-selected='true']:hover {
-      background: var(--blue);
-      color: #fff;
+    button:focus-visible {
+      outline-offset: -3px;
+    }
+    [aria-selected='true'] {
+      border-bottom-color: var(--action);
+      color: var(--action);
+      font-weight: 600;
     }
   `,
 })

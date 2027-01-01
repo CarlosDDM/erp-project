@@ -15,20 +15,28 @@ export interface AppModule {
   name: string;
   description: string;
   icon: IconName;
-  /** Cor da embalagem na tela de módulos. */
-  color: string;
-  links: { path: string; label: string; icon: IconName }[];
+  links: { path: string; label: string }[];
   /** O módulo desenha o próprio cabeçalho e ocupa a tela toda. */
   ownLayout?: boolean;
   load: () => Promise<{ default: Routes }>;
-  /** Consulta o número da tela inicial. Só roda para quem pode abrir o módulo, e pode usar inject(). */
-  status: () => Promise<{ default: () => Observable<ModuleStatus> }>;
+  /**
+   * O que a tela de módulos avisa; nulo quando não há o que fazer. Só roda para quem pode abrir o
+   * módulo, e pode usar inject().
+   */
+  status?: () => Promise<{ default: () => Observable<ModuleStatus | null> }>;
 }
 
-/** Um número que resume o módulo na tela inicial. */
 export interface ModuleStatus {
-  value: string;
+  /** Quantos itens pedem ação. */
+  count?: number;
   label: string;
-  /** Pede atenção: aparece em vermelho. */
-  alert?: boolean;
+  tone: 'bad' | 'good' | 'neutral';
 }
+
+/** "1 produto sem saldo", ou nada quando não há nenhum. */
+export const pending = (
+  count: number,
+  one: string,
+  many: string,
+  tone: ModuleStatus['tone'] = 'bad',
+): ModuleStatus | null => (count ? { count, label: count === 1 ? one : many, tone } : null);

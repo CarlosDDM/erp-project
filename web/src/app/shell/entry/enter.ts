@@ -22,12 +22,9 @@ import { UI } from '../../ui';
   imports: [UI, FormsModule, CompanySelect],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<main>
-    <div class="tag">
-      <i></i>
+    <div class="card">
       <h1>Quem está operando?</h1>
-      <p>Acesso de teste, sem senha. Não use em uma loja de verdade.</p>
-    </div>
-    <div class="form">
+      <p class="soft">Acesso de teste, sem senha. Não use em uma loja de verdade.</p>
       <ui-load [of]="companies">
         @if (companies.data()?.length && users.data()?.length) {
           <form class="stack" (ngSubmit)="enter()">
@@ -57,7 +54,7 @@ import { UI } from '../../ui';
             <ui-field label="Seu nome"
               ><input name="name" maxlength="100" [(ngModel)]="name"
             /></ui-field>
-            <ui-field label="Usuário"
+            <ui-field label="Login"
               ><input name="login" maxlength="50" autocomplete="username" [(ngModel)]="login"
             /></ui-field>
             <ui-field label="Senha" hint="Pelo menos 8 caracteres."
@@ -83,59 +80,23 @@ import { UI } from '../../ui';
   </main>`,
   styles: `
     main {
+      display: grid;
+      place-items: center;
       min-height: 100%;
+      padding: 24px 16px;
+      background: var(--bg);
+    }
+    .card {
       display: grid;
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 12px;
+      width: min(440px, 100%);
+      padding: 28px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
     }
-    .tag {
-      position: relative;
-      display: grid;
-      align-content: center;
-      gap: 16px;
-      padding: 48px 48px 48px 15%;
-      background: var(--tag);
-      clip-path: polygon(0 0, calc(100% - 90px) 0, 100% 50%, calc(100% - 90px) 100%, 0 100%);
-    }
-    .tag i {
-      position: absolute;
-      top: calc(50% - 15px);
-      right: 44px;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: #fff;
-    }
-    .tag h1 {
-      font-size: clamp(40px, 5.5vw, 72px);
-      max-width: 8ch;
-    }
-    .tag p {
-      max-width: 32ch;
-      font-size: 18px;
-    }
-    .form {
-      align-self: center;
-      width: min(420px, 100%);
-      margin: auto;
-      padding: 32px 24px;
-    }
-    @media (max-width: 760px) {
-      main {
-        grid-template-columns: 1fr;
-      }
-      .tag {
-        padding: 32px 24px 64px;
-        clip-path: polygon(0 0, 100% 0, 100% calc(100% - 36px), 50% 100%, 0 calc(100% - 36px));
-      }
-      .tag i {
-        display: none;
-      }
-      .tag h1 {
-        max-width: none;
-      }
-      .form {
-        align-self: start;
-      }
+    h2 {
+      font-size: 17px;
     }
   `,
 })

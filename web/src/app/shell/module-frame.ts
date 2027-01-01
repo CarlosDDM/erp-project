@@ -1,160 +1,222 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  effect,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { mediaQuery } from '../core/media';
 import type { AppModule } from '../core/modules';
+import { PageTitle } from '../core/page-title';
 import { Session } from '../core/session';
 import { Icon } from '../ui/icon';
 
-/** Moldura dos módulos administrativos: o menu mostra só as telas do módulo aberto. */
+/**
+ * Moldura dos módulos administrativos: o menu mostra só as telas do módulo aberto e o caminho de volta.
+ * No celular o menu abre por botão, em uma janela que prende o foco e fecha com Esc.
+ */
 @Component({
   selector: 'app-module-frame',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon],
+  imports: [NgTemplateOutlet, RouterOutlet, RouterLink, RouterLinkActive, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<aside [class.open]="menu()">
-      <div class="who">
-        <strong>{{ module().name }}</strong><span
-          >{{ session.operator()?.companyName }}, {{ session.operator()?.userName }}</span
-        ><button
-          type="button"
-          class="toggle"
-          [attr.aria-expanded]="menu()"
-          (click)="menu.set(!menu())"
-        >
-          Menu
-        </button>
-      </div>
+  template: `<ng-template #menu>
+      <a class="back" routerLink="/inicio"><ui-icon name="back" />Todos os módulos</a>
+      <p class="name"><ui-icon [name]="module().icon" />{{ module().name }}</p>
       <nav [attr.aria-label]="module().name">
-        @for (l of module().links; track l.path) {
-          <a
-            [routerLink]="l.path ? ['/', module().path, l.path] : ['/', module().path]"
-            routerLinkActive="on"
-            [routerLinkActiveOptions]="{ exact: l.path === '' }"
-            (click)="menu.set(false)"
-            ><ui-icon [name]="l.icon" />{{ l.label }}</a
-          >
-        }
-        <div class="foot">
-          <a routerLink="/inicio"><ui-icon name="category" />Todos os módulos</a
-          ><button type="button" (click)="leave()"><ui-icon name="leave" />Trocar operador</button>
-        </div>
+        <ul>
+          @for (l of module().links; track l.path) {
+            <li>
+              <a
+                class="link"
+                [routerLink]="l.path ? ['/', module().path, l.path] : ['/', module().path]"
+                routerLinkActive="on"
+                ariaCurrentWhenActive="page"
+                [routerLinkActiveOptions]="
+                  l.path === ''
+                    ? {
+                        paths: 'exact',
+                        queryParams: 'ignored',
+                        matrixParams: 'ignored',
+                        fragment: 'ignored',
+                      }
+                    : { exact: false }
+                "
+                (click)="open.set(false)"
+                >{{ l.label }}</a
+              >
+            </li>
+          }
+        </ul>
       </nav>
-    </aside>
+      <div class="foot">
+        <strong>{{ session.operator()?.userName }}</strong>
+        <span class="soft">{{ session.operator()?.companyName }}</span>
+      </div>
+    </ng-template>
+
+    @if (narrow()) {
+      <header class="bar">
+        <button
+          type="button"
+          class="burger"
+          aria-label="Menu"
+          aria-haspopup="dialog"
+          [attr.aria-expanded]="open()"
+          (click)="open.set(true)"
+        >
+          <ui-icon name="menu" />
+        </button>
+        <span aria-hidden="true">{{ title.text() || module().name }}</span>
+      </header>
+      <dialog
+        #drawer
+        class="side"
+        aria-label="Menu"
+        (close)="open.set(false)"
+        (click)="backdrop($event)"
+        (keydown)="trap($event)"
+      >
+        @if (open()) {
+          <ng-container *ngTemplateOutlet="menu" />
+        }
+      </dialog>
+    } @else {
+      <aside class="side"><ng-container *ngTemplateOutlet="menu" /></aside>
+    }
     <main>
       <div><router-outlet /></div>
     </main>`,
   styles: `
     :host {
       display: grid;
-      grid-template-columns: 236px minmax(0, 1fr);
+      grid-template-columns: 220px minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
       height: 100%;
     }
-    aside {
+    .side {
       display: flex;
       flex-direction: column;
-      background: var(--blue);
-      color: #fff;
+      gap: 4px;
+      padding: 16px 12px;
+      background: var(--bg);
       overflow: auto;
     }
-    aside :focus-visible {
-      outline-color: var(--tag);
-      outline-offset: -4px;
+    aside {
+      border-right: 1px solid var(--line);
     }
-    .who {
+    ul {
       display: grid;
-      padding: 22px 20px 18px;
+      gap: 4px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
     }
-    .who strong {
-      font: 700 32px/1.1 var(--display);
-    }
-    .who span {
-      color: #ccd4ff;
-      font-size: 15px;
-    }
-    nav {
+    .back,
+    .link {
       display: flex;
-      flex: 1;
-      flex-direction: column;
-      gap: 2px;
-      padding-bottom: 14px;
+      flex: none;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      padding: 0 10px;
+      border-radius: 6px;
+      color: #3b4454;
+      font-weight: 500;
     }
-    nav a,
-    nav button {
+    .back {
+      margin-bottom: 12px;
+    }
+    .name {
       display: flex;
       align-items: center;
-      gap: 12px;
-      width: calc(100% - 12px);
-      min-height: 44px;
-      padding: 4px 20px;
-      border: 0;
-      background: none;
-      color: inherit;
-      font:
-        500 16px Barlow,
-        sans-serif;
-      text-align: left;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    nav a:hover,
-    nav button:hover {
-      background: var(--blue-deep);
-    }
-    nav .on,
-    nav .on:hover {
-      background: var(--tag);
-      color: var(--ink);
+      gap: 10px;
+      padding: 0 10px 12px;
+      font-size: 19px;
       font-weight: 600;
-      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%);
+    }
+    .name ui-icon {
+      color: var(--action);
+    }
+    .back:hover,
+    .link:hover {
+      background: var(--neutral);
+    }
+    .link.on {
+      background: var(--tint);
+      color: var(--action);
+      font-weight: 600;
     }
     .foot {
+      display: grid;
       margin-top: auto;
-      padding-top: 12px;
-      border-top: 1px solid #4a5cb8;
+      padding: 16px 10px 4px;
     }
-    .toggle {
-      display: none;
+    .foot strong {
+      font-weight: 500;
+    }
+    .foot span {
+      font-size: 14px;
     }
     main {
-      background: var(--shelf);
       overflow: auto;
     }
     main > div {
-      max-width: 1400px;
-      padding: 28px clamp(16px, 2.6vw, 36px) 64px;
+      max-width: 1320px;
+      padding: 28px 32px 48px;
+    }
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 56px;
+      padding: 0 8px;
+      border-bottom: 1px solid var(--line);
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .burger {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 6px;
+      background: none;
+      color: inherit;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    dialog {
+      width: min(280px, 86vw);
+      max-width: none;
+      height: 100%;
+      max-height: none;
+      margin: 0;
+      border: 0;
+    }
+    dialog:not([open]) {
+      display: none;
+    }
+    dialog::backdrop {
+      background: rgb(27 33 48 / 0.5);
     }
     @media (max-width: 860px) {
       :host {
         grid-template-columns: 1fr;
         grid-template-rows: auto minmax(0, 1fr);
       }
-      .who {
-        grid-template-columns: 1fr auto;
-        padding: 10px 16px;
+      main > div {
+        padding: 12px 16px 40px;
       }
-      .who strong {
-        font-size: 24px;
-      }
-      .who span {
-        grid-row: 2;
-      }
-      .toggle {
-        display: block;
-        grid-row: 1 / 3;
-        grid-column: 2;
+      .back,
+      .link {
         min-height: 44px;
-        padding: 0 18px;
-        border: 2px solid #fff;
-        border-radius: 4px;
-        background: none;
-        color: #fff;
-        font:
-          600 16px Barlow,
-          sans-serif;
-      }
-      nav {
-        display: none;
-      }
-      .open nav {
-        display: flex;
       }
     }
   `,
@@ -164,9 +226,34 @@ export class ModuleFrame {
   readonly module = input.required<AppModule>();
   private readonly router = inject(Router);
   protected readonly session = inject(Session);
-  protected readonly menu = signal(false);
-  protected leave(): void {
-    this.session.leave();
-    void this.router.navigateByUrl('/entrar');
+  protected readonly title = inject(PageTitle);
+  protected readonly narrow = mediaQuery('(max-width: 860px)');
+  protected readonly open = signal(false);
+  private readonly drawer = viewChild<ElementRef<HTMLDialogElement>>('drawer');
+
+  constructor() {
+    effect(() => {
+      const drawer = this.drawer()?.nativeElement;
+      const open = this.open();
+      if (!drawer || drawer.open === open) return;
+      if (open) drawer.showModal();
+      else drawer.close();
+    });
+    // Trocar de tela fecha o menu.
+    this.router.events.pipe(takeUntilDestroyed()).subscribe(() => this.open.set(false));
+  }
+
+  protected backdrop(event: MouseEvent): void {
+    if (event.target === event.currentTarget) this.open.set(false);
+  }
+
+  /** O Tab dá a volta dentro do menu em vez de ir para a barra do navegador. */
+  protected trap(event: KeyboardEvent): void {
+    if (event.key !== 'Tab') return;
+    const items = [...this.drawer()!.nativeElement.querySelectorAll<HTMLElement>('a, button')];
+    const edge = event.shiftKey ? items[0] : items.at(-1);
+    if (document.activeElement !== edge) return;
+    event.preventDefault();
+    (event.shiftKey ? items.at(-1) : items[0])?.focus();
   }
 }

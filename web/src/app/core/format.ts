@@ -42,7 +42,7 @@ const labels: Record<string, string> = {
   CreditCard: 'Cartão de crédito',
   DebitCard: 'Cartão de débito',
   Pending: 'Pendente',
-  Approved: 'Aprovada',
+  Approved: 'Paga',
   Canceled: 'Cancelada',
   Sent: 'Enviada',
   Received: 'Recebida',

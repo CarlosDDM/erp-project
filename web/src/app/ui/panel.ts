@@ -1,6 +1,9 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@angular/core';
 
-/** Uma parte da tela sobre o fundo cinza. Botões e filtros do título usam o atributo `actions`. */
+/**
+ * Uma parte da tela. Com título (ou `box`) ganha contorno; sem isso só agrupa, porque as tabelas já têm
+ * o seu. Botões e filtros do título usam o atributo `actions`.
+ */
 @Component({
   selector: 'ui-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -11,12 +14,16 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       </header>
     }
     <ng-content />`,
+  host: { '[class.card]': 'title() || box()' },
   styles: `
     :host {
       display: block;
-      padding: 22px 24px;
-      background: var(--paper);
-      border-radius: 4px;
+    }
+    :host(.card) {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
     }
     header {
       display: flex;
@@ -24,10 +31,13 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+    }
+    h2 {
+      font-size: 17px;
     }
     @media (max-width: 600px) {
-      :host {
+      :host(.card) {
         padding: 16px;
       }
     }
@@ -35,4 +45,5 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 })
 export class Panel {
   readonly title = input<string>();
+  readonly box = input(false, { transform: booleanAttribute });
 }

@@ -3,28 +3,21 @@ import type { IconName } from '../core/icon-name';
 
 /** Traços em uma grade de 24, todos com a mesma espessura. */
 const paths: Record<IconName, string> = {
-  home: 'M3 11 12 4l9 7M6 9.5V20h12V9.5M10 20v-6h4v6',
-  sale: 'M4 5h2l2.2 10.5h10L20.5 8H7M9.5 20h.01M17 20h.01',
-  return: 'M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2',
-  register: 'M4 11h16v9H4zM7 11V5h7v6M17 11V8M8 15h8',
-  report: 'M4 20h16M7 20v-7M12 20V6M17 20v-10',
-  product: 'M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9',
-  category: 'M4 5h7v6H4zM13 13h7v6h-7zM7.500 11v5H13',
-  price: 'M10 4h10v10l-9 8-9-9zM15.500 8.500h.01',
+  sales: 'M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01',
+  catalog: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
   stock: 'M3 20V9l9-5 9 5v11M7 20v-8h10v8M7 16h10',
-  purchase: 'M3 7h11v10H3zM14 10h4l3 3v4h-7M7 19.500h.01M17 19.500h.01',
-  transfer: 'M4 8h14l-3-3M20 16H6l3 3',
-  supplier: 'M4 20V9l6 4V9l6 4V5h4v15zM8 17h.01M12 17h.01M16 17h.01',
-  store: 'M4 10v10h16V10M3 10l2-6h14l2 6zM10 20v-6h4v6',
-  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.500-6 8-6s8 2 8 6',
-  role: 'M8 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 11h9M18 11v4',
-  leave: 'M14 4H5v16h9M10 12h11M17 8l4 4-4 4',
-  barcode: 'M4 6v12M7 6v12M10.500 6v12M13 6v12M17 6v12M20 6v12',
+  management: 'M4 20h16M7 20v-7M12 20V5M17 20v-10',
+  registry:
+    'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5c1.9.9 3 2.9 3 5.5',
+  register: 'M4 13h16v7H4zM7 13V7h10v6M9 4h6M8 16.5h8',
+  store: 'M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M16 16l5 5',
+  lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+  back: 'M15 6l-6 6 6 6',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  barcode: 'M4 6v12M8 6v12M11 6v12M15 6v12M18 6v12M20.5 6v12',
   add: 'M12 5v14M5 12h14',
   remove: 'M5 12h14',
-  close: 'M6 6l12 12M18 6 6 18',
-  money: 'M3 7h18v10H3zM12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
-  pause: 'M9 6v12M15 6v12',
 };
 
 /** Sempre ao lado de um texto ou de um botão com nome, por isso fica fora da leitura de tela. */
@@ -38,11 +31,11 @@ const paths: Record<IconName, string> = {
       flex: none;
     }
     svg {
-      width: 1.4em;
-      height: 1.4em;
+      width: 1.33em;
+      height: 1.33em;
       fill: none;
       stroke: currentColor;
-      stroke-width: 2;
+      stroke-width: 1.8;
       stroke-linecap: round;
       stroke-linejoin: round;
     }

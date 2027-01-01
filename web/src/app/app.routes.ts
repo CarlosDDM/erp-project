@@ -12,8 +12,8 @@ const entered: CanMatchFn = () =>
   inject(Session).operator() !== null || inject(Router).parseUrl('/entrar');
 
 /**
- * Sem permissão a rota não existe: o endereço digitado cai na tela de módulos, igual a um endereço
- * inventado, e o código do módulo nem é baixado.
+ * Sem permissão a rota não existe: o endereço digitado cai na tela de módulos, igual a um endereço inventado,
+ * e o código do módulo nem é baixado.
  */
 export const moduleRoute = (module: AppModule): Route => ({
   path: module.path,

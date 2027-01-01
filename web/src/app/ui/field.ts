@@ -26,7 +26,7 @@ let next = 1;
     label {
       display: block;
       margin-bottom: 4px;
-      font-weight: 600;
+      font-weight: 500;
     }
     small {
       display: block;

@@ -12,7 +12,7 @@ import { load } from '../core/load';
 import type { AppModule } from '../core/modules';
 import { Icon } from '../ui/icon';
 
-/** Um módulo na prateleira. O número vem do próprio módulo; se falhar, a caixa continua abrindo. */
+/** Um módulo na tela inicial. O aviso vem do próprio módulo; se falhar, o bloco continua abrindo. */
 @Component({
   selector: 'app-module-tile',
   imports: [RouterLink, Icon],
@@ -20,104 +20,98 @@ import { Icon } from '../ui/icon';
   template: `<a
     [routerLink]="'/' + module().path"
     [attr.aria-labelledby]="'nome-' + module().id"
-    [attr.aria-describedby]="'dado-' + module().id"
-    ><span class="box" [style.background]="module().color"
-      ><span class="what"><ui-icon [name]="module().icon" />{{ module().description }}</span>
-      <span class="status" [id]="'dado-' + module().id" [class.alert]="status.data()?.alert">
-        @if (status.data(); as s) {
-          <strong>{{ s.value }}</strong><span>{{ s.label }}</span>
+    [attr.aria-describedby]="'texto-' + module().id + ' aviso-' + module().id"
+    ><span class="head"
+      ><span class="mark"><ui-icon [name]="module().icon" /></span
+      ><strong [id]="'nome-' + module().id">{{ module().name }}</strong></span
+    ><span class="what" [id]="'texto-' + module().id">{{ module().description }}</span
+    ><span
+      class="status"
+      [id]="'aviso-' + module().id"
+      [class]="'status ' + (status.data()?.tone ?? '')"
+    >
+      @if (status.data(); as s) {
+        @if (s.count) {
+          <b>{{ s.count }}</b>
         }
-      </span></span
-    ><span class="rail"
-      ><b [id]="'nome-' + module().id">{{ module().name }}</b></span
-    ></a
+        <span>{{ s.label }}</span>
+      }
+    </span></a
   >`,
   styles: `
-    a {
+    :host {
       display: grid;
-      align-items: end;
-      color: inherit;
-      text-decoration: none;
     }
-    .box {
+    a {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-      height: 220px;
-      margin: 0 24px;
-      padding: 20px 22px 18px;
-      border-radius: 6px 6px 0 0;
-      transition: transform 0.14s;
+      min-height: 190px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--ink);
     }
-    .what {
+    a:hover {
+      border-color: var(--action);
+      color: var(--ink);
+    }
+    .head {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       gap: 12px;
-      line-height: 1.3;
-      font-weight: 500;
     }
-    .what ui-icon {
-      margin-top: -3px;
-      font-size: 24px;
-      color: var(--blue);
-    }
-    .status {
+    .mark {
       display: grid;
-      min-height: 84px;
-      align-content: end;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: var(--tint);
+      color: var(--action);
+      font-size: 18px;
     }
     strong {
-      font: 700 clamp(46px, 5vw, 64px)/0.95 var(--display);
-      color: var(--blue);
-    }
-    .status span {
+      font-size: 22px;
       font-weight: 600;
     }
-    .alert strong {
-      color: var(--red);
+    .what {
+      margin-top: 12px;
+      color: var(--soft);
     }
-    a:hover .box,
-    a:focus-visible .box {
-      transform: translateY(-8px);
-    }
-    .rail {
-      display: block;
-      height: 54px;
-      text-align: center;
-      background: linear-gradient(var(--steel) 0 12px, transparent 12px);
+    .status {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-height: 35px;
+      margin-top: auto;
+      padding-top: 14px;
+      font-weight: 500;
     }
     b {
-      display: inline-block;
-      padding: 7px 24px 6px;
-      background: var(--tag);
-      font: 700 30px/1.1 var(--display);
+      font-size: 24px;
+      font-weight: 600;
     }
-    @media (max-width: 820px) {
-      .box {
-        height: 196px;
-        margin: 0 8px;
-        padding: 14px;
+    .bad {
+      color: var(--red);
+    }
+    .good {
+      color: var(--green);
+    }
+    @media (max-width: 600px) {
+      a {
+        min-height: 0;
+        padding: 16px;
       }
       .what {
-        font-size: 15px;
-      }
-      .what ui-icon {
-        display: none;
+        margin-top: 8px;
       }
       .status {
-        min-height: 76px;
+        min-height: 0;
+        padding-top: 8px;
       }
-      .status span {
-        font-size: 15px;
-        line-height: 1.25;
-      }
-      strong {
-        font-size: 42px;
-      }
-      b {
-        padding: 6px 14px 5px;
-        font-size: 24px;
+      .status:empty {
+        display: none;
       }
     }
   `,
@@ -126,9 +120,9 @@ export class ModuleTile {
   readonly module = input.required<AppModule>();
   private readonly injector = inject(EnvironmentInjector);
   protected readonly status = load(
-    () => this.module(),
+    () => (this.module().status ? this.module() : undefined),
     (module) =>
-      from(module.status()).pipe(
+      from(module.status!()).pipe(
         switchMap((file) => runInInjectionContext(this.injector, file.default)),
       ),
   );

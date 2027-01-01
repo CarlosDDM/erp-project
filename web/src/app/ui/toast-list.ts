@@ -27,7 +27,7 @@ import { Toasts } from '../core/toasts';
       gap: 12px;
       margin-top: 8px;
       padding: 6px 6px 6px 16px;
-      border-radius: 4px;
+      border-radius: 8px;
       background: var(--ink);
       color: #fff;
       font-weight: 500;
@@ -44,7 +44,7 @@ import { Toasts } from '../core/toasts';
       border: 0;
       background: none;
       color: inherit;
-      font-size: 24px;
+      font-size: 22px;
       cursor: pointer;
     }
   `,

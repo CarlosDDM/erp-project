@@ -1,46 +1,68 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  booleanAttribute,
+  computed,
+  input,
+} from '@angular/core';
 import { labelOf } from '../core/format';
+import { Icon } from './icon';
 
 const tones: Record<string, string> = {
+  Pending: 'info',
+  Sent: 'info',
+  Open: 'info',
+  Canceled: 'bad',
   Approved: 'good',
   Received: 'good',
-  Open: 'good',
-  Pending: 'wait',
-  Sent: 'wait',
-  Canceled: 'off',
-  Closed: 'off',
-  Desabilitado: 'off',
 };
 
+/** Selo curto. Sempre com texto: a cor nunca diz sozinha. */
 @Component({
   selector: 'ui-badge',
+  imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: '{{ text() }}',
-  host: { '[class]': 'tone()' },
+  template: `@if (lock()) {
+      <ui-icon name="lock" />
+    }
+    {{ text() ?? label() }}`,
+  host: { '[class]': 'tone() ?? auto()' },
   styles: `
     :host {
-      display: inline-block;
-      padding: 2px 10px;
-      border: 1px solid currentColor;
-      border-radius: 3px;
-      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 24px;
+      padding: 1px 8px;
+      border-radius: 4px;
+      background: var(--neutral);
+      color: var(--soft);
+      font-size: 13px;
       font-weight: 600;
+      line-height: 1.3;
       white-space: nowrap;
+    }
+    :host(.bad) {
+      background: var(--red-tint);
+      color: var(--red);
+    }
+    :host(.info) {
+      background: var(--tint);
+      color: var(--action);
     }
     :host(.good) {
       color: var(--green);
     }
-    :host(.wait) {
-      background: var(--tag);
-      border-color: var(--tag);
-    }
-    :host(.off) {
-      color: var(--soft);
+    ui-icon {
+      font-size: 10px;
     }
   `,
 })
 export class Badge {
-  readonly value = input.required<string>();
-  protected readonly text = computed(() => labelOf(this.value()));
-  protected readonly tone = computed(() => tones[this.value()] ?? '');
+  readonly value = input('');
+  readonly text = input<string>();
+  readonly tone = input<'bad' | 'info' | 'good' | 'neutral'>();
+  readonly lock = input(false, { transform: booleanAttribute });
+  protected readonly label = computed(() => labelOf(this.value()));
+  protected readonly auto = computed(() => tones[this.value()] ?? 'neutral');
 }

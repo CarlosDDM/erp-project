@@ -9,10 +9,11 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     :host {
       display: grid;
       justify-items: start;
-      gap: 14px;
-      padding: 28px 24px;
-      background: var(--shelf);
-      border-radius: 4px;
+      gap: 12px;
+      padding: 24px;
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--soft);
     }
   `,
 })

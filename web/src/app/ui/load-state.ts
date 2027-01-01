@@ -29,8 +29,9 @@ import { Button } from './button';
       align-items: center;
       gap: 16px;
       padding: 16px;
-      border: 2px solid var(--red);
-      border-radius: 4px;
+      border: 1px solid var(--red);
+      border-radius: 8px;
+      background: var(--red-tint);
     }
   `,
 })

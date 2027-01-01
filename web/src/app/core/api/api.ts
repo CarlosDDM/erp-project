@@ -39,12 +39,13 @@ export class ApiError extends Error {
     readonly status: number,
     message: string,
     readonly details: string[] = [],
+    readonly traceId?: string,
   ) {
     super(message);
   }
 
   static from(error: HttpErrorResponse): ApiError {
-    const body = error.error as { message?: unknown; errors?: unknown } | null;
+    const body = error.error as { message?: unknown; errors?: unknown; traceId?: unknown } | null;
 
     if (error.status === 0 || [502, 503, 504].includes(error.status))
       return new ApiError(
@@ -58,12 +59,15 @@ export class ApiError extends Error {
       error.status,
       message,
       Array.isArray(body?.errors) ? body.errors.map(String) : [],
+      typeof body?.traceId === 'string' ? body.traceId : undefined,
     );
   }
 
   /** Os detalhes dizem o que corrigir; sem eles vale a mensagem geral. */
   get text(): string {
-    return this.details.length ? this.details.join(' ') : this.message;
+    const text = this.details.length ? this.details.join(' ') : this.message;
+    // O código da API localiza o erro inesperado no log.
+    return this.traceId ? `${text} Código para o suporte: ${this.traceId}` : text;
   }
 }
 

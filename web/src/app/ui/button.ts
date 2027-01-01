@@ -14,38 +14,37 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      min-height: 44px;
-      padding: 8px 18px;
-      border: 2px solid var(--blue);
-      border-radius: 4px;
-      background: var(--blue);
+      gap: 8px;
+      min-height: 40px;
+      padding: 6px 16px;
+      border: 1px solid var(--action);
+      border-radius: 6px;
+      background: var(--action);
       color: #fff;
-      font:
-        600 16px/1.2 Barlow,
-        Arial,
-        sans-serif;
+      font: 600 15px/1.2 var(--sans);
       text-decoration: none;
       cursor: pointer;
       white-space: nowrap;
     }
     :host(:hover) {
-      background: var(--blue-deep);
+      background: var(--action-deep);
+      color: #fff;
     }
     :host(.secondary) {
-      background: transparent;
-      color: var(--blue);
+      background: var(--surface);
+      border-color: var(--edge);
+      color: var(--ink);
+      font-weight: 500;
     }
     :host(.secondary:hover),
     :host(.quiet:hover) {
-      background: var(--shelf);
+      background: var(--bg);
     }
     :host(.quiet) {
       background: transparent;
-      color: var(--blue);
+      color: var(--action);
       border-color: transparent;
-      text-decoration: underline;
-      text-underline-offset: 4px;
+      font-weight: 500;
       padding-inline: 10px;
     }
     :host(.danger) {
@@ -53,7 +52,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       border-color: var(--red);
     }
     :host(.danger:hover) {
-      background: #960c22;
+      background: #8f1426;
     }
     :host(:disabled),
     :host([aria-busy='true']) {
@@ -62,6 +61,11 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     }
     :host([aria-busy='true']) {
       pointer-events: none;
+    }
+    @media (pointer: coarse), (max-width: 600px) {
+      :host {
+        min-height: 44px;
+      }
     }
   `,
 })

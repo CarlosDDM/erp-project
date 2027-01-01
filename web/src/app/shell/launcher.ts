@@ -5,21 +5,19 @@ import { UI } from '../ui';
 import { ModuleTile } from './module-tile';
 import { AvailableModules } from './modules';
 
-/** Os módulos do sistema como produtos em uma prateleira. Mostra só os que a pessoa pode abrir. */
+/** Tela de módulos: um bloco clicável para cada um que a pessoa pode abrir. */
 @Component({
   selector: 'app-launcher',
   imports: [UI, ModuleTile],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<header>
-      <div>
-        <strong>{{ session.operator()?.companyName }}</strong><span>{{
-          session.operator()?.userName
-        }}</span>
-      </div>
-      <button type="button" (click)="leave()"><ui-icon name="leave" />Trocar operador</button>
+      <span class="mark"><ui-icon name="store" /></span>
+      <strong>{{ session.operator()?.companyName }}</strong>
+      <span class="soft who">{{ session.operator()?.userName }}</span>
+      <button type="button" (click)="leave()">Trocar operador</button>
     </header>
     <main>
-      <h1>O que você vai fazer?</h1>
+      <h1>Módulos</h1>
       @if (modules.list().length) {
         <nav aria-label="Módulos">
           @for (m of modules.list(); track m.id) {
@@ -36,73 +34,75 @@ import { AvailableModules } from './modules';
     :host {
       display: grid;
       grid-template-rows: auto 1fr;
+      grid-template-columns: minmax(0, 1fr);
       height: 100%;
-      background: var(--shelf);
       overflow: auto;
+      background: var(--bg);
     }
     header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 10px max(5vw, 20px);
-      background: var(--blue);
-      color: #fff;
+      gap: 8px 16px;
+      min-height: 60px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
     }
-    header div {
+    .mark {
       display: grid;
-      line-height: 1.2;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: var(--action);
+      color: #fff;
     }
     strong {
-      font: 700 22px/1.1 var(--display);
+      font-size: 17px;
+      font-weight: 600;
     }
-    header div span {
-      color: #ccd4ff;
+    .who {
+      margin-left: auto;
     }
     button {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 48px;
+      min-height: 44px;
+      padding: 0;
       border: 0;
       background: none;
-      color: #fff;
-      font:
-        500 16px Barlow,
-        sans-serif;
+      color: var(--action);
+      font: 500 15px var(--sans);
       cursor: pointer;
     }
-    button:hover {
-      text-decoration: underline;
-    }
-    header :focus-visible {
-      outline-color: var(--tag);
-    }
     main {
-      align-self: center;
-      width: min(1240px, 100%);
+      width: min(1160px, 100%);
       margin: 0 auto;
-      padding: 28px max(3vw, 20px) 48px;
+      padding: 40px 24px;
     }
     h1 {
-      margin: 0 24px 18px;
-      font-size: clamp(36px, 4.6vw, 54px);
+      margin-bottom: 20px;
     }
     nav {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      row-gap: 22px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 16px;
     }
-    @media (max-width: 820px) {
-      main {
-        align-self: start;
-        padding-inline: 12px;
+    @media (max-width: 600px) {
+      header {
+        gap: 0 10px;
+        padding: 0 16px;
       }
-      h1 {
-        margin-inline: 8px;
+      .who {
+        display: none;
+      }
+      button {
+        margin-left: auto;
+      }
+      main {
+        padding: 20px 16px;
       }
       nav {
-        grid-template-columns: 1fr 1fr;
+        gap: 10px;
       }
     }
   `,

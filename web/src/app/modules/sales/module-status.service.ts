@@ -1,24 +1,23 @@
 import { inject } from '@angular/core';
 import { map } from 'rxjs';
 import { Api } from '../../core/api/api';
-import { lastDays, toInstants } from '../../core/dates';
-import type { ModuleStatus } from '../../core/modules';
+import { pending } from '../../core/modules';
 import { Session } from '../../core/session';
 
-/** Vendas pagas hoje na loja. */
+/** Devoluções esperando aprovação na loja. */
 export default () =>
   inject(Api)
-    .get('/api/Order', {
-      query: {
-        CompanyId: inject(Session).current.companyId,
-        Status: 'Approved',
-        PageSize: 1,
-        ...toInstants(lastDays(1)),
-      },
+    .get('/api/Devolution', {
+      query: { CompanyId: inject(Session).current.companyId, OnlyPending: true, PageSize: 1 },
     })
     .pipe(
-      map(({ totalCount: n }): ModuleStatus => ({
-        value: String(n),
-        label: n === 1 ? 'venda hoje' : 'vendas hoje',
-      })),
+      map(({ items, totalCount }) =>
+        pending(
+          // A API antiga ignora o filtro: sem a confirmação no item, não afirma nada.
+          items[0]?.hasPendingItems ? totalCount : 0,
+          'devolução para aprovar',
+          'devoluções para aprovar',
+          'neutral',
+        ),
+      ),
     );

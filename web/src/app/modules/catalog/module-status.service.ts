@@ -1,15 +1,22 @@
 import { inject } from '@angular/core';
 import { map } from 'rxjs';
 import { Api } from '../../core/api/api';
-import type { ModuleStatus } from '../../core/modules';
+import { pending } from '../../core/modules';
+import { Session } from '../../core/session';
 
-/** Tamanho do catálogo. */
+/** Produtos que o PDV não consegue vender por falta de preço. */
 export default () =>
   inject(Api)
-    .get('/api/Product', { query: { PageSize: 1 } })
+    .get('/api/Product', {
+      query: { CompanyId: inject(Session).current.companyId, WithoutPrice: true, PageSize: 1 },
+    })
     .pipe(
-      map(({ totalCount: n }): ModuleStatus => ({
-        value: String(n),
-        label: n === 1 ? 'produto cadastrado' : 'produtos cadastrados',
-      })),
+      map(({ items, totalCount }) =>
+        pending(
+          // A API antiga ignora o filtro e devolve um produto com preço.
+          items[0] && !items[0].currentPrice ? totalCount : 0,
+          'produto sem preço',
+          'produtos sem preço',
+        ),
+      ),
     );
