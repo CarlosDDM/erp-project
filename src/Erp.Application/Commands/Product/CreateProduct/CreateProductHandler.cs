@@ -59,7 +59,15 @@ public sealed class CreateProductHandler : IRequestHandler<CreateProductCommand,
             product.SetCategory(category.Value);
         }
 
-        await _repository.AddAsync(product, ct);
+        try
+        {
+            await _repository.AddAsync(product, ct);
+        }
+        catch (DuplicateRecordException)
+        {
+            _logger.LogWarning("O código de barras {Barcode} já existe.", command.Barcode);
+            return Result<ProductResponse>.Fail("O código de barras já existe.", ErrorType.Conflict);
+        }
 
         _logger.LogInformation("Product criado com sucesso. Id: {ProductId}", product.Id);
 

@@ -1,6 +1,7 @@
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Erp.Api.Responses;
 using Erp.Domain.Common;
 
 namespace Erp.Api.Controllers;
@@ -8,6 +9,9 @@ namespace Erp.Api.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Produces("application/json")]
+[ProducesResponseType<ErrorResponse>(StatusCodes.Status400BadRequest)]
+[ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]
+[ProducesResponseType<ErrorResponse>(StatusCodes.Status500InternalServerError)]
 public abstract class ApiControllerBase : ControllerBase
 {
     private readonly IMediator _mediator;
@@ -56,12 +60,7 @@ public abstract class ApiControllerBase : ControllerBase
         if (validation.IsValid)
             return null;
 
-        return BadRequest(new
-        {
-            status = StatusCodes.Status400BadRequest,
-            message = "Falha na validação dos dados.",
-            errors = validation.Errors.Select(e => e.ErrorMessage)
-        });
+        return BadRequest(ErrorResponse.Validation(validation.Errors.Select(e => e.ErrorMessage)));
     }
 
     private ObjectResult Failure(Result result)
@@ -73,6 +72,6 @@ public abstract class ApiControllerBase : ControllerBase
             _ => StatusCodes.Status400BadRequest
         };
 
-        return StatusCode(status, new { status, message = result.Error });
+        return StatusCode(status, new ErrorResponse(status, result.Error));
     }
 }

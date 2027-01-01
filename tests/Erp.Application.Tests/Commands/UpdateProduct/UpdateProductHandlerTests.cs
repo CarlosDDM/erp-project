@@ -3,6 +3,7 @@ using NSubstitute;
 using Erp.Application.Commands.Product.UpdateProduct;
 using Erp.Application.Interfaces;
 using Erp.Application.Tests.Factories;
+using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Enums;
 using Erp.Domain.Interfaces;
@@ -252,5 +253,22 @@ public sealed class UpdateProductHandlerTests
         await _repository
             .DidNotReceive()
             .UpdateAsync(Arg.Any<Product>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_BarcodeGravadoPorOutroCadastroSimultaneo_DeveRetornarConflict()
+    {
+        var command = CriarCommandValido(barcode: "87654321");
+
+        _repository.FirstOrDefaultAsync(command.Id, Arg.Any<CancellationToken>())
+            .Returns(ProductFactory.CriarProductValido(barcode: "12345678"));
+
+        _repository.UpdateAsync(Arg.Any<Product>(), Arg.Any<CancellationToken>())
+            .Returns<Product>(_ => throw new DuplicateRecordException(new Exception()));
+
+        var result = await _handler.Handle(command, CancellationToken.None);
+
+        Assert.Equal(ErrorType.Conflict, result.ErrorType);
+        Assert.Equal("O código de barras já existe.", result.Error);
     }
 }

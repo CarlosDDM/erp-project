@@ -1,7 +1,9 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Erp.Api.Responses;
 using Erp.Application.Commands.Stocks.AdjustStock;
 using Erp.Application.DTOs.Requests;
+using Erp.Application.DTOs.Responses;
 using Erp.Application.Queries.Stocks.FindAllStock;
 using Erp.Application.Queries.Stocks.FindAllStockMovement;
 
@@ -14,6 +16,7 @@ public sealed class StockController : ApiControllerBase
     }
 
     [HttpGet]
+    [ProducesResponseType<PaginationResponse<StockResponse>>(StatusCodes.Status200OK)]
     public Task<IActionResult> GetAll([FromQuery] FindAllStockRequest request, CancellationToken ct = default)
         => SendAsync(
             new FindAllStockQuery
@@ -28,6 +31,7 @@ public sealed class StockController : ApiControllerBase
             ct);
 
     [HttpGet("movements")]
+    [ProducesResponseType<PaginationResponse<StockMovementResponse>>(StatusCodes.Status200OK)]
     public Task<IActionResult> GetMovements([FromQuery] FindAllStockMovementRequest request, CancellationToken ct = default)
         => SendAsync(
             new FindAllStockMovementQuery
@@ -43,6 +47,8 @@ public sealed class StockController : ApiControllerBase
             ct);
 
     [HttpPost("adjustments")]
+    [ProducesResponseType<StockBalanceResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
     public Task<IActionResult> Adjust([FromBody] AdjustStockRequest request, CancellationToken ct = default)
         => SendAsync(
             new AdjustStockCommand(request.CompanyId, request.ProductId, request.UserId, request.Quantity, request.Reason,

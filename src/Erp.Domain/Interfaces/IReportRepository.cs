@@ -4,7 +4,7 @@ namespace Erp.Domain.Interfaces;
 
 public interface IReportRepository
 {
-    /// <param name="timeZoneId">Fuso IANA que define a virada do dia.</param>
+    /// <summary>Vendas pagas somadas pela dimensão; timeZoneId é o fuso IANA que define a virada do dia.</summary>
     Task<List<SalesAggregate>> SumSalesAsync(SalesDimension dimension, SalesFilter filter, string timeZoneId,
         CancellationToken ct = default);
 

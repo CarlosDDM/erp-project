@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Erp.Application.DTOs.Requests;
+using Erp.Application.DTOs.Responses;
 using Erp.Application.Queries.Pricing.FindAllPricing;
 using Erp.Application.Queries.Pricing.FindPricing;
 
@@ -14,6 +15,7 @@ public sealed class PricingController : ApiControllerBase
     }
 
     [HttpGet]
+    [ProducesResponseType<PaginationResponse<PricingResponse>>(StatusCodes.Status200OK)]
     public Task<IActionResult> GetAll([FromQuery] FindAllPricingRequest request, CancellationToken ct = default)
         => SendAsync(
             new FindAllPricingQuery
@@ -28,6 +30,7 @@ public sealed class PricingController : ApiControllerBase
             ct);
 
     [HttpGet("{productId:int}")]
+    [ProducesResponseType<PricingResponse>(StatusCodes.Status200OK)]
     public Task<IActionResult> Get([FromRoute] int productId, [FromQuery] int companyId, [FromQuery] decimal? markupPercent = null,
         CancellationToken ct = default)
         => SendAsync(new FindPricingQuery(productId, companyId, markupPercent), ct);

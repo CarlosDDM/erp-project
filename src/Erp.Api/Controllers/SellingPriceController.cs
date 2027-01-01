@@ -1,14 +1,19 @@
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Erp.Api.Responses;
 using Erp.Application.Commands.SellingPrice.CreateSellingPrice;
 using Erp.Application.DTOs.Requests;
+using Erp.Application.DTOs.Responses;
 
 namespace Erp.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
 [Produces("application/json")]
+[ProducesResponseType<ErrorResponse>(StatusCodes.Status400BadRequest)]
+[ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]
+[ProducesResponseType<ErrorResponse>(StatusCodes.Status500InternalServerError)]
 public class SellingPriceController : Controller
 {
     private readonly IMediator _mediator;
@@ -23,6 +28,8 @@ public class SellingPriceController : Controller
     }
 
     [HttpPost]
+    [ProducesResponseType<SellingPriceResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> CreateSellingPrice([FromBody] CreateSellingPriceRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("Recebida a requisição para criar um novo sellingPrice: {ProductId}", request.ProductId);
@@ -36,7 +43,8 @@ public class SellingPriceController : Controller
             return BadRequest(new
             {
                 status = 400,
-                message = validationResult.Errors.Select(e => e.ErrorMessage)
+                message = "Falha na validação dos dados.",
+                errors = validationResult.Errors.Select(e => e.ErrorMessage)
             });
         }
 

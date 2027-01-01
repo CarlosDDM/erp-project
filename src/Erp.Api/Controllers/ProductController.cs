@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Erp.Api.Responses;
 using Erp.Application.Commands.Product.CreateProduct;
 using Erp.Application.Commands.Product.DeleteProduct;
 using Erp.Application.Commands.Product.SetProductCategory;
@@ -8,10 +9,11 @@ using Erp.Application.Commands.Product.SetProductMarkup;
 using Erp.Application.Commands.Product.UpdateProduct;
 using Erp.Application.Commands.Product.UpdateProductImage;
 using Erp.Application.DTOs.Requests;
-using Erp.Application.Queries;
+using Erp.Application.DTOs.Responses;
 using Erp.Application.Queries.FindAllProduct;
 using Erp.Application.Queries.FindProduct;
 using Erp.Application.Queries.FindProductByBarcode;
+using Erp.Application.Queries;
 using Erp.Domain.Common;
 
 namespace Erp.Api.Controllers;
@@ -19,6 +21,9 @@ namespace Erp.Api.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Produces("application/json")]
+[ProducesResponseType<ErrorResponse>(StatusCodes.Status400BadRequest)]
+[ProducesResponseType<ErrorResponse>(StatusCodes.Status404NotFound)]
+[ProducesResponseType<ErrorResponse>(StatusCodes.Status500InternalServerError)]
 public sealed class ProductController : Controller
 {
     private readonly IMediator _mediator;
@@ -56,6 +61,8 @@ public sealed class ProductController : Controller
     }
 
     [HttpPost]
+    [ProducesResponseType<ProductResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> CreateProduct([FromBody] CreateProductRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("Recebida a requisição para criar um novo produto: {ProductName}", request.Name);
@@ -106,6 +113,7 @@ public sealed class ProductController : Controller
     }
 
     [HttpGet]
+    [ProducesResponseType<PaginationResponse<ProductResponse>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAllProducts([FromQuery] FindAllProductRequest request, CancellationToken ct = default)
     {
         var query = new FindAllProductQuery { Page = request.Page, PageSize = request.PageSize, CompanyId = request.CompanyId };
@@ -134,6 +142,7 @@ public sealed class ProductController : Controller
     }
 
     [HttpGet("barcode/{barcode}")]
+    [ProducesResponseType<ProductResponse>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetProductByBarcode([FromRoute] string barcode, [FromQuery] int? companyId = null, CancellationToken ct = default)
     {
         _logger.LogInformation("Recebida a requisição para buscar o product com Código de Barras: {ProductBarcode}", barcode);
@@ -164,6 +173,7 @@ public sealed class ProductController : Controller
     }
 
     [HttpGet("{id:int}")]
+    [ProducesResponseType<ProductResponse>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetProductById([FromRoute] int id, [FromQuery] int? companyId = null, CancellationToken ct = default)
     {
         _logger.LogInformation("Recebida a requisição para buscar o product com Id: {ProductId}", id);
@@ -207,6 +217,8 @@ public sealed class ProductController : Controller
     }
 
     [HttpPut("{id:int}")]
+    [ProducesResponseType<ProductResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> PutProduct([FromRoute] int id, UpdateProductRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("Recebida a requisição para atualizar o produto com Id: {ProductId}", id);
@@ -254,10 +266,14 @@ public sealed class ProductController : Controller
     }
 
     [HttpPut("{id:int}/category")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> PutProductCategory([FromRoute] int id, [FromBody] SetProductCategoryRequest request, CancellationToken ct = default)
         => CommandResult(await _mediator.Send(new SetProductCategoryCommand(id, request.CategoryId), ct));
 
     [HttpPut("{id:int}/markup")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> PutProductMarkup([FromRoute] int id, [FromBody] SetProductMarkupRequest request, CancellationToken ct = default)
         => CommandResult(await _mediator.Send(new SetProductMarkupCommand(id, request.MarkupPercent), ct));
 
@@ -273,10 +289,12 @@ public sealed class ProductController : Controller
             _ => StatusCodes.Status400BadRequest
         };
 
-        return StatusCode(status, new { status, message = result.Error });
+        return StatusCode(status, new ErrorResponse(status, result.Error));
     }
 
     [HttpPatch("{id:int}/image")]
+    [ProducesResponseType<ProductUpdateImageResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> PatchProductImage([FromRoute] int id, IFormFile file, CancellationToken ct = default)
     {
         _logger.LogInformation("Recebida a requisição para atualizar a imagem do produto com Id: {ProductId}", id);
@@ -312,6 +330,8 @@ public sealed class ProductController : Controller
     }
 
     [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> DeleteById([FromRoute] int id, CancellationToken ct = default)
     {
         _logger.LogInformation("Recebida a requisição para deletar o produto com Id: {ProductId}", id);

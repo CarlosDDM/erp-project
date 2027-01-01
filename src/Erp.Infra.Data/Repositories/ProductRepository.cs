@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Interfaces;
@@ -20,7 +21,7 @@ public sealed class ProductRepository : IProductRepository
     {
         _context.Products.Add(product);
 
-        await _context.SaveChangesAsync(ct);
+        await SaveAsync(ct);
 
         return product;
     }
@@ -134,9 +135,21 @@ public sealed class ProductRepository : IProductRepository
     public async Task<Product> UpdateAsync(Product product, CancellationToken ct = default)
     {
         _context.Products.Update(product);
-        await _context.SaveChangesAsync(ct);
+        await SaveAsync(ct);
 
         return product;
+    }
+
+    private async Task SaveAsync(CancellationToken ct)
+    {
+        try
+        {
+            await _context.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            throw new DuplicateRecordException(ex);
+        }
     }
 
     public async Task<bool> SoftDeleteAsync(Product product, CancellationToken ct = default)

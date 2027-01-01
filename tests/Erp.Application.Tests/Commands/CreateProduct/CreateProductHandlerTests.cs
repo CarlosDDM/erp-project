@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using NSubstitute;
 using Erp.Application.Commands.Product.CreateProduct;
+using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Enums;
 using Erp.Domain.Interfaces;
@@ -183,5 +184,17 @@ public sealed class CreateProductHandlerTests
 
         await _repository.DidNotReceive().ExistsBarcodeAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
         await _repository.Received(1).AddAsync(Arg.Any<Product>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_BarcodeGravadoPorOutroCadastroSimultaneo_DeveRetornarConflict()
+    {
+        _repository.AddAsync(Arg.Any<Product>(), Arg.Any<CancellationToken>())
+            .Returns<Product>(_ => throw new DuplicateRecordException(new Exception()));
+
+        var result = await _handler.Handle(CriarCommandValido(barcode: "12345678"), CancellationToken.None);
+
+        Assert.Equal(ErrorType.Conflict, result.ErrorType);
+        Assert.Equal("O código de barras já existe.", result.Error);
     }
 }

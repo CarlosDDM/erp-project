@@ -50,7 +50,17 @@ public sealed class UpdateProductHandler : IRequestHandler<UpdateProductCommand,
         }
 
         _logger.LogInformation("Salvando as alterações do produto com ID {ProductId}.", command.Id);
-        var productUpdated = await _repository.UpdateAsync(product, ct);
+        Erp.Domain.Entities.Product? productUpdated;
+
+        try
+        {
+            productUpdated = await _repository.UpdateAsync(product, ct);
+        }
+        catch (DuplicateRecordException)
+        {
+            _logger.LogWarning("O código de barras {Barcode} já existe.", command.Barcode);
+            return Result<ProductResponse>.Fail("O código de barras já existe.", ErrorType.Conflict);
+        }
 
         if (productUpdated is null)
         {

@@ -17,11 +17,13 @@ public sealed class ReportController : ApiControllerBase
     }
 
     [HttpGet("sales")]
+    [ProducesResponseType<SalesReportResponse>(StatusCodes.Status200OK)]
     public Task<IActionResult> Sales([FromQuery] SalesReportFilter filter, [FromQuery] SalesGroupBy groupBy = SalesGroupBy.Product,
         CancellationToken ct = default)
         => SendAsync(new SalesReportQuery(groupBy, filter), ct);
 
     [HttpGet("sales/csv")]
+    [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, "text/csv")]
     public Task<IActionResult> SalesCsv([FromQuery] SalesReportFilter filter, [FromQuery] SalesGroupBy groupBy = SalesGroupBy.Product,
         CancellationToken ct = default)
         => SendAsync(new SalesReportQuery(groupBy, filter), ct, report => Csv("vendas",
@@ -34,12 +36,14 @@ public sealed class ReportController : ApiControllerBase
             })));
 
     [HttpGet("abc")]
+    [ProducesResponseType<AbcReportResponse>(StatusCodes.Status200OK)]
     public Task<IActionResult> Abc([FromQuery] SalesReportFilter filter, [FromQuery] AbcMetric metric = AbcMetric.Revenue,
         [FromQuery] SalesGroupBy groupBy = SalesGroupBy.Product, [FromQuery] decimal limitA = 80, [FromQuery] decimal limitB = 95,
         CancellationToken ct = default)
         => SendAsync(new AbcReportQuery(metric, groupBy, limitA, limitB, filter), ct);
 
     [HttpGet("abc/csv")]
+    [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, "text/csv")]
     public Task<IActionResult> AbcCsv([FromQuery] SalesReportFilter filter, [FromQuery] AbcMetric metric = AbcMetric.Revenue,
         [FromQuery] SalesGroupBy groupBy = SalesGroupBy.Product, [FromQuery] decimal limitA = 80, [FromQuery] decimal limitB = 95,
         CancellationToken ct = default)
@@ -48,12 +52,14 @@ public sealed class ReportController : ApiControllerBase
             report.Rows.Select(r => new object?[] { r.Id, r.Name, r.Value, r.Percent, r.AccumulatedPercent, r.Class })));
 
     [HttpGet("inventory")]
+    [ProducesResponseType<InventoryReportResponse>(StatusCodes.Status200OK)]
     public Task<IActionResult> Inventory([FromQuery] int? companyId = null, [FromQuery] int? categoryId = null,
         [FromQuery] decimal? monthlyRatePercent = null, [FromQuery] InventoryGroupBy groupBy = InventoryGroupBy.Product,
         CancellationToken ct = default)
         => SendAsync(new InventoryReportQuery(groupBy, companyId, categoryId, monthlyRatePercent), ct);
 
     [HttpGet("inventory/csv")]
+    [ProducesResponseType<FileContentResult>(StatusCodes.Status200OK, "text/csv")]
     public Task<IActionResult> InventoryCsv([FromQuery] int? companyId = null, [FromQuery] int? categoryId = null,
         [FromQuery] decimal? monthlyRatePercent = null, [FromQuery] InventoryGroupBy groupBy = InventoryGroupBy.Product,
         CancellationToken ct = default)
