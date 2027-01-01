@@ -1,23 +1,24 @@
 import { enter, expect, test } from './base';
 
 const paths = [
-  '/backoffice',
-  '/backoffice/vendas',
-  '/backoffice/devolucoes',
-  '/backoffice/caixas',
-  '/backoffice/relatorios',
-  '/backoffice/produtos',
-  '/backoffice/produtos/novo',
-  '/backoffice/categorias',
-  '/backoffice/precos',
-  '/backoffice/estoque',
-  '/backoffice/compras',
-  '/backoffice/compras/nova',
-  '/backoffice/transferencias',
-  '/backoffice/fornecedores',
-  '/backoffice/empresas',
-  '/backoffice/usuarios',
-  '/backoffice/perfis',
+  '/inicio',
+  '/vendas',
+  '/vendas/devolucoes',
+  '/vendas/caixas',
+  '/catalogo/produtos',
+  '/catalogo/produtos/novo',
+  '/catalogo/categorias',
+  '/catalogo/precos',
+  '/estoque',
+  '/estoque/compras',
+  '/estoque/compras/nova',
+  '/estoque/transferencias',
+  '/estoque/fornecedores',
+  '/gestao',
+  '/gestao/relatorios',
+  '/cadastros/lojas',
+  '/cadastros/usuarios',
+  '/cadastros/perfis',
   '/pdv',
   '/pdv/vendas',
   '/pdv/fechar',
@@ -58,7 +59,7 @@ for (const [name, width, height] of [
 
 test('o menu do celular abre e leva à tela escolhida', async ({ page, erp }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await enter(page, await erp.store(), '/backoffice');
+  await enter(page, await erp.store(), '/estoque');
   await page.getByRole('button', { name: 'Menu' }).click();
   await page.getByRole('link', { name: 'Compras' }).click();
   await expect(page.getByRole('heading', { name: 'Compras' })).toBeVisible();
@@ -79,7 +80,7 @@ test('gravar enquanto a lista ainda carrega não deixa a tela desatualizada', as
     await new Promise((resolve) => setTimeout(resolve, 2500));
     await route.fulfill({ response: old }).catch(() => {});
   });
-  await enter(page, store, '/backoffice/categorias');
+  await enter(page, store, '/catalogo/categorias');
   await page.getByRole('button', { name: 'Novo departamento' }).click();
   await page.getByLabel('Nome').fill(`Padaria ${store.code}`);
   await page.getByRole('button', { name: 'Salvar' }).click();
@@ -90,4 +91,46 @@ test('gravar enquanto a lista ainda carrega não deixa a tela desatualizada', as
   await expect(
     page.getByRole('cell', { name: `Padaria ${store.code}`, exact: true }),
   ).toBeVisible();
+});
+
+test('a tela de módulos leva a cada um, e endereço inventado volta para ela', async ({
+  page,
+  erp,
+}) => {
+  const store = await erp.store();
+  await page.goto('/gestao');
+  await expect(page).toHaveURL(/\/entrar$/);
+  await page.getByLabel('Loja').selectOption({ label: store.companyName });
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await expect(page).toHaveURL(/\/inicio$/);
+  const shelf = page.getByRole('navigation', { name: 'Módulos' });
+  await expect(shelf.getByRole('link')).toHaveCount(6);
+
+  for (const [name, heading] of [
+    ['Vendas', 'Vendas'],
+    ['Catálogo', 'Produtos'],
+    ['Estoque', 'Estoque'],
+    ['Gestão', 'Resumo'],
+    ['Cadastros', 'Lojas'],
+  ]) {
+    await shelf.getByRole('link', { name }).click();
+    await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
+    await page.getByRole('link', { name: 'Todos os módulos' }).click();
+  }
+  await page.goto('/financeiro/segredo');
+  await expect(page).toHaveURL(/\/inicio$/);
+});
+
+test('cada módulo é baixado só quando é aberto', async ({ page, erp }) => {
+  const files = new Set<string>();
+  page.on('response', async (r) => {
+    if (r.url().endsWith('.js')) files.add(r.url());
+  });
+  await enter(page, await erp.store(), '/inicio');
+  await expect(page.getByRole('heading', { name: 'O que você vai fazer?' })).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  const before = files.size;
+  await page.getByRole('link', { name: 'Cadastros' }).click();
+  await expect(page.getByRole('heading', { name: 'Lojas' })).toBeVisible();
+  expect(files.size).toBeGreaterThan(before);
 });

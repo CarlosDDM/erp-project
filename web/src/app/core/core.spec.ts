@@ -1,5 +1,5 @@
-import { settle } from '../pdv/components/payment';
-import { lineCost } from '../backoffice/stock/purchase-line';
+import { settle } from '../modules/pdv/components/payment';
+import { lineCost } from '../modules/stock/purchase-line';
 import { flatten } from '../shared/catalog/category-tree';
 import { parseEntry } from '../shared/catalog/product-search';
 import { parseNumber } from '../ui/number-input';

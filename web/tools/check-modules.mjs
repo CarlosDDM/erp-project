@@ -8,30 +8,37 @@ const allowed = {
   core: [],
   ui: ['core'],
   shared: ['core', 'ui'],
-  entry: ['core', 'ui', 'shared'],
-  pdv: ['core', 'ui', 'shared'],
-  backoffice: ['core', 'ui', 'shared'],
+  shell: ['core', 'ui', 'shared'],
 };
+const common = ['core', 'ui', 'shared'];
+const areaOf = (file) =>
+  file
+    .split('/')
+    .slice(0, file.startsWith('modules/') ? 2 : 1)
+    .join('/');
 const errors = [];
 
 for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
   if (!entry.isFile() || !entry.name.endsWith('.ts') || entry.name.endsWith('.spec.ts')) continue;
   const file = relative(root, join(entry.parentPath, entry.name)).split(sep).join('/');
-  const module = file.split('/')[0];
-  if (!(module in allowed)) continue;
+  const area = areaOf(file);
+  const isModule = area.startsWith('modules/');
+  if (!isModule && !(area in allowed)) continue;
+  const uses = isModule ? common : allowed[area];
   const text = readFileSync(join(root, file), 'utf8');
 
   for (const [, path] of text.matchAll(/(?:from |import\()'(\.[^']*)'/g)) {
-    const target = posix.join(dirname(file), path).split('/')[0];
-    if (target !== module && !allowed[module].includes(target))
-      errors.push(`${file}: ${module} não pode usar ${target} (${path})`);
+    const target = posix.join(dirname(file), path);
+    const targetArea = areaOf(target);
+    // A casca só enxerga o manifesto de cada módulo.
+    const manifest = area === 'shell' && /^modules\/[^/]+\/module$/.test(target);
+    if (targetArea !== area && !uses.includes(targetArea) && !manifest)
+      errors.push(`${file}: ${area} não pode usar ${targetArea} (${path})`);
   }
 
   // Só serviços falam com a API; telas e componentes usam os serviços.
   const isService =
-    /\.(service|store)\.ts$/.test(file) ||
-    file.startsWith('core/') ||
-    file === 'shared/stores/lookups.ts';
+    /\.(service|store)\.ts$/.test(file) || area === 'core' || file === 'shared/stores/lookups.ts';
   if (!isService && /import (?!type)\{[^}]*\bApi\b[^}]*\} from/.test(text))
     errors.push(`${file}: use um serviço em vez de chamar a API direto`);
 }

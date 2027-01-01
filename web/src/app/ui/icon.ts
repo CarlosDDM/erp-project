@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import type { IconName } from '../core/icon-name';
 
 /** Traços em uma grade de 24, todos com a mesma espessura. */
-const paths = {
+const paths: Record<IconName, string> = {
   home: 'M3 11 12 4l9 7M6 9.5V20h12V9.5M10 20v-6h4v6',
   sale: 'M4 5h2l2.2 10.5h10L20.5 8H7M9.5 20h.01M17 20h.01',
   return: 'M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-2',
@@ -24,9 +25,7 @@ const paths = {
   close: 'M6 6l12 12M18 6 6 18',
   money: 'M3 7h18v10H3zM12 14.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z',
   pause: 'M9 6v12M15 6v12',
-} as const;
-
-export type IconName = keyof typeof paths;
+};
 
 /** Sempre ao lado de um texto ou de um botão com nome, por isso fica fora da leitura de tela. */
 @Component({
