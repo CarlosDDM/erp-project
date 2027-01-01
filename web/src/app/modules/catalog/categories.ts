@@ -16,7 +16,7 @@ const CHILD = ['seção', 'categoria'];
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ui-page-header
       title="Categorias"
-      text="O markup de um nível vale para tudo abaixo dele, até outro nível definir o seu."
+      text="Departamentos, seções e categorias organizam os produtos no PDV e nos relatórios."
       ><button uiButton type="button" (click)="create(null)">
         Novo departamento
       </button></ui-page-header
@@ -30,7 +30,6 @@ const CHILD = ['seção', 'categoria'];
                 <tr>
                   <th>Nome</th>
                   <th>Nível</th>
-                  <th class="num">Markup</th>
                   <th><span class="soft">Ações</span></th>
                 </tr>
               </thead>
@@ -41,7 +40,6 @@ const CHILD = ['seção', 'categoria'];
                       {{ c.name }}
                     </td>
                     <td>{{ c.node.level | label }}</td>
-                    <td class="num">{{ c.node.markupPercent | pct }}</td>
                     <td class="num">
                       @if (c.depth < 2) {
                         <button
@@ -94,9 +92,7 @@ const CHILD = ['seção', 'categoria'];
               </select></ui-field
             >
           }
-          <ui-field label="Markup (%)" hint="Opcional. Vazio herda do nível acima."
-            ><ui-number [decimals]="2" testId="markup" [(value)]="markup" /></ui-field
-          ><button uiButton [busy]="task.busy()" [disabled]="!name().trim()">Salvar</button>
+          <button uiButton [busy]="task.busy()" [disabled]="!name().trim()">Salvar</button>
         </form></ui-dialog
       >
     }`,
@@ -116,11 +112,12 @@ export class Categories {
   } | null>(null);
   protected readonly name = signal('');
   protected readonly parent = signal<number | null>(null);
-  protected readonly markup = signal<number | null>(null);
+  /** Definido na Gestão. A API troca a categoria inteira, então o valor atual volta sem mudar. */
+  private markup: number | null = null;
 
   protected create(parent: FlatCategory | null): void {
     this.name.set('');
-    this.markup.set(null);
+    this.markup = null;
     this.parent.set(parent?.id ?? null);
     this.form.set({
       id: null,
@@ -131,7 +128,7 @@ export class Categories {
 
   protected edit(c: FlatCategory): void {
     this.name.set(c.name);
-    this.markup.set(c.node.markupPercent);
+    this.markup = c.node.markupPercent;
     this.parent.set(c.parentId);
     this.form.set({
       id: c.id,
@@ -144,7 +141,7 @@ export class Categories {
     const body = {
       name: this.name().trim(),
       parentCategoryId: this.parent(),
-      markupPercent: this.markup(),
+      markupPercent: this.markup,
     };
     const id = this.form()!.id;
     if (

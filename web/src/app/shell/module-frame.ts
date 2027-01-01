@@ -11,8 +11,8 @@ import { Icon } from '../ui/icon';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<aside [class.open]="menu()">
       <div class="who">
-        <strong>{{ module().name }}</strong
-        ><span>{{ session.operator()?.companyName }}, {{ session.operator()?.userName }}</span
+        <strong>{{ module().name }}</strong><span
+          >{{ session.operator()?.companyName }}, {{ session.operator()?.userName }}</span
         ><button
           type="button"
           class="toggle"

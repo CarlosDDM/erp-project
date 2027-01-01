@@ -13,17 +13,15 @@ test('categorias, produto, compra e preço recomendado', async ({ page, erp }) =
 
   await page.getByRole('button', { name: 'Novo departamento' }).click();
   await page.getByLabel('Nome').fill(`Mercearia ${c}`);
-  await page.getByTestId('markup').fill('30');
   await page.getByRole('button', { name: 'Salvar' }).click();
   await page.getByRole('button', { name: `Nova seção em Mercearia ${c}` }).click();
   await page.getByLabel('Nome').fill(`Bebidas ${c}`);
   await page.getByRole('button', { name: 'Salvar' }).click();
   await page.getByRole('button', { name: `Nova categoria em Bebidas ${c}` }).click();
   await page.getByLabel('Nome').fill(`Refrigerantes ${c}`);
-  await page.getByTestId('markup').fill('50');
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(
-    page.getByRole('row', { name: new RegExp(`Refrigerantes ${c} Categoria 50,0%`) }),
+    page.getByRole('row', { name: new RegExp(`Refrigerantes ${c} Categoria`) }),
   ).toBeVisible();
   await page.getByRole('button', { name: `Excluir Mercearia ${c}` }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Excluir' }).click();
@@ -63,7 +61,31 @@ test('categorias, produto, compra e preço recomendado', async ({ page, erp }) =
     page.getByRole('row', { name: new RegExp(`Guaraná ${c}.*R\\$ 550,00.*R\\$ 490,00`) }),
   ).toBeVisible();
 
-  await page.goto('/catalogo/precos');
+  // O markup é definido na Gestão: a categoria herda do departamento até ter o seu.
+  await page.goto('/gestao/markup');
+  await page.getByRole('button', { name: `Mudar markup de Mercearia ${c}` }).click();
+  await page.getByTestId('markup').fill('30');
+  await page.getByRole('button', { name: 'Salvar markup' }).click();
+  await expect(
+    page.getByRole('row', {
+      name: new RegExp(`Refrigerantes ${c} Categoria – 30,0% herda de Mercearia ${c}`),
+    }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: `Mudar markup de Refrigerantes ${c}` }).click();
+  await page.getByTestId('markup').fill('50');
+  await page.getByRole('button', { name: 'Salvar markup' }).click();
+  await expect(
+    page.getByRole('row', { name: new RegExp(`Refrigerantes ${c} Categoria 50,0% 50,0%`) }),
+  ).toBeVisible();
+
+  // Renomear no Catálogo não pode apagar o markup.
+  await page.goto('/catalogo/categorias');
+  await page.getByRole('button', { name: `Editar Refrigerantes ${c}` }).click();
+  await page.getByLabel('Nome').fill(`Refris ${c}`);
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(page.getByRole('cell', { name: `Refris ${c}`, exact: true })).toBeVisible();
+
+  await page.goto('/gestao/precos');
   await page.getByLabel('Buscar').fill(`Guaraná ${c}`);
   await page.getByRole('button', { name: 'Buscar' }).click();
   await page.getByLabel('Só abaixo do recomendado').check();
@@ -82,10 +104,19 @@ test('edita e exclui um produto', async ({ page, erp }) => {
   await page.getByRole('button', { name: 'Buscar' }).click();
   await page.getByRole('link', { name: `Editar ${item.name}` }).click();
   await page.getByLabel('Nome').fill(`${item.name} forte`);
-  await page.getByTestId('markup').fill('12,5');
   await page.getByRole('button', { name: 'Salvar produto' }).click();
   await toast(page, 'Produto salvo.');
-  await expect(page.getByText('R$ 11,25')).toBeVisible();
+  await expect(page.getByText('R$ 20,00')).toBeVisible();
+  // Custo e margem não aparecem no Catálogo.
+  await expect(page.getByText(/Custo|Margem/)).toHaveCount(0);
+  await page.getByRole('link', { name: 'Mudar na Gestão' }).click();
+  await page.getByLabel('Buscar').fill(`${item.name} forte`);
+  await page.getByRole('button', { name: 'Buscar' }).click();
+  await page.getByRole('button', { name: `Mudar preço de ${item.name} forte` }).click();
+  await page.getByTestId('markup').fill('12,5');
+  await page.getByRole('button', { name: 'Salvar markup' }).click();
+  await expect(page.getByRole('row', { name: /12,5% Produto R\$ 11,25/ })).toBeVisible();
+  await page.goto(`/catalogo/produtos/${item.id}`);
   await expect(page.getByRole('heading', { name: `${item.name} forte` })).toBeVisible();
   await page.getByRole('button', { name: 'Excluir produto' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Excluir produto' }).click();

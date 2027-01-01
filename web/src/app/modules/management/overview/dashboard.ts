@@ -31,11 +31,8 @@ import { OpenRegisters } from './open-registers';
             label="Dinheiro em estoque"
             [value]="stock()"
             note="Custo líquido do saldo atual"
-          /><a [routerLink]="access.can('catalog') ? '/catalogo/precos' : null"
-            ><ui-stat
-              label="Preços abaixo do recomendado"
-              [value]="below()"
-              [note]="access.can('catalog') ? 'Ver e corrigir' : undefined"
+          /><a routerLink="/gestao/precos"
+            ><ui-stat label="Preços abaixo do recomendado" [value]="below()" note="Ver e corrigir"
           /></a>
         </div>
       </div>

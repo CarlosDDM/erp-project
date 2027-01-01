@@ -1,21 +1,23 @@
 import { ChangeDetectionStrategy, Component, inject, linkedSignal, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Schema } from '../../core/api/api';
+import { Schema } from '../../../core/api/api';
 import { PricingService } from './pricing.service';
-import { FORMATS } from '../../core/format';
-import { load } from '../../core/load';
-import { Session } from '../../core/session';
-import { CategorySelect } from '../../shared/catalog/category-select';
-import { UI } from '../../ui';
+import { FORMATS } from '../../../core/format';
+import { load } from '../../../core/load';
+import { Session } from '../../../core/session';
+import { CategorySelect } from '../../../shared/catalog/category-select';
+import { UI } from '../../../ui';
 import { PriceForm } from './price-form';
+import { ProductMarkupForm } from './product-markup-form';
 
 @Component({
   selector: 'app-pricing',
-  imports: [UI, FORMATS, FormsModule, CategorySelect, PriceForm],
+  imports: [UI, FORMATS, FormsModule, CategorySelect, PriceForm, ProductMarkupForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: '.filter { align-items: end; margin-bottom: 20px; }',
+  styles:
+    '.filter { align-items: end; margin-bottom: 20px; } hr { margin: 24px 0; border: 0; border-top: 1px solid var(--line); }',
   template: `<ui-page-header
-      title="Preços e markup"
+      title="Preços"
       [text]="
         'Custos e preços de ' +
         session.current.companyName +
@@ -110,7 +112,9 @@ import { PriceForm } from './price-form';
           [productId]="p.productId"
           [current]="p.currentPrice"
           [recommended]="p.recommendedPrice"
-          (saved)="changing.set(null); prices.reload()"
+          (saved)="changing.set(null); prices.reload()" />
+        <hr />
+        <app-product-markup-form [product]="p" (saved)="changing.set(null); prices.reload()"
       /></ui-dialog>
     }`,
 })

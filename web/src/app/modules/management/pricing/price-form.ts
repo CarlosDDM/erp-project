@@ -9,10 +9,10 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { PricingService } from './pricing.service';
-import { FORMATS } from '../../core/format';
-import { Session } from '../../core/session';
-import { createTask } from '../../core/task';
-import { UI } from '../../ui';
+import { FORMATS } from '../../../core/format';
+import { Session } from '../../../core/session';
+import { createTask } from '../../../core/task';
+import { UI } from '../../../ui';
 
 /** Novo preço, para a rede toda ou só para a loja do operador. Vale o preço mais recente. */
 @Component({

@@ -26,12 +26,13 @@ export class ProductsService {
     return this.api.put('/api/Product/{id}/category', { path: { id }, body });
   }
 
-  setMarkup(id: number, body: BodyOf<'put', '/api/Product/{id}/markup'>) {
-    return this.api.put('/api/Product/{id}/markup', { path: { id }, body });
-  }
-
   remove(id: number) {
     return this.api.delete('/api/Product/{id}', { path: { id } });
+  }
+
+  /** Preço de um produto recém-cadastrado; depois disso ele muda na Gestão. */
+  setFirstPrice(body: BodyOf<'post', '/api/SellingPrice'>) {
+    return this.api.post('/api/SellingPrice', { body });
   }
 
   uploadImage(id: number, file: File) {

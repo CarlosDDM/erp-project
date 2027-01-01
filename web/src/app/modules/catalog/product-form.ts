@@ -9,10 +9,9 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Observable, forkJoin, of } from 'rxjs';
-import { Schema } from '../../core/api/api';
+import { Observable, of } from 'rxjs';
+import type { Schema } from '../../core/api/api';
 import { ProductsService } from './products.service';
-import { PricingService } from './pricing.service';
 import { FORMATS } from '../../core/format';
 import { load } from '../../core/load';
 import { Session } from '../../core/session';
@@ -21,17 +20,12 @@ import { CategorySelect } from '../../shared/catalog/category-select';
 import { UI } from '../../ui';
 import { Confirm } from '../../ui/confirm';
 import { ProductImage } from './product-image';
-import { ProductPricing } from './product-pricing';
-
-interface Found {
-  product: Schema['ProductResponse'] | null;
-  pricing: Schema['PricingResponse'] | null;
-}
+import { ProductPrice } from './product-price';
 
 /** Cadastro e edição. `id` vem do endereço; "novo" abre o cadastro em branco. */
 @Component({
   selector: 'app-product-form',
-  imports: [UI, FORMATS, FormsModule, RouterLink, CategorySelect, ProductPricing, ProductImage],
+  imports: [UI, FORMATS, FormsModule, RouterLink, CategorySelect, ProductPrice, ProductImage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ui-load [of]="found"
     ><ui-page-header [title]="product()?.name ?? 'Novo produto'"
@@ -62,11 +56,7 @@ interface Found {
             <ui-field label="Categoria"
               ><app-category-select empty="Sem categoria" [(value)]="category"
             /></ui-field>
-            @if (product()) {
-              <ui-field label="Markup próprio (%)" hint="Vazio herda da categoria."
-                ><ui-number [decimals]="2" testId="markup" [(value)]="markup"
-              /></ui-field>
-            } @else {
+            @if (!product()) {
               <ui-field label="Preço para todas as lojas"
                 ><ui-money testId="preco" [(value)]="price"
               /></ui-field>
@@ -86,9 +76,7 @@ interface Found {
       >
       @if (product(); as p) {
         <aside class="stack">
-          @if (pricing(); as price) {
-            <app-product-pricing [pricing]="price" (changed)="found.reload()" />
-          }
+          <app-product-price [price]="p.currentPrice?.price ?? null" />
           <app-product-image [product]="p" (changed)="found.reload()" />
         </aside>
       }</div
@@ -99,7 +87,6 @@ interface Found {
 export class ProductForm {
   readonly id = input.required<string>();
   private readonly productsService = inject(ProductsService);
-  private readonly pricingService = inject(PricingService);
   private readonly router = inject(Router);
   private readonly confirm = inject(Confirm);
   private readonly session = inject(Session);
@@ -108,17 +95,12 @@ export class ProductForm {
 
   protected readonly found = load(
     () => this.id(),
-    (id): Observable<Found> => {
-      if (id === 'novo') return of({ product: null, pricing: null });
-      const companyId = this.session.current.companyId;
-      return forkJoin({
-        product: this.productsService.find(+id, { companyId }),
-        pricing: this.pricingService.find(+id, { companyId }),
-      });
-    },
+    (id): Observable<Schema['ProductResponse'] | null> =>
+      id === 'novo'
+        ? of(null)
+        : this.productsService.find(+id, { companyId: this.session.current.companyId }),
   );
-  protected readonly product = computed(() => this.found.data()?.product ?? null);
-  protected readonly pricing = computed(() => this.found.data()?.pricing ?? null);
+  protected readonly product = computed(() => this.found.data() ?? null);
 
   protected readonly name = linkedSignal(() => this.product()?.name ?? '');
   protected readonly brand = linkedSignal(() => this.product()?.brand ?? '');
@@ -129,10 +111,6 @@ export class ProductForm {
   protected readonly category = linkedSignal<number | null>(
     () => this.product()?.categoryId ?? null,
   );
-  protected readonly ownMarkup = computed(() =>
-    this.pricing()?.targetMarkupSource === 'Product' ? this.pricing()!.targetMarkupPercent : null,
-  );
-  protected readonly markup = linkedSignal<number | null>(() => this.ownMarkup());
   protected readonly price = signal<number | null>(null);
 
   protected async save(): Promise<void> {
@@ -150,7 +128,7 @@ export class ProductForm {
         // O produto já existe: se o preço falhar, a edição abre para tentar de novo.
         try {
           if (this.price())
-            await this.pricingService.setPrice({
+            await this.productsService.setFirstPrice({
               productId: created.id,
               price: this.price()!,
               companyId: null,
@@ -167,8 +145,6 @@ export class ProductForm {
       await this.productsService.update(path.id, body);
       if (this.category() !== (current.categoryId ?? null))
         await this.productsService.setCategory(path.id, { categoryId: this.category() });
-      if (this.markup() !== this.ownMarkup())
-        await this.productsService.setMarkup(path.id, { markupPercent: this.markup() });
     }, 'Produto salvo.');
     if (ok) this.found.reload();
   }

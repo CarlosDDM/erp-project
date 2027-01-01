@@ -1,12 +1,11 @@
 import type { Routes } from '@angular/router';
 import { CategoriesService } from './categories.service';
-import { PricingService } from './pricing.service';
 import { ProductsService } from './products.service';
 
 export default [
   {
     path: '',
-    providers: [ProductsService, CategoriesService, PricingService],
+    providers: [ProductsService, CategoriesService],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'produtos' },
       {
@@ -23,11 +22,6 @@ export default [
         path: 'categorias',
         title: 'Categorias',
         loadComponent: () => import('./categories').then((m) => m.Categories),
-      },
-      {
-        path: 'precos',
-        title: 'Preços e markup',
-        loadComponent: () => import('./pricing').then((m) => m.Pricing),
       },
     ],
   },

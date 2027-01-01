@@ -11,8 +11,9 @@ import { AvailableModules } from './modules';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<header>
       <div>
-        <strong>{{ session.operator()?.companyName }}</strong
-        ><span>{{ session.operator()?.userName }}</span>
+        <strong>{{ session.operator()?.companyName }}</strong><span>{{
+          session.operator()?.userName
+        }}</span>
       </div>
       <button type="button" (click)="leave()"><ui-icon name="leave" />Trocar operador</button>
     </header>

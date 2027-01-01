@@ -22,9 +22,9 @@ Decisão: cada usuário terá uma permissão e verá só os módulos liberados p
 |---|---|---|
 | PDV | `/pdv` | Venda e caixa do operador |
 | Vendas | `/vendas` | Vendas, devoluções e caixas |
-| Catálogo | `/catalogo` | Produtos, categorias, preços e custos |
+| Catálogo | `/catalogo` | Produtos, fotos, categorias e preço atual, sem custo nem margem |
 | Estoque | `/estoque` | Saldos, compras, transferências e fornecedores |
-| Gestão | `/gestao` | Resumo, lucro e relatórios |
+| Gestão | `/gestao` | Preços, custos, markup, lucro e relatórios |
 | Cadastros | `/cadastros` | Lojas, usuários e perfis |
 
 ## Proposta de perfis, ainda não confirmada
