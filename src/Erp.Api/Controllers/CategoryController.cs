@@ -17,13 +17,13 @@ public sealed class CategoryController : ApiControllerBase
     [HttpPost]
     public Task<IActionResult> Create([FromBody] SaveCategoryRequest request, CancellationToken ct = default)
         => SendAsync(
-            new CreateCategoryCommand(request.Name, request.ParentId),
+            new CreateCategoryCommand(request.Name, request.ParentId, request.MarkupPercent),
             ct,
             category => StatusCode(StatusCodes.Status201Created, category));
 
     [HttpPut("{id:int}")]
     public Task<IActionResult> Update([FromRoute] int id, [FromBody] SaveCategoryRequest request, CancellationToken ct = default)
-        => SendAsync(new UpdateCategoryCommand(id, request.Name, request.ParentId), ct);
+        => SendAsync(new UpdateCategoryCommand(id, request.Name, request.ParentId, request.MarkupPercent), ct);
 
     [HttpDelete("{id:int}")]
     public Task<IActionResult> Delete([FromRoute] int id, CancellationToken ct = default)

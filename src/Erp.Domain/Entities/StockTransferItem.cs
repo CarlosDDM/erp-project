@@ -9,12 +9,26 @@ public sealed class StockTransferItem
     public int ProductId { get; private set; }
     public decimal Quantity { get; private set; }
 
+    /// <summary>Custos e data média de entrada na origem, registrados no envio e levados ao destino.</summary>
+    public decimal? UnitRealCost { get; private set; }
+    public decimal? UnitNetCost { get; private set; }
+    public DateTime? AcquiredAt { get; private set; }
+
+    public StockCost? Cost => this.UnitRealCost is decimal real && this.UnitNetCost is decimal net ? new StockCost(real, net) : null;
+
     private StockTransferItem() { }
 
     private StockTransferItem(int productId, decimal quantity)
     {
         this.ProductId = productId;
         this.Quantity = quantity;
+    }
+
+    internal void RegisterOrigin(Stock stock)
+    {
+        this.UnitRealCost = stock.RealCost;
+        this.UnitNetCost = stock.NetCost;
+        this.AcquiredAt = stock.AverageEntryAt;
     }
 
     public static Result<StockTransferItem> Create(int productId, decimal quantity)

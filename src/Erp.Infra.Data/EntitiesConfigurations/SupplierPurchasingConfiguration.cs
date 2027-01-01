@@ -37,7 +37,22 @@ public sealed class SupplierPurchasingConfiguration : IEntityTypeConfiguration<S
         builder.Property(sp => sp.CreatedAt)
             .IsRequired();
 
+        builder.Property(sp => sp.Discount)
+            .HasPrecision(18, 2);
+
+        builder.Property(sp => sp.Freight)
+            .HasPrecision(18, 2);
+
+        builder.Property(sp => sp.AddedTaxes)
+            .HasPrecision(18, 2);
+
+        builder.Property(sp => sp.RecoverableTaxes)
+            .HasPrecision(18, 2);
+
         builder.Ignore(sp => sp.Total);
+        builder.Ignore(sp => sp.RealTotal);
+        builder.Ignore(sp => sp.NetTotal);
+        builder.Ignore(sp => sp.UnitCost);
 
         builder.HasIndex(sp => sp.UserId)
             .HasDatabaseName("IX_SuppliersPurchasing_UserId");

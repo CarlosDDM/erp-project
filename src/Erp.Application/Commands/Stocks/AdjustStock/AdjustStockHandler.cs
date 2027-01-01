@@ -62,7 +62,8 @@ public sealed class AdjustStockHandler : IRequestHandler<AdjustStockCommand, Res
         var applied = await _ledger.ApplyAsync(
             new StockChange(command.CompanyId, command.ProductId, command.UserId, StockMovementType.Adjustment, command.Quantity)
             {
-                Reason = command.Reason
+                Reason = command.Reason,
+                Cost = command.UnitCost is decimal cost ? new StockCost(cost, cost) : null
             }, ct);
 
         if (applied.IsFailure)

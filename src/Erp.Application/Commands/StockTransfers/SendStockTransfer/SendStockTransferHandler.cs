@@ -75,6 +75,8 @@ public sealed class SendStockTransferHandler : IRequestHandler<SendStockTransfer
         if (applied.IsFailure)
             return Fail(applied);
 
+        transfer.RegisterCosts(await _ledger.FindStocksAsync(transfer.FromCompanyId, transfer.Items.Select(i => i.ProductId), ct));
+
         var saved = await _unitOfWork.SaveChangesAsync(ct);
 
         if (saved.IsFailure)

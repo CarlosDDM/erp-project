@@ -89,6 +89,13 @@ public sealed class StockTransfer
         return ChangeStatus(StockTransferStatus.Canceled);
     }
 
+    /// <summary>Guarda o custo da origem, para o destino receber a mercadoria pelo mesmo custo.</summary>
+    public void RegisterCosts(IEnumerable<Stock> stocks)
+    {
+        foreach (var stock in stocks.Where(s => s.CompanyId == this.FromCompanyId))
+            _items.FirstOrDefault(i => i.ProductId == stock.ProductId)?.RegisterOrigin(stock);
+    }
+
     private Result ChangeStatus(StockTransferStatus status)
     {
         this.Status = status;

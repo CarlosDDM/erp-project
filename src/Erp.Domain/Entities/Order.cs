@@ -216,6 +216,13 @@ public sealed class Order
     /// <summary>A validação é feita pelo caixa (<see cref="CashSession.RegisterSale"/>).</summary>
     internal void AssignCashSession(int cashSessionId) => this.CashSessionId = cashSessionId;
 
+    /// <summary>Guarda em cada item o custo médio do momento da venda, para o lucro não mudar com compras futuras.</summary>
+    public void RegisterCosts(IEnumerable<Stock> stocks)
+    {
+        foreach (var stock in stocks.Where(s => s.CompanyId == this.CompanyId))
+            FindItem(stock.ProductId)?.RegisterCost(stock.Cost);
+    }
+
     /// <summary>Exige as devoluções e seus itens carregados.</summary>
     public Result Cancel(string reason)
     {

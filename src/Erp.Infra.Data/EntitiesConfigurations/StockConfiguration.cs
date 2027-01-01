@@ -28,6 +28,16 @@ public sealed class StockConfiguration : IEntityTypeConfiguration<Stock>
             .IsRequired()
             .HasPrecision(18, 3);
 
+        builder.Property(s => s.RealCost)
+            .HasPrecision(18, 4);
+
+        builder.Property(s => s.NetCost)
+            .HasPrecision(18, 4);
+
+        builder.Property(s => s.AverageEntryAt);
+
+        builder.Ignore(s => s.Cost);
+
         builder.Property(s => s.CreatedAt)
             .IsRequired();
 

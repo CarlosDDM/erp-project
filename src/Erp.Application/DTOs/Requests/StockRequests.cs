@@ -2,7 +2,8 @@ using Erp.Domain.Enums;
 
 namespace Erp.Application.DTOs.Requests;
 
-public sealed record AdjustStockRequest(int CompanyId, int ProductId, int UserId, decimal Quantity, string Reason);
+/// <summary>UnitCost é opcional e só vale para entradas, como a contagem inicial do estoque.</summary>
+public sealed record AdjustStockRequest(int CompanyId, int ProductId, int UserId, decimal Quantity, string Reason, decimal? UnitCost = null);
 
 public sealed record FindAllStockRequest : PagedRequest
 {

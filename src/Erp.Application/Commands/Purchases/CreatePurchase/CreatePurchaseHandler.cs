@@ -56,7 +56,7 @@ public sealed class CreatePurchaseHandler : IRequestHandler<CreatePurchaseComman
         foreach (var item in command.Items)
         {
             var created = SupplierPurchasing.Create(command.CompanyId, command.SupplierId, item.ProductId, command.UserId,
-                item.Quantity, item.UnitPrice);
+                item.Quantity, item.UnitPrice, item.Discount, item.Freight, item.AddedTaxes, item.RecoverableTaxes);
 
             if (created.IsFailure)
                 return Fail(created);
@@ -101,7 +101,8 @@ public sealed class CreatePurchaseHandler : IRequestHandler<CreatePurchaseComman
         var changes = purchases
             .Select(p => new StockChange(p.CompanyId, p.ProductId, p.UserId, StockMovementType.Purchase, p.Quantity)
             {
-                Purchasing = p
+                Purchasing = p,
+                Cost = p.UnitCost
             })
             .ToList();
 

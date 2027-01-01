@@ -106,6 +106,8 @@ public sealed class CheckoutOrderHandler : IRequestHandler<CheckoutOrderCommand,
         if (applied.IsFailure)
             return Fail(applied);
 
+        order.RegisterCosts(await _stockLedger.FindStocksAsync(order.CompanyId, order.OrderItems.Select(i => i.ProductId), ct));
+
         var saved = await _unitOfWork.SaveChangesAsync(ct);
 
         if (saved.IsFailure)

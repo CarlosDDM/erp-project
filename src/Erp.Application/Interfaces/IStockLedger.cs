@@ -17,6 +17,12 @@ public sealed record StockChange(int CompanyId, int ProductId, int UserId, Stock
     public int? DevolutionId { get; init; }
     public int? TransferId { get; init; }
     public string? Reason { get; init; }
+
+    /// <summary>Custo unitário de uma entrada; nulo mantém o custo médio da loja.</summary>
+    public StockCost? Cost { get; init; }
+
+    /// <summary>Quando a mercadoria entrou na rede; nulo usa o momento atual.</summary>
+    public DateTime? AcquiredAt { get; init; }
 }
 
 /// <summary>
@@ -30,4 +36,7 @@ public interface IStockLedger
 
     /// <summary>Carrega todos os saldos de uma vez e aplica em ordem crescente de produto.</summary>
     Task<Result> ApplyAsync(IReadOnlyCollection<StockChange> changes, CancellationToken ct = default);
+
+    /// <summary>Saldos com o custo médio. Depois de ApplyAsync reaproveita os já carregados, sem nova consulta.</summary>
+    Task<IReadOnlyList<Stock>> FindStocksAsync(int companyId, IEnumerable<int> productIds, CancellationToken ct = default);
 }

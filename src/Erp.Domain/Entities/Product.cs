@@ -15,6 +15,9 @@ public sealed class Product
     /// <summary>Departamento, seção ou categoria; nulo enquanto não classificado.</summary>
     public int? CategoryId { get; private set; }
 
+    /// <summary>Markup próprio, em %; nulo herda da classificação.</summary>
+    public decimal? MarkupPercent { get; private set; }
+
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
     public bool IsDeleted { get; private set; } = false;
@@ -132,6 +135,18 @@ public sealed class Product
     {
         this.CategoryId = category?.Id;
         this.UpdatedAt = DateTime.UtcNow;
+    }
+
+    public Result SetMarkup(decimal? markupPercent)
+    {
+        var valid = PriceMath.ValidateMarkup(markupPercent);
+
+        if (valid.IsFailure)
+            return valid;
+
+        this.MarkupPercent = markupPercent;
+        this.UpdatedAt = DateTime.UtcNow;
+        return Result.Ok();
     }
 
     /// <summary>Regra única de quantidade para estoque, compra, venda e devolução.</summary>

@@ -15,15 +15,19 @@ public sealed class Category
     public int? ParentId { get; private set; }
     public string Name { get; private set; } = string.Empty;
     public CategoryLevel Level { get; private set; }
+
+    /// <summary>Markup padrão, em %, dos produtos deste item e dos níveis abaixo que não definirem outro.</summary>
+    public decimal? MarkupPercent { get; private set; }
+
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
 
     private Category() { }
 
     /// <summary>Sem pai é um departamento; abaixo dele vem a seção e, por fim, a categoria.</summary>
-    public static Result<Category> Create(string name, Category? parent = null)
+    public static Result<Category> Create(string name, Category? parent = null, decimal? markupPercent = null)
     {
-        var valid = ValidateName(name);
+        var valid = Validate(name, markupPercent);
 
         if (valid.IsFailure)
             return Result<Category>.Fail(valid.Error);
@@ -36,13 +40,14 @@ public sealed class Category
             Name = name.Trim(),
             ParentId = parent?.Id,
             Level = parent is null ? CategoryLevel.Department : parent.Level + 1,
+            MarkupPercent = markupPercent,
             CreatedAt = DateTime.UtcNow
         });
     }
 
-    public Result Update(string name, Category? parent = null)
+    public Result Update(string name, Category? parent = null, decimal? markupPercent = null)
     {
-        var valid = ValidateName(name);
+        var valid = Validate(name, markupPercent);
 
         if (valid.IsFailure)
             return valid;
@@ -58,12 +63,13 @@ public sealed class Category
 
         this.Name = name.Trim();
         this.ParentId = parent?.Id;
+        this.MarkupPercent = markupPercent;
         this.UpdatedAt = DateTime.UtcNow;
         return Result.Ok();
     }
 
-    private static Result ValidateName(string name)
+    private static Result Validate(string name, decimal? markupPercent)
         => string.IsNullOrWhiteSpace(name) || name.Trim().Length > NameMaxLength
             ? Result.Fail($"O nome deve ter entre 1 e {NameMaxLength} caracteres.")
-            : Result.Ok();
+            : PriceMath.ValidateMarkup(markupPercent);
 }

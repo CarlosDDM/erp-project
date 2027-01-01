@@ -33,7 +33,7 @@ public sealed class UpdateCategoryHandler : IRequestHandler<UpdateCategoryComman
         if (parent.IsFailure)
             return Fail(parent);
 
-        var updated = category.Update(command.Name, parent.Value);
+        var updated = category.Update(command.Name, parent.Value, command.MarkupPercent);
 
         if (updated.IsFailure)
             return Fail(updated);

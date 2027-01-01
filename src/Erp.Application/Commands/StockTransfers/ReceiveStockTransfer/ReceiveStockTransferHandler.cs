@@ -53,7 +53,9 @@ public sealed class ReceiveStockTransferHandler : IRequestHandler<ReceiveStockTr
             .Select(item => new StockChange(transfer.ToCompanyId, item.ProductId, command.UserId,
                 StockMovementType.TransferIn, item.Quantity)
             {
-                TransferId = transfer.Id
+                TransferId = transfer.Id,
+                Cost = item.Cost,
+                AcquiredAt = item.AcquiredAt
             })
             .ToList();
 

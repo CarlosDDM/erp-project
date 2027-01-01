@@ -24,6 +24,16 @@ public sealed class StockTransferItemConfiguration : IEntityTypeConfiguration<St
             .IsRequired()
             .HasPrecision(18, 3);
 
+        builder.Property(i => i.UnitRealCost)
+            .HasPrecision(18, 4);
+
+        builder.Property(i => i.UnitNetCost)
+            .HasPrecision(18, 4);
+
+        builder.Property(i => i.AcquiredAt);
+
+        builder.Ignore(i => i.Cost);
+
         builder.HasIndex(i => new { i.TransferId, i.ProductId })
             .IsUnique()
             .HasDatabaseName("IX_StockTransferItems_TransferId_ProductId");

@@ -45,6 +45,7 @@ public sealed class StockController : ApiControllerBase
     [HttpPost("adjustments")]
     public Task<IActionResult> Adjust([FromBody] AdjustStockRequest request, CancellationToken ct = default)
         => SendAsync(
-            new AdjustStockCommand(request.CompanyId, request.ProductId, request.UserId, request.Quantity, request.Reason),
+            new AdjustStockCommand(request.CompanyId, request.ProductId, request.UserId, request.Quantity, request.Reason,
+                request.UnitCost),
             ct);
 }

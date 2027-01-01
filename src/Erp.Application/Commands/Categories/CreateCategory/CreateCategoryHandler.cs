@@ -29,7 +29,7 @@ public sealed class CreateCategoryHandler : IRequestHandler<CreateCategoryComman
         if (parent.IsFailure)
             return Fail(parent);
 
-        var created = CategoryEntity.Create(command.Name, parent.Value);
+        var created = CategoryEntity.Create(command.Name, parent.Value, command.MarkupPercent);
 
         if (created.IsFailure)
             return Fail(created);

@@ -31,6 +31,12 @@ public sealed class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
         builder.Property(oi => oi.Discount)
             .HasPrecision(18, 2);
 
+        builder.Property(oi => oi.UnitRealCost)
+            .HasPrecision(18, 4);
+
+        builder.Property(oi => oi.UnitNetCost)
+            .HasPrecision(18, 4);
+
         builder.Property(oi => oi.CreatedAt)
             .IsRequired();
 

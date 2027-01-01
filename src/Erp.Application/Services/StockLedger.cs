@@ -26,6 +26,9 @@ public sealed class StockLedger : IStockLedger
     public async Task<Result> ApplyAsync(IReadOnlyCollection<StockChange> changes, CancellationToken ct = default)
         => await ApplyAllAsync(changes, ct);
 
+    public async Task<IReadOnlyList<Stock>> FindStocksAsync(int companyId, IEnumerable<int> productIds, CancellationToken ct = default)
+        => await _repository.FindForUpdateAsync(productIds.Select(id => new StockKey(companyId, id)).ToList(), ct);
+
     private async Task<Result<List<Stock>>> ApplyAllAsync(IReadOnlyCollection<StockChange> changes, CancellationToken ct)
     {
         var keys = changes.Select(c => new StockKey(c.CompanyId, c.ProductId)).Distinct().ToList();
@@ -66,7 +69,7 @@ public sealed class StockLedger : IStockLedger
                 stock = created.Value!;
             }
 
-            var result = stock.ApplyMovement(change.Quantity);
+            var result = stock.ApplyMovement(change.Quantity, change.Cost, change.AcquiredAt);
 
             if (result.IsFailure)
                 return Fail(result);

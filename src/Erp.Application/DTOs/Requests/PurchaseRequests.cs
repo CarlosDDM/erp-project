@@ -1,6 +1,16 @@
 namespace Erp.Application.DTOs.Requests;
 
-public sealed record PurchaseItemRequest(int ProductId, decimal Quantity, decimal UnitPrice);
+/// <summary>
+/// Desconto, frete e impostos são da linha inteira. AddedTaxes: IPI e ICMS-ST. RecoverableTaxes: créditos de ICMS, PIS e COFINS.
+/// </summary>
+public sealed record PurchaseItemRequest(
+    int ProductId,
+    decimal Quantity,
+    decimal UnitPrice,
+    decimal Discount = 0,
+    decimal Freight = 0,
+    decimal AddedTaxes = 0,
+    decimal RecoverableTaxes = 0);
 
 public sealed record CreatePurchaseRequest(
     int CompanyId,

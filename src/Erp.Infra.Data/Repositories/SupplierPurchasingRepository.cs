@@ -67,5 +67,6 @@ public sealed class SupplierPurchasingRepository : ISupplierPurchasingRepository
         join user in _context.Users on purchase.UserId equals user.Id
         orderby purchase.CreatedAt descending, purchase.Id descending
         select new PurchaseDetail(purchase.Id, company.Id, company.Name, supplier.Id, supplier.Name, product.Id, product.Name,
-            user.Id, user.Name, purchase.Quantity, purchase.UnitPrice, purchase.CreatedAt);
+            user.Id, user.Name, purchase.Quantity, purchase.UnitPrice, purchase.CreatedAt,
+            purchase.Discount, purchase.Freight, purchase.AddedTaxes, purchase.RecoverableTaxes);
 }

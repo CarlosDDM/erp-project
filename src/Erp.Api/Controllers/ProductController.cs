@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Erp.Application.Commands.Product.CreateProduct;
 using Erp.Application.Commands.Product.DeleteProduct;
 using Erp.Application.Commands.Product.SetProductCategory;
+using Erp.Application.Commands.Product.SetProductMarkup;
 using Erp.Application.Commands.Product.UpdateProduct;
 using Erp.Application.Commands.Product.UpdateProductImage;
 using Erp.Application.DTOs.Requests;
@@ -255,6 +256,10 @@ public sealed class ProductController : Controller
     [HttpPut("{id:int}/category")]
     public async Task<IActionResult> PutProductCategory([FromRoute] int id, [FromBody] SetProductCategoryRequest request, CancellationToken ct = default)
         => CommandResult(await _mediator.Send(new SetProductCategoryCommand(id, request.CategoryId), ct));
+
+    [HttpPut("{id:int}/markup")]
+    public async Task<IActionResult> PutProductMarkup([FromRoute] int id, [FromBody] SetProductMarkupRequest request, CancellationToken ct = default)
+        => CommandResult(await _mediator.Send(new SetProductMarkupCommand(id, request.MarkupPercent), ct));
 
     private IActionResult CommandResult(Result result)
     {

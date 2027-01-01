@@ -12,4 +12,8 @@ public sealed record PurchaseDetail(
     string UserName,
     decimal Quantity,
     decimal UnitPrice,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    decimal Discount = 0,
+    decimal Freight = 0,
+    decimal AddedTaxes = 0,
+    decimal RecoverableTaxes = 0);

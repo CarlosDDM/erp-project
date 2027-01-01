@@ -9,4 +9,5 @@ public sealed record AdjustStockCommand(
     int ProductId,
     int UserId,
     decimal Quantity,
-    string Reason) : IRequest<Result<StockBalanceResponse>>;
+    string Reason,
+    decimal? UnitCost = null) : IRequest<Result<StockBalanceResponse>>;

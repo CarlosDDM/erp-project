@@ -12,6 +12,11 @@ public sealed class OrderItem
     public decimal Quantity { get; private set; }
     public decimal UnitPrice { get; private set; }
     public decimal Discount { get; private set; }
+
+    /// <summary>Custos médios no momento da venda; nulos se o produto não tinha custo.</summary>
+    public decimal? UnitRealCost { get; private set; }
+    public decimal? UnitNetCost { get; private set; }
+
     public DateTime CreatedAt { get; private set; }
 
     /// <summary>Calculado; não é gravado.</summary>
@@ -52,6 +57,12 @@ public sealed class OrderItem
             return Result<OrderItem>.Fail(line.Error, line.ErrorType);
 
         return Result<OrderItem>.Ok(new OrderItem(orderId, productId, quantity, unitPrice, discount));
+    }
+
+    internal void RegisterCost(StockCost? cost)
+    {
+        this.UnitRealCost = cost?.Real;
+        this.UnitNetCost = cost?.Net;
     }
 
     internal void Change(decimal quantity, decimal discount)

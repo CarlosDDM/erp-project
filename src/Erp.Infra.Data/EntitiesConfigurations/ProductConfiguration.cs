@@ -35,6 +35,9 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.Property(p => p.ImageUrl)
             .HasMaxLength(200);
 
+        builder.Property(p => p.MarkupPercent)
+            .HasPrecision(6, 2);
+
         builder.Property(p => p.CreatedAt)
             .IsRequired();
         

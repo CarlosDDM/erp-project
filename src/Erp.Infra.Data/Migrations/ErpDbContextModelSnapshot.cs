@@ -16,7 +16,7 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101140857_AddProductCategories";
+    public override string LastMigrationId => "20270101141427_AddCostAndMarkup";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -195,6 +195,10 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(20)
                     .HasColumnType("character varying(20)");
+
+                b.Property<decimal?>("MarkupPercent")
+                    .HasPrecision(6, 2)
+                    .HasColumnType("numeric(6,2)");
 
                 b.Property<string>("Name")
                     .IsRequired()
@@ -470,9 +474,17 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasPrecision(18, 3)
                     .HasColumnType("numeric(18,3)");
 
+                b.Property<decimal?>("UnitNetCost")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)");
+
                 b.Property<decimal>("UnitPrice")
                     .HasPrecision(18, 2)
                     .HasColumnType("numeric(18,2)");
+
+                b.Property<decimal?>("UnitRealCost")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)");
 
                 b.HasKey("Id");
 
@@ -557,6 +569,10 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("boolean")
                     .HasDefaultValue(false);
+
+                b.Property<decimal?>("MarkupPercent")
+                    .HasPrecision(6, 2)
+                    .HasColumnType("numeric(6,2)");
 
                 b.Property<string>("Name")
                     .IsRequired()
@@ -648,11 +664,18 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
+                b.Property<DateTime?>("AverageEntryAt")
+                    .HasColumnType("timestamp with time zone");
+
                 b.Property<int>("CompanyId")
                     .HasColumnType("integer");
 
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<decimal?>("NetCost")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)");
 
                 b.Property<int>("ProductId")
                     .HasColumnType("integer");
@@ -660,6 +683,10 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.Property<decimal>("Quantity")
                     .HasPrecision(18, 3)
                     .HasColumnType("numeric(18,3)");
+
+                b.Property<decimal?>("RealCost")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)");
 
                 b.Property<DateTime?>("UpdatedAt")
                     .HasColumnType("timestamp with time zone");
@@ -808,6 +835,9 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
+                b.Property<DateTime?>("AcquiredAt")
+                    .HasColumnType("timestamp with time zone");
+
                 b.Property<int>("ProductId")
                     .HasColumnType("integer");
 
@@ -817,6 +847,14 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<int>("TransferId")
                     .HasColumnType("integer");
+
+                b.Property<decimal?>("UnitNetCost")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)");
+
+                b.Property<decimal?>("UnitRealCost")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)");
 
                 b.HasKey("Id");
 
@@ -888,11 +926,23 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
+                b.Property<decimal>("AddedTaxes")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
                 b.Property<int>("CompanyId")
                     .HasColumnType("integer");
 
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<decimal>("Discount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<decimal>("Freight")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
                 b.Property<int>("ProductId")
                     .HasColumnType("integer");
@@ -900,6 +950,10 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.Property<decimal>("Quantity")
                     .HasPrecision(18, 3)
                     .HasColumnType("numeric(18,3)");
+
+                b.Property<decimal>("RecoverableTaxes")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
 
                 b.Property<int>("SupplierId")
                     .HasColumnType("integer");

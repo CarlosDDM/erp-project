@@ -23,6 +23,9 @@ public sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
             .HasMaxLength(20)
             .HasConversion<string>();
 
+        builder.Property(c => c.MarkupPercent)
+            .HasPrecision(6, 2);
+
         builder.Property(c => c.CreatedAt)
             .IsRequired();
 
