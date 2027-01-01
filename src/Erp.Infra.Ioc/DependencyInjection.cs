@@ -42,6 +42,7 @@ public static class DependencyInjection
                 s3Config);
         });
 
+        services.AddSingleton(new StoreCalendar(configuration["Store:TimeZone"]));
         services.AddSingleton<IBrazilianUtils, BrazilianUtilsService>();
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -51,6 +52,7 @@ public static class DependencyInjection
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
         services.AddScoped<IPricingRepository, PricingRepository>();
+        services.AddScoped<IReportRepository, ReportRepository>();
         services.AddScoped<ISellingPriceRepository, SellingPriceRepository>();
         services.AddScoped<ISupplierRepository, SupplierRepository>();
         services.AddScoped<IStockRepository, StockRepository>();

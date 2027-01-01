@@ -57,6 +57,9 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.HasIndex(o => new { o.Status, o.CreatedAt })
             .HasDatabaseName("IX_Orders_Status_CreatedAt");
 
+        builder.HasIndex(o => new { o.Status, o.PaidAt })
+            .HasDatabaseName("IX_Orders_Status_PaidAt");
+
         builder.HasIndex(o => new { o.CompanyId, o.CreatedAt })
             .HasDatabaseName("IX_Orders_CompanyId_CreatedAt");
 
