@@ -6,9 +6,10 @@ import { expect, test } from './base';
  * `antigo` é um banco semeado com o esquema anterior às embalagens (e2e/migracao/antigo.sql) e só então migrado.
  * `antes.json` é o que a versão anterior respondia sobre as mesmas linhas.
  */
-const before = JSON.parse(
-  readFileSync(join(__dirname, 'migracao/antes.json'), 'utf8'),
-) as Record<string, unknown>;
+const before = JSON.parse(readFileSync(join(__dirname, 'migracao/antes.json'), 'utf8')) as Record<
+  string,
+  unknown
+>;
 
 test('vendas anteriores à migration mantêm os números nos relatórios e nos detalhes', async ({
   request,
