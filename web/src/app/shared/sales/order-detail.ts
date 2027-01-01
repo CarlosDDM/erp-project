@@ -33,6 +33,9 @@ import { ReturnsService } from './returns.service';
             >{{ o.companyName }}, {{ o.userName }}, {{ o.paidAt ?? o.createdAt | when }}</span
           >
         </div>
+        @if (o.channelName) {
+          <p>Venda do canal {{ o.channelName }}: não passou por caixa.</p>
+        }
         @if (o.cancelReason) {
           <p>Motivo do cancelamento: {{ o.cancelReason }}</p>
         }
@@ -156,14 +159,17 @@ export class OrderDetail {
 
   protected async cancel(): Promise<void> {
     const paid = this.order.data()!.status === 'Approved';
+    const channel = !!this.order.data()!.channelName;
     const reason = await this.confirm.ask({
       title: `Cancelar a venda ${this.id()}?`,
       action: 'Cancelar venda',
       danger: true,
       reason: 'Motivo do cancelamento',
-      text: paid
-        ? 'Os itens voltam ao estoque e o valor pago sai do seu caixa.'
-        : 'A venda ainda não foi paga, então estoque e caixa não mudam.',
+      text: !paid
+        ? 'A venda ainda não foi paga, então estoque e caixa não mudam.'
+        : channel
+          ? 'Os itens voltam ao estoque. Nenhum caixa muda: devolva o dinheiro pelo canal.'
+          : 'Os itens voltam ao estoque e o valor pago sai do seu caixa.',
     });
     if (!reason) return;
     if (

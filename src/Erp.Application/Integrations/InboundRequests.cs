@@ -122,6 +122,11 @@ public sealed class InboundActionHandler : IRequestHandler<InboundActionCommand,
         if (user is null || user.IsDisabled)
             return Fail(Result.Fail("Informe um operador ativo."));
 
+        // Um erro temporário pode acontecer já com a venda feita, como ao cancelar: descartar esconderia a venda.
+        if (command.Action == InboundAction.Reject && await _repository.FindSaleIdAsync(order.Id, ct) is int saleId)
+            return Fail(Result.Fail($"Este pedido já é a venda {saleId}. Para desistir dele, cancele a venda.",
+                ErrorType.Conflict));
+
         var now = DateTime.UtcNow;
         var done = command.Action switch
         {

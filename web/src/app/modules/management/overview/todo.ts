@@ -15,13 +15,23 @@ export interface TodoSources {
   below?: { items: Schema['PricingResponse'][]; totalCount: number };
   empty?: Schema['StockResponse'][];
   blocked?: Schema['ProductResponse'][];
-  can: { stock: boolean; catalog: boolean };
+  /** Pedidos de canais com erro ou pendência. */
+  inbound?: number;
+  can: { stock: boolean; catalog: boolean; integrations: boolean };
 }
 
 const MAX = 3;
 
 /** Prejuízo primeiro, depois preços baixos, faltas e bloqueios. */
-export function todos({ store, companyId, below, empty, blocked, can }: TodoSources): Todo[] {
+export function todos({
+  store,
+  companyId,
+  below,
+  empty,
+  blocked,
+  inbound,
+  can,
+}: TodoSources): Todo[] {
   const losses = (below?.items ?? []).filter(
     (p) => p.currentPrice !== null && p.netCost !== null && p.currentPrice < p.netCost,
   );
@@ -30,6 +40,16 @@ export function todos({ store, companyId, below, empty, blocked, can }: TodoSour
     note: `Perde ${formatMoney(p.netCost! - p.currentPrice!)} em cada venda`,
     action: { label: 'Mudar preço', link: ['/gestao/precos'], query: { busca: p.productName } },
   }));
+
+  // Um pedido parado é um cliente esperando: vem antes dos preços.
+  if (inbound)
+    list.unshift({
+      title: `${inbound} ${inbound === 1 ? 'pedido com erro' : 'pedidos com erro'}`,
+      note: 'De lojas virtuais e vendedores',
+      action: can.integrations
+        ? { label: 'Ver pedidos', link: ['/integracoes'], query: { problemas: '1' } }
+        : undefined,
+    });
 
   const total = below?.totalCount ?? 0;
   if (total) {

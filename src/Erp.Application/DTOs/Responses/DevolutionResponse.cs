@@ -27,7 +27,8 @@ public sealed record DevolutionResponse(
     decimal RefundTotal,
     DateTime CreatedAt,
     DateTime? UpdatedAt,
-    List<DevolutionItemResponse> Items)
+    List<DevolutionItemResponse> Items,
+    string? ChannelName)
 {
     public static DevolutionResponse From(DevolutionDetail detail)
     {
@@ -40,7 +41,7 @@ public sealed record DevolutionResponse(
 
         return new DevolutionResponse(devolution.Id, devolution.OrderId, devolution.CompanyId, devolution.CompanyName,
             devolution.UserId, devolution.UserName, devolution.Reason, devolution.RefundTotal, devolution.CreatedAt,
-            devolution.UpdatedAt, items);
+            devolution.UpdatedAt, items, devolution.ChannelName);
     }
 }
 

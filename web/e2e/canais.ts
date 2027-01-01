@@ -115,7 +115,12 @@ export function wooOrder(
   barcode: string,
   options: { status?: string; quantity?: number; price?: number; modified?: string } = {},
 ): string {
-  const { status = 'processing', quantity = 2, price = 10, modified = '2027-01-01T15:00:00' } = options;
+  const {
+    status = 'processing',
+    quantity = 2,
+    price = 10,
+    modified = '2027-01-01T15:00:00',
+  } = options;
   const total = (quantity * price).toFixed(2);
   return JSON.stringify({
     id,

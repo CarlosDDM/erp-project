@@ -238,6 +238,10 @@ export class Dashboard {
     () => this.alertStore(),
     (id) => this.overviewService.outOfStock(id),
   );
+  private readonly inbound = load(
+    () => this.alertStore(),
+    (id) => this.overviewService.inboundProblems(id),
+  );
   private readonly blocked = load(
     () => true,
     () => this.overviewService.blockedForSale(),
@@ -260,11 +264,20 @@ export class Dashboard {
       below: this.below.data(),
       empty: this.empty.data()?.items,
       blocked: this.blocked.data()?.items,
-      can: { stock: this.access.can('stock'), catalog: this.access.can('catalog') },
+      inbound: this.inbound.data()?.totalCount,
+      can: {
+        stock: this.access.can('stock'),
+        catalog: this.access.can('catalog'),
+        integrations: this.access.can('integrations'),
+      },
     }),
   );
   protected readonly loadingTodos = computed(
-    () => this.below.loading() || this.empty.loading() || this.blocked.loading(),
+    () =>
+      this.below.loading() ||
+      this.empty.loading() ||
+      this.blocked.loading() ||
+      this.inbound.loading(),
   );
 
   protected readonly hasSales = computed(() => (this.sales.data()?.rows.length ?? 0) > 0);

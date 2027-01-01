@@ -14,7 +14,11 @@ public sealed record DevolutionSummary(
     decimal RefundTotal,
     DateTime CreatedAt,
     DateTime? UpdatedAt,
-    bool HasPendingItems = false);
+    bool HasPendingItems = false)
+{
+    /// <summary>Canal da venda devolvida; nulo é venda do PDV.</summary>
+    public string? ChannelName { get; init; }
+}
 
 public sealed record DevolutionItemDetail(
     int Id,

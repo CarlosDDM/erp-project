@@ -131,7 +131,10 @@ public sealed class OrderRepository : IOrderRepository
         join user in _context.Users on order.UserId equals user.Id
         orderby order.CreatedAt descending, order.Id descending
         select new OrderSummary(order.Id, company.Id, company.Name, user.Id, user.Name, order.Amount, order.Status,
-            order.CreatedAt, order.UpdatedAt, order.PaidAt, order.CanceledAt, order.CancelReason);
+            order.CreatedAt, order.UpdatedAt, order.PaidAt, order.CanceledAt, order.CancelReason)
+        {
+            ChannelName = _context.SalesChannels.Where(c => c.Id == order.ChannelId).Select(c => c.Name).FirstOrDefault()
+        };
 
     public async Task MarkInboundCanceledAsync(int inboundOrderId, CancellationToken ct = default)
         => (await _context.InboundOrders.FirstOrDefaultAsync(o => o.Id == inboundOrderId, ct))?.MarkSaleCanceled(DateTime.UtcNow);

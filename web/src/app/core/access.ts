@@ -2,7 +2,15 @@ import { Injectable, computed, inject } from '@angular/core';
 import type { ModuleId } from './modules';
 import { Session } from './session';
 
-const ALL: ModuleId[] = ['pdv', 'sales', 'catalog', 'stock', 'management', 'registry'];
+const ALL: ModuleId[] = [
+  'pdv',
+  'sales',
+  'catalog',
+  'stock',
+  'management',
+  'registry',
+  'integrations',
+];
 
 /**
  * Único ponto que decide quais módulos a pessoa pode abrir.

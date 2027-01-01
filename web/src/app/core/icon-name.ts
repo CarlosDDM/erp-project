@@ -5,6 +5,7 @@ export type IconName =
   | 'stock'
   | 'management'
   | 'registry'
+  | 'integrations'
   | 'register'
   | 'store'
   | 'search'

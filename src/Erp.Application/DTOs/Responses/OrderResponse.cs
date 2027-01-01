@@ -32,7 +32,8 @@ public sealed record OrderResponse(
     string? CancelReason,
     decimal Change,
     List<OrderItemResponse> Items,
-    List<OrderPaymentResponse> Payments)
+    List<OrderPaymentResponse> Payments,
+    string? ChannelName)
 {
     public static OrderResponse From(OrderDetail detail)
     {
@@ -49,7 +50,7 @@ public sealed record OrderResponse(
 
         return new OrderResponse(order.Id, order.CompanyId, order.CompanyName, order.UserId, order.UserName, order.Amount,
             order.Status, order.CreatedAt, order.UpdatedAt, order.PaidAt, order.CanceledAt, order.CancelReason,
-            payments.Sum(p => p.Change), items, payments);
+            payments.Sum(p => p.Change), items, payments, order.ChannelName);
     }
 }
 
@@ -65,11 +66,12 @@ public sealed record OrderSummaryResponse(
     DateTime? PaidAt,
     DateTime? CanceledAt,
     IReadOnlyList<OrderPaymentMethod> PaymentMethods,
-    bool HasDevolution)
+    bool HasDevolution,
+    string? ChannelName)
 {
     public static OrderSummaryResponse From(OrderSummary order) => new(order.Id, order.CompanyId, order.CompanyName,
         order.UserId, order.UserName, order.Amount, order.Status, order.CreatedAt, order.PaidAt, order.CanceledAt,
-        order.PaymentMethods, order.HasDevolution);
+        order.PaymentMethods, order.HasDevolution, order.ChannelName);
 }
 
 /// <summary>A página de vendas com a soma das pagas em todo o filtro, e não só na página.</summary>

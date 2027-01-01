@@ -41,6 +41,13 @@ export class OverviewService {
     ).pipe(map((items) => ({ items })));
   }
 
+  /** Pedidos de canais com erro ou esperando alguém; só o total interessa. */
+  inboundProblems(companyId: number) {
+    return this.api.get('/api/InboundOrder', {
+      query: { CompanyId: companyId, OnlyProblems: true, PageSize: 1 },
+    });
+  }
+
   /** Vendas pagas entre os dois instantes; só o total interessa. */
   paidSales(companyId: number | null, From: string | undefined, To: string | undefined) {
     return this.api.get('/api/Order', {

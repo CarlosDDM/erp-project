@@ -64,7 +64,10 @@ import { PAYMENT_METHODS, PaymentMethod } from './payment-methods';
         @if (pending() > 0) {
           <div class="row end">
             <ui-field label="Reembolsar em"
-              ><select [(ngModel)]="method">
+              ><select [ngModel]="refundMethod()" (ngModelChange)="method.set($event)">
+                @if (d.channelName) {
+                  <option [ngValue]="null">Já reembolsado no canal, sem caixa</option>
+                }
                 @for (m of methods; track m) {
                   <option [ngValue]="m">{{ m | label }}</option>
                 }
@@ -78,7 +81,11 @@ import { PAYMENT_METHODS, PaymentMethod } from './payment-methods';
             </button>
           </div>
           <p class="soft">
-            O reembolso sai do seu caixa, que precisa estar aberto em {{ d.companyName }}.
+            @if (refundMethod() === null) {
+              Venda do canal {{ d.channelName }}: nenhum caixa muda. Devolva o dinheiro pelo canal.
+            } @else {
+              O reembolso sai do seu caixa, que precisa estar aberto em {{ d.companyName }}.
+            }
           </p>
         }
       }
@@ -94,7 +101,13 @@ export class ReturnDetail {
   private readonly confirm = inject(Confirm);
   protected readonly task = createTask();
   protected readonly methods = PAYMENT_METHODS;
-  protected readonly method = signal<PaymentMethod>('Cash');
+  /** Indefinido enquanto a pessoa não escolhe: vale o padrão da venda. */
+  protected readonly method = signal<PaymentMethod | null | undefined>(undefined);
+  protected readonly refundMethod = computed(() => {
+    const chosen = this.method();
+    if (chosen !== undefined) return chosen;
+    return this.detail.data()?.channelName ? null : 'Cash';
+  });
   protected readonly detail = load(
     () => this.id(),
     (id) => this.returnsService.find(id),
@@ -110,9 +123,9 @@ export class ReturnDetail {
       () =>
         this.returnsService.approve(this.id(), {
           userId: this.session.current.userId,
-          refundMethod: this.method(),
+          refundMethod: this.refundMethod(),
         }),
-      'Devolução aprovada e reembolsada.',
+      'Devolução aprovada.',
     );
     if (ok) this.refresh();
   }

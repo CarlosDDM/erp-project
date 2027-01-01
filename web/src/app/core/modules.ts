@@ -3,7 +3,8 @@ import type { Observable } from 'rxjs';
 import type { OtherApp } from './apps';
 import type { IconName } from './icon-name';
 
-export type ModuleId = 'pdv' | 'sales' | 'catalog' | 'stock' | 'management' | 'registry';
+export type ModuleId =
+  'pdv' | 'sales' | 'catalog' | 'stock' | 'management' | 'registry' | 'integrations';
 
 /**
  * O que um módulo declara para a casca, e a única coisa que ela conhece dele.

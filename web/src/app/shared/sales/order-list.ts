@@ -103,6 +103,9 @@ const short: Record<string, string> = {
                         queryParamsHandling="merge"
                         >Venda {{ o.id }}</a
                       >
+                      @if (o.channelName) {
+                        <small class="soft channel">{{ o.channelName }}</small>
+                      }
                     </th>
                     <td class="m-hide">{{ o.paidAt ?? o.createdAt | when }}</td>
                     @if (!fixedCompany()) {
@@ -149,6 +152,11 @@ const short: Record<string, string> = {
       align-items: baseline;
       max-width: none;
       margin-bottom: 8px;
+    }
+    .channel {
+      display: block;
+      font-size: 13px;
+      font-weight: 400;
     }
     .summary b {
       font-size: 18px;

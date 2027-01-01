@@ -2,6 +2,7 @@ import { Injectable, computed, inject } from '@angular/core';
 import { Access } from '../core/access';
 import type { AppModule } from '../core/modules';
 import { catalogModule } from '../modules/catalog/module';
+import { integrationsModule } from '../modules/integrations/module';
 import { managementModule } from '../modules/management/module';
 import { registryModule } from '../modules/registry/module';
 import { salesModule } from '../modules/sales/module';
@@ -16,6 +17,7 @@ export const MODULES: AppModule[] = [
   stockModule,
   managementModule,
   registryModule,
+  integrationsModule,
 ];
 
 /** Os módulos que a pessoa pode abrir. */

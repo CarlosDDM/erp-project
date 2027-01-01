@@ -1,5 +1,6 @@
 using NSubstitute;
 using Erp.Application.Integrations;
+using Erp.Application.Interfaces;
 using Erp.Application.Tests.Orders;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
@@ -190,6 +191,22 @@ public sealed class InboundProcessorTests
         Assert.Empty(_scenario.Base.Stock.Movements);
         Assert.True(inbound.NeedsReview);
         Assert.Equal(IntegrationErrorCode.ChangedAfterSale, Assert.Single(inbound.Issues).Code);
+    }
+
+    [Fact]
+    public async Task DescartarPedidoQueJaTemVenda_DeveRecusar()
+    {
+        var inbound = Recebido();
+        inbound.Finish(InboundOrderStatus.Failed, InboundAttemptResult.Failed, [], DateTime.UtcNow);
+        _inbounds.FindSaleIdAsync(70, Arg.Any<CancellationToken>()).Returns(5);
+
+        var result = await new InboundActionHandler(_inbounds, _scenario.Base.Users, _scenario.Base.UnitOfWork,
+                Substitute.For<IInboundSignal>())
+            .Handle(new InboundActionCommand(70, InboundAction.Reject, 1, "Desisto"), CancellationToken.None);
+
+        Assert.Equal(ErrorType.Conflict, result.ErrorType);
+        Assert.Equal(InboundOrderStatus.Failed, inbound.Status);
+        await _scenario.Base.NaoDeveSalvar();
     }
 
     [Fact]

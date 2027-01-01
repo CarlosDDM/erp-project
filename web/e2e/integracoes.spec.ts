@@ -3,8 +3,12 @@ import { Erp, Store, expect, test } from './base';
 import { Outside, channel, order, sign, wooOrder } from './canais';
 
 const sales = async (erp: Erp, store: Store) =>
-  (await erp.send<{ totalCount: number }>('get', `order?companyId=${store.companyId}&status=Approved`))
-    .totalCount;
+  (
+    await erp.send<{ totalCount: number }>(
+      'get',
+      `order?companyId=${store.companyId}&status=Approved`,
+    )
+  ).totalCount;
 
 test('o mesmo pedido chegando muitas vezes ao mesmo tempo gera uma venda só', async ({
   request,
@@ -128,7 +132,9 @@ test('a consulta de produtos devolve só o que mudou, também o desbloqueado e o
   const item = await erp.product(store, 'Mudou', { price: 10, stock: 5 });
   const site = new Outside(request, await channel(erp, store));
   const changed = async (since: string) => {
-    const answer = await site.get(`produtos?pageSize=200&updatedSince=${encodeURIComponent(since)}`);
+    const answer = await site.get(
+      `produtos?pageSize=200&updatedSince=${encodeURIComponent(since)}`,
+    );
     expect(answer.ok()).toBeTruthy();
     const { items } = await answer.json();
     return items.find((p: { id: number }) => p.id === item.id);
@@ -164,7 +170,9 @@ test('WooCommerce: teste de ativação, assinatura e pedido com aspas e acentos'
   expect(ping.status()).toBe(200);
 
   const body = wooOrder(5001, item.barcode);
-  expect((await site.webhook('order.created', body, sign(body, 'outro-segredo-qualquer'))).status()).toBe(401);
+  expect(
+    (await site.webhook('order.created', body, sign(body, 'outro-segredo-qualquer'))).status(),
+  ).toBe(401);
   expect((await site.webhook('order.created', body, '')).status()).toBe(401);
   expect((await site.webhook('order.created', `${body} `, sign(body))).status()).toBe(401);
   expect((await site.get('pedidos/5001')).status()).toBe(404);
@@ -183,10 +191,16 @@ test('WooCommerce: teste de ativação, assinatura e pedido com aspas e acentos'
   expect(sale.amount).toBe(20);
 
   // Cancelado lá: a venda é cancelada sem caixa. Um aviso antigo que chega depois não a refaz.
-  const canceled = wooOrder(5001, item.barcode, { status: 'cancelled', modified: '2027-01-01T16:00:00' });
+  const canceled = wooOrder(5001, item.barcode, {
+    status: 'cancelled',
+    modified: '2027-01-01T16:00:00',
+  });
   await site.webhook('order.updated', canceled);
   expect((await site.processed('5001')).status).toBe('Canceled');
-  await site.webhook('order.updated', wooOrder(5001, item.barcode, { status: 'completed', modified: '2027-01-01T15:30:00' }));
+  await site.webhook(
+    'order.updated',
+    wooOrder(5001, item.barcode, { status: 'completed', modified: '2027-01-01T15:30:00' }),
+  );
   expect((await site.processed('5001')).status).toBe('Canceled');
   expect(await sales(erp, store)).toBe(0);
   expect(await erp.stock(store, item)).toBe(10);
@@ -203,8 +217,13 @@ test('WooCommerce: aguardando pagamento não vende, e exclusão antes da criaç�
   await site.webhook('order.created', wooOrder(6001, item.barcode, { status: 'on-hold' }));
   expect((await site.processed('6001')).status).toBe('AwaitingPayment');
   expect(await erp.stock(store, item)).toBe(10);
-  await site.webhook('order.updated', wooOrder(6001, item.barcode, { modified: '2027-01-01T17:00:00' }));
-  await expect.poll(async () => (await site.status('6001')).status, { timeout: 20_000 }).toBe('Completed');
+  await site.webhook(
+    'order.updated',
+    wooOrder(6001, item.barcode, { modified: '2027-01-01T17:00:00' }),
+  );
+  await expect
+    .poll(async () => (await site.status('6001')).status, { timeout: 20_000 })
+    .toBe('Completed');
   expect(await erp.stock(store, item)).toBe(8);
 
   await site.webhook('order.deleted', '{"id":6002}');
@@ -270,7 +289,10 @@ test('força de vendas com preço diferente espera aprovação; venda sem caixa 
 
   await seller.send(order('2', item.barcode, 1));
   const second = await seller.processed('2');
-  await erp.send('post', `order/${second.saleId}/cancel`, { userId: store.userId, reason: 'Teste' });
+  await erp.send('post', `order/${second.saleId}/cancel`, {
+    userId: store.userId,
+    reason: 'Teste',
+  });
   expect((await seller.status('2')).status).toBe('Canceled');
   expect(await erp.stock(store, item)).toBe(9);
 });
@@ -291,6 +313,8 @@ test('corpo grande demais e JSON quebrado são recusados; o PDV não tem a entra
 
   for (const path of ['integracao/v1/produtos', 'saleschannel', 'inboundorder'])
     expect((await request.get(`/pdv/api/${path}`)).status(), path).toBe(404);
-  const hook = await request.post(`/pdv/api/integracao/woocommerce/${site.channel.publicId}`, { data: '{}' });
+  const hook = await request.post(`/pdv/api/integracao/woocommerce/${site.channel.publicId}`, {
+    data: '{}',
+  });
   expect(hook.status()).toBeGreaterThanOrEqual(404);
 });

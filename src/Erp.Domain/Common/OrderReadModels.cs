@@ -16,6 +16,9 @@ public sealed record OrderSummary(
     DateTime? CanceledAt,
     string? CancelReason)
 {
+    /// <summary>Canal de fora do PDV por onde a venda entrou; nulo é venda do PDV.</summary>
+    public string? ChannelName { get; init; }
+
     /// <summary>Preenchidos só na listagem.</summary>
     public IReadOnlyList<OrderPaymentMethod> PaymentMethods { get; init; } = [];
     public bool HasDevolution { get; init; }

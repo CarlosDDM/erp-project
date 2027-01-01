@@ -91,7 +91,13 @@ public sealed class DevolutionRepository : IDevolutionRepository
                 .Sum(i => i.RefundAmount),
             devolution.CreatedAt, devolution.UpdatedAt,
             _context.Set<DevolutionItem>()
-                .Any(i => i.DevolutionId == devolution.Id && i.Status == DevolutionItemStatus.Pending));
+                .Any(i => i.DevolutionId == devolution.Id && i.Status == DevolutionItemStatus.Pending))
+        {
+            ChannelName = _context.Orders
+                .Where(o => o.Id == devolution.OrderId)
+                .SelectMany(o => _context.SalesChannels.Where(c => c.Id == o.ChannelId).Select(c => c.Name))
+                .FirstOrDefault()
+        };
 
     public Task<bool> IsChannelSaleAsync(int orderId, CancellationToken ct = default)
         => _context.Orders.AnyAsync(o => o.Id == orderId && o.ChannelId != null, ct);

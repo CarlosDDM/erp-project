@@ -198,7 +198,10 @@ public static class WooCommerceOrder
 
     /// <summary>Dinheiro vem como texto com ponto; alguns campos vêm como número, às vezes com muitas casas.</summary>
     private static decimal Number(JsonElement parent, string name)
-        => decimal.TryParse(Text(parent, name), NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : 0;
+        => decimal.TryParse(Text(parent, name), NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
+            // Limitado para somas não estourarem; acima do que as colunas guardam, é recusado do mesmo jeito.
+            ? Math.Clamp(value, -1_000_000_000_000m, 1_000_000_000_000m)
+            : 0;
 
     private static DateTime? Date(JsonElement parent, string name)
         => DateTime.TryParse(Text(parent, name), CultureInfo.InvariantCulture,

@@ -7,6 +7,6 @@ import { UI } from '../../ui';
   imports: [UI, OrderList],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template:
-    '<ui-page-header title="Vendas" text="Cancelar ou devolver exige um caixa aberto na loja da venda." /><app-order-list />',
+    '<ui-page-header title="Vendas" text="Cancelar ou devolver uma venda do PDV exige um caixa aberto na loja dela." /><app-order-list />',
 })
 export class Orders {}
