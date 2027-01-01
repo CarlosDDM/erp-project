@@ -52,6 +52,12 @@ ENTRYPOINT ["dotnet", "Erp.Pdv.Api.dll"]
 
 # A última fase é a usada sem --target, na produção ou quando executada no VS no modo normal
 FROM base AS gerencial
+# As chaves que cifram os segredos dos webhooks precisam sobreviver ao contêiner (veja docs/integracoes.md).
+USER root
+RUN mkdir -p /var/lib/erp/chaves-integracao && chown $APP_UID /var/lib/erp/chaves-integracao
+USER $APP_UID
+ENV Integrations__KeysPath=/var/lib/erp/chaves-integracao
+VOLUME /var/lib/erp/chaves-integracao
 WORKDIR /app
 COPY --from=publish /app/publish .
 COPY --from=web /web/dist/gerencial/browser ./wwwroot

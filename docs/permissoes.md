@@ -30,8 +30,15 @@ São dois, no mesmo site: o PDV (`/pdv`) e o Gerencial (`/gerencial`), este com 
 | Estoque | `/gerencial/estoque` | Saldos, compras, transferências e fornecedores |
 | Gestão | `/gerencial/gestao` | Preços, custos, markup, lucro e relatórios |
 | Cadastros | `/gerencial/cadastros` | Lojas, logins e perfis |
+| Integrações | `/gerencial/integracoes` | Pedidos recebidos de fora e canais (chaves e segredos) |
 
 Cada módulo é aberto pela tela de módulos e o menu dele não leva a outro. Atalhos pontuais (por exemplo "Mudar preço" no Resumo) só aparecem para quem tem o módulo de destino.
+
+## Integrações
+
+- A entrada dos outros serviços (`/gerencial/api/integracao/`) já é protegida: exige a chave do canal ou, no WooCommerce, a assinatura do corpo.
+- A administração (`/gerencial/api/SalesChannel` e `/gerencial/api/InboundOrder`) não tem login, como o resto do sistema. Quem alcança essas rotas cria canal, troca chave e vê dados de compradores: não as deixe acessíveis pela internet (veja `docs/integracoes.md`).
+- Quando houver login, este módulo pede permissão própria: ver pedidos e mexer em canais podem ficar com pessoas diferentes.
 
 ## Proposta de perfis, ainda não confirmada
 
@@ -39,4 +46,4 @@ Cada módulo é aberto pela tela de módulos e o menu dele não leva a outro. At
 |---|---|
 | Operador | PDV |
 | Gerente | PDV, Vendas, Estoque e Gestão, só das suas lojas |
-| Administrador | Todos |
+| Administrador | Todos, e só ele com Integrações |

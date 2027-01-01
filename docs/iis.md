@@ -57,7 +57,26 @@ No Gerenciador do IIS:
 
 Confira: `https://servidor/pdv/api/status` e `https://servidor/gerencial/api/status` respondem `Healthy`. Depois abra `https://servidor/gerencial/`.
 
-## 5. Atualizar só um
+## 5. Integrações: o que o Gerencial precisa a mais
+
+O Gerencial processa em segundo plano os pedidos que chegam dos canais. O IIS, por padrão, desliga uma aplicação parada há 20 minutos e só a sobe na próxima chamada: com isso, um pedido já recebido ficaria esperando.
+
+1. Ative a função **Inicialização de Aplicativos** (Application Initialization) do IIS.
+2. No pool `ERP-Gerencial`, em **Configurações Avançadas**: **Modo de Início** = `AlwaysRunning` e **Tempo Ocioso Limite (minutos)** = `0`.
+3. Na aplicação `gerencial`, em **Configurações Avançadas**: **Pré-carregamento Habilitado** = `True`.
+
+Crie a pasta das chaves que cifram os segredos dos webhooks, fora das pastas de publicação, só para o pool e os administradores:
+
+```powershell
+New-Item -ItemType Directory C:\ProgramData\Erp\chaves-integracao -Force
+icacls C:\ProgramData\Erp\chaves-integracao /inheritance:r /grant "IIS AppPool\ERP-Gerencial:(OI)(CI)M" /grant "*S-1-5-32-544:(OI)(CI)F" /grant "*S-1-5-18:(OI)(CI)F"
+```
+
+Inclua essa pasta na cópia de segurança, junto com o banco. Para usar outra, defina `Integrations__KeysPath`. Detalhes em `docs/integracoes.md`.
+
+**Antes de expor o servidor à internet**, leia em `docs/integracoes.md` como liberar de fora só `/gerencial/api/integracao/`. As demais rotas não têm login.
+
+## 6. Atualizar só um
 
 Exemplo do Gerencial, com o PDV vendendo normalmente:
 
@@ -67,6 +86,8 @@ Exemplo do Gerencial, com o PDV vendendo normalmente:
 4. Inicie o pool.
 
 Para o PDV é igual, com o pool `ERP-PDV`.
+
+Depois de atualizar o Gerencial, confira na loja virtual se o webhook continua **Ativo** (WooCommerce, Configurações, Avançado, Webhooks). Com o pool parado o WooCommerce recebe erro e, depois de algumas falhas seguidas, desliga o webhook sem avisar a loja.
 
 Os dois usam o mesmo banco e as mesmas regras. Se a versão nova tem migration, ou mudou uma regra de venda, estoque ou caixa, atualize os dois. Uma migration que remove ou renomeia coluna quebra o serviço que ficou na versão antiga.
 

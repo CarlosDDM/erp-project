@@ -3,7 +3,7 @@
 Angular 22. Duas aplicações, uma para cada serviço, que compartilham o código de `core`, `ui` e `shared`:
 
 - **PDV**, em `/pdv`: venda e caixa do operador, com entrada própria.
-- **Gerencial**, em `/gerencial`: a tela de módulos e Vendas, Catálogo, Estoque, Gestão e Cadastros.
+- **Gerencial**, em `/gerencial`: a tela de módulos e Vendas, Catálogo, Estoque, Gestão, Cadastros e Integrações.
 
 Cada uma é entregue pelo seu serviço (`src/Erp.Pdv.Api` e `src/Erp.Api`), e um funciona com o outro parado.
 
@@ -76,7 +76,7 @@ Na tela de venda, F4 a F7 não chegam ao navegador. Cartão e Pix pedem uma conf
 | `src/app/ui`      | Componentes visuais, sem regra de negócio                                            |
 | `src/app/shared`  | Peças e serviços usados nas duas áreas: busca de produto, vendas, devoluções e lojas |
 | `src/app/shell`   | A casca do Gerencial: entrada, tela de módulos e moldura com o menu                  |
-| `src/app/modules` | Um módulo por pasta: `pdv`, `sales`, `catalog`, `stock`, `management` e `registry`   |
+| `src/app/modules` | Um por pasta: `pdv`, `sales`, `catalog`, `stock`, `management`, `registry` e `integrations` |
 | `e2e`             | Testes de tela                                                                       |
 
 O Gerencial começa em `src/main.ts` e `app.routes.ts`; o PDV, em `src/main.pdv.ts` e `pdv.routes.ts`.
@@ -92,5 +92,7 @@ O Gerencial começa em `src/main.ts` e `app.routes.ts`; o PDV, em `src/main.pdv.
 - `npm run modulos` confere essas regras e roda junto com `npm test`.
 
 `src/app/core/api/schema.ts` e `openapi.json` são gerados: não edite à mão.
+
+O módulo Integrações recebe pedidos de fora (lojas virtuais e vendedores) pela API do Gerencial, que também os processa em segundo plano. Veja `docs/integracoes.md`.
 
 Na loja, cada API entrega as próprias telas. Para publicar no IIS, veja `docs/iis.md`; o `src/Erp.Api/Dockerfile` gera as duas imagens.
