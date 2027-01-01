@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { forkJoin, of, switchMap } from 'rxjs';
+import { PAGE_SIZE, allPages } from '../../core/all-pages';
 import { FORMATS } from '../../core/format';
 import { load } from '../../core/load';
 import { Session } from '../../core/session';
@@ -128,15 +129,11 @@ export class OrderDetail {
   protected readonly returns = load(
     () => this.id(),
     (id) =>
-      this.returnsService
-        .list({ OrderId: id, PageSize: 100 })
-        .pipe(
-          switchMap((page) =>
-            page.items.length
-              ? forkJoin(page.items.map((d) => this.returnsService.find(d.id)))
-              : of([]),
-          ),
+      allPages((Page) => this.returnsService.list({ OrderId: id, Page, PageSize: PAGE_SIZE })).pipe(
+        switchMap((list) =>
+          list.length ? forkJoin(list.map((d) => this.returnsService.find(d.id))) : of([]),
         ),
+      ),
   );
 
   /** O que ainda não foi devolvido; devoluções pendentes também reservam quantidade. */

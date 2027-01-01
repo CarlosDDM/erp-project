@@ -41,6 +41,10 @@ public sealed class FindAllPricingHandler : IRequestHandler<FindAllPricingQuery,
             .Where(p => !query.OnlyBelowRecommended || p.RecommendedPrice > (p.CurrentPrice ?? 0))
             .ToList();
 
+        // No filtro, o que dá prejuízo vem na frente: o resumo só lê a primeira página.
+        if (query.OnlyBelowRecommended)
+            rows = rows.OrderBy(p => p.CurrentPrice < p.NetCost ? 0 : 1).ToList();
+
         var page = rows.Skip((query.Page - 1) * query.PageSize).Take(query.PageSize).ToList();
 
         return Result<PaginationResponse<PricingResponse>>.Ok(

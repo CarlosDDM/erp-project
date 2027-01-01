@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { Api, BodyOf, QueryOf } from '../../core/api/api';
+import { catchError, filter, from, mergeMap, of, throwError, toArray } from 'rxjs';
+import { Api, ApiError, BodyOf, QueryOf, Schema } from '../../core/api/api';
 
 /** Transferências entre lojas. */
 @Injectable()
@@ -10,8 +11,20 @@ export class TransfersService {
     return this.api.get('/api/StockTransfer', { query });
   }
 
-  blockedForEntry() {
-    return this.api.get('/api/Product', { query: { Blocked: 'StockEntry', PageSize: 100 } });
+  /** Só os produtos da transferência, para nenhum bloqueio ficar de fora por causa do tamanho da lista. */
+  products(ids: number[]) {
+    return from(ids).pipe(
+      mergeMap(
+        (id) =>
+          this.api.get('/api/Product/{id}', { path: { id } }).pipe(
+            // Um produto excluído não tem bloqueio a avisar.
+            catchError((e: ApiError) => (e.status === 404 ? of(null) : throwError(() => e))),
+          ),
+        4,
+      ),
+      filter((p): p is Schema['ProductResponse'] => p !== null),
+      toArray(),
+    );
   }
 
   find(id: number) {

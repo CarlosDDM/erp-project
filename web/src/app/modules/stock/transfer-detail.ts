@@ -54,7 +54,7 @@ import { TransfersService } from './transfers.service';
               uiButton
               type="button"
               [busy]="task.busy()"
-              [disabled]="warnings().length > 0 || blocks.loading()"
+              [disabled]="warnings().length > 0 || products.loading()"
               (click)="act('send')"
             >
               Enviar
@@ -83,16 +83,19 @@ export class TransferDetail {
     (id) => this.transfersService.find(id),
   );
 
-  /** Produtos com entrada bloqueada em alguma loja; só importa antes de enviar. */
-  protected readonly blocks = load(
-    () => (this.detail.data()?.status === 'Pending' ? true : undefined),
-    () => this.transfersService.blockedForEntry(),
+  /** Os produtos da transferência, para saber de bloqueios; só importa antes de enviar. */
+  protected readonly products = load(
+    () => {
+      const transfer = this.detail.data();
+      return transfer?.status === 'Pending' ? transfer.items.map((i) => i.productId) : undefined;
+    },
+    (ids) => this.transfersService.products(ids),
   );
   /** A API recusa o envio: avisa antes do clique. */
   protected readonly warnings = computed(() => {
     const transfer = this.detail.data();
     if (transfer?.status !== 'Pending') return [];
-    const products = this.blocks.data()?.items ?? [];
+    const products = this.products.data() ?? [];
 
     return transfer.items.flatMap((item) => {
       const product = products.find((p) => p.id === item.productId);

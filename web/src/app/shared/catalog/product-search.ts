@@ -76,6 +76,11 @@ export function parseEntry(text: string): { quantity: number | null; term: strin
         } @empty {
           <li class="none">Nenhum produto encontrado para “{{ text() }}”.</li>
         }
+        @if (total() > results().length) {
+          <li class="none">
+            Mostrando {{ results().length }} de {{ total() }}. Digite mais para achar os outros.
+          </li>
+        }
       </ul>
     }`,
   styles: `
@@ -147,6 +152,7 @@ export class ProductSearch {
 
   protected readonly text = signal('');
   protected readonly results = signal<Product[]>([]);
+  protected readonly total = signal(0);
   protected readonly open = signal(false);
   protected readonly active = signal(0);
 
@@ -235,6 +241,7 @@ export class ProductSearch {
       if (parseEntry(this.text()).term !== term) return;
       this.searched = term;
       this.results.set(page.items);
+      this.total.set(page.totalCount);
       this.active.set(0);
       this.open.set(true);
     } catch (error) {

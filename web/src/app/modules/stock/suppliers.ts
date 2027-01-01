@@ -11,7 +11,6 @@ import { Schema } from '../../core/api/api';
 import { SuppliersService } from './suppliers.service';
 import { load } from '../../core/load';
 import { createTask } from '../../core/task';
-import { Lookups } from '../../shared/stores/lookups';
 import { UI } from '../../ui';
 
 type Supplier = Schema['SupplierResponse'];
@@ -99,7 +98,6 @@ type Supplier = Schema['SupplierResponse'];
 })
 export class Suppliers {
   private readonly suppliersService = inject(SuppliersService);
-  private readonly lookups = inject(Lookups);
   protected readonly task = createTask();
   protected readonly size = 20;
   protected readonly search = signal('');
@@ -152,7 +150,7 @@ export class Suppliers {
       )
     ) {
       this.editing.set(false);
-      this.refresh();
+      this.suppliers.reload();
     }
   }
 
@@ -167,11 +165,6 @@ export class Suppliers {
         s.isDisabled ? 'Fornecedor ativado.' : 'Fornecedor desativado.',
       )
     )
-      this.refresh();
-  }
-
-  private refresh(): void {
-    this.suppliers.reload();
-    this.lookups.refresh('suppliers');
+      this.suppliers.reload();
   }
 }

@@ -59,6 +59,12 @@ const STEP = 40;
               ></button>
             }
           </div>
+          @if (size() >= 100 && page.totalCount > page.items.length) {
+            <p class="soft rest">
+              Mostrando os primeiros {{ page.items.length }} de {{ page.totalCount }}. Use a busca
+              para achar os outros.
+            </p>
+          }
           @if (more()) {
             <button
               uiButton
@@ -119,6 +125,10 @@ const STEP = 40;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
       gap: 12px;
+    }
+    .rest {
+      margin: 20px auto;
+      text-align: center;
     }
     .more {
       display: flex;

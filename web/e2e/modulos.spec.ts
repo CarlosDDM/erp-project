@@ -48,7 +48,8 @@ test('categorias, produto, compra e preço recomendado', async ({ page, erp }) =
   await page.getByRole('link', { name: 'Registrar compra' }).click();
   // A lista também tem um campo Fornecedor: espera o formulário abrir.
   await expect(page.getByRole('heading', { name: 'Registrar compra' })).toBeVisible();
-  await page.getByLabel('Fornecedor').selectOption({ label: `Distribuidora ${c}` });
+  await page.getByRole('combobox', { name: 'Fornecedor' }).fill(`Distribuidora ${c}`);
+  await page.getByRole('option', { name: `Distribuidora ${c}` }).click();
   await page.getByRole('combobox', { name: 'Produto da compra' }).fill(`Guaraná ${c}`);
   await page.getByRole('option', { name: `Guaraná ${c}` }).click();
   await page.getByTestId('qtd-0').fill('100');

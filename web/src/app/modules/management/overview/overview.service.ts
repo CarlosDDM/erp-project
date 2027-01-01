@@ -1,4 +1,6 @@
 import { Injectable, inject } from '@angular/core';
+import { map } from 'rxjs';
+import { PAGE_SIZE, allPages } from '../../../core/all-pages';
 import { Api } from '../../../core/api/api';
 
 /** Avisos do resumo. Consulta o que precisa sem depender dos módulos de vendas e catálogo. */
@@ -7,11 +9,19 @@ export class OverviewService {
   private readonly api = inject(Api);
 
   openRegisters(companyId: number | null) {
-    return this.api.get('/api/CashSession', {
-      query: { CompanyId: companyId ?? undefined, Status: 'Open', PageSize: 8 },
-    });
+    return allPages((Page) =>
+      this.api.get('/api/CashSession', {
+        query: {
+          CompanyId: companyId ?? undefined,
+          Status: 'Open',
+          Page,
+          PageSize: PAGE_SIZE,
+        },
+      }),
+    ).pipe(map((items) => ({ items })));
   }
 
+  /** Basta a primeira página: a API traz na frente o que dá prejuízo, e o total conta o resto. */
   pricesBelowRecommended(companyId: number) {
     return this.api.get('/api/Pricing', {
       query: { CompanyId: companyId, OnlyBelowRecommended: true, PageSize: 100 },
@@ -24,8 +34,11 @@ export class OverviewService {
     });
   }
 
+  /** Todos: quem filtra pela loja é a tela, e o bloqueio desta loja pode estar no fim da lista. */
   blockedForSale() {
-    return this.api.get('/api/Product', { query: { Blocked: 'Sale', PageSize: 20 } });
+    return allPages((Page) =>
+      this.api.get('/api/Product', { query: { Blocked: 'Sale', Page, PageSize: PAGE_SIZE } }),
+    ).pipe(map((items) => ({ items })));
   }
 
   /** Vendas pagas entre os dois instantes; só o total interessa. */

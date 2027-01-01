@@ -1,9 +1,9 @@
 import { Injectable, Injector, inject, runInInjectionContext } from '@angular/core';
-import { map } from 'rxjs';
+import { PAGE_SIZE, allPages } from '../../core/all-pages';
 import { Api, Schema } from '../../core/api/api';
 import { Loader, load } from '../../core/load';
 
-/** Listas pequenas usadas em filtros e formulários, buscadas uma vez. Chame ao criar o componente. */
+/** Listas pequenas, sempre completas, usadas em filtros e formulários, buscadas uma vez. Chame ao criar o componente. */
 @Injectable({ providedIn: 'root' })
 export class Lookups {
   private readonly api = inject(Api);
@@ -14,16 +14,10 @@ export class Lookups {
     return this.once('companies', () =>
       load(
         () => true,
-        () => this.api.get('/api/Company', { query: { PageSize: 100 } }).pipe(map((p) => p.items)),
-      ),
-    );
-  }
-
-  suppliers(): Loader<Schema['SupplierResponse'][]> {
-    return this.once('suppliers', () =>
-      load(
-        () => true,
-        () => this.api.get('/api/Supplier', { query: { PageSize: 100 } }).pipe(map((p) => p.items)),
+        () =>
+          allPages((Page) =>
+            this.api.get('/api/Company', { query: { Page, PageSize: PAGE_SIZE } }),
+          ),
       ),
     );
   }
@@ -32,7 +26,8 @@ export class Lookups {
     return this.once('users', () =>
       load(
         () => true,
-        () => this.api.get('/api/User', { query: { PageSize: 100 } }).pipe(map((p) => p.items)),
+        () =>
+          allPages((Page) => this.api.get('/api/User', { query: { Page, PageSize: PAGE_SIZE } })),
       ),
     );
   }
@@ -56,7 +51,7 @@ export class Lookups {
   }
 
   /** Depois de gravar um cadastro que aparece em outras telas. */
-  refresh(name: 'companies' | 'suppliers' | 'users' | 'roles' | 'categories'): void {
+  refresh(name: 'companies' | 'users' | 'roles' | 'categories'): void {
     this.cache.get(name)?.reload();
   }
 

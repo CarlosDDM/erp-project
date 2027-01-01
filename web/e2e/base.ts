@@ -18,6 +18,22 @@ let sequence = 0;
 /** Cada teste cria a própria loja e os próprios produtos, para rodarem juntos sem se atrapalhar. */
 const unique = (): string => `${Date.now() % 1e9}${process.pid % 1000}${sequence++}`;
 
+/** CNPJ válido e praticamente único, para os fornecedores dos testes. */
+export function cnpj(): string {
+  const digits = String(Math.floor(Math.random() * 1e8)).padStart(8, '0') + '0001';
+  const check = (base: string) => {
+    let weight = base.length - 7;
+    const sum = [...base].reduce((total, d) => {
+      total += Number(d) * weight;
+      weight = weight === 2 ? 9 : weight - 1;
+      return total;
+    }, 0);
+    return sum % 11 < 2 ? 0 : 11 - (sum % 11);
+  };
+  const first = digits + check(digits);
+  return first + check(first);
+}
+
 export class Erp {
   constructor(private readonly request: APIRequestContext) {}
 

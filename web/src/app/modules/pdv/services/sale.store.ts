@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, map } from 'rxjs';
+import { PAGE_SIZE, allPages } from '../../../core/all-pages';
 import { ApiError, Schema } from '../../../core/api/api';
 import { load, messageOf } from '../../../core/load';
 import { Session } from '../../../core/session';
@@ -36,9 +37,11 @@ export class SaleStore {
       CompanyId: this.session.companyId(),
       UserId: this.session.userId(),
       Status: 'Pending' as const,
-      PageSize: 50,
     }),
-    (query) => this.saleService.list(query),
+    (query) =>
+      allPages((Page) => this.saleService.list({ ...query, Page, PageSize: PAGE_SIZE })).pipe(
+        map((items) => ({ items })),
+      ),
   );
   readonly held = computed(() =>
     (this.pending.data()?.items ?? []).filter((o) => o.id !== this.order()?.id && o.amount > 0),

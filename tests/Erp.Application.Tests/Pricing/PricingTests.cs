@@ -88,6 +88,21 @@ public sealed class PricingTests
     }
 
     [Fact]
+    public async Task FindAll_AbaixoDoRecomendado_DeveTrazerPrejuizoNaPrimeiraPagina()
+    {
+        _companies.FirstOrDefaultAsync(1, Arg.Any<CancellationToken>()).Returns(Company.Create("Matriz", CompanyType.Matriz).Value!);
+        _categories.ListAllAsync(Arg.Any<CancellationToken>()).Returns(Arvore());
+        // Custo 10: vender a 12 só fica abaixo do recomendado; a 8 dá prejuízo.
+        _repository.ListAsync(default!, default, default, default, default).ReturnsForAnyArgs(
+            [Produto(preco: 12), Produto(preco: 8)]);
+
+        var result = await new FindAllPricingHandler(_repository, _companies, _categories)
+            .Handle(new FindAllPricingQuery { CompanyId = 1, OnlyBelowRecommended = true, PageSize = 1 }, default);
+
+        Assert.Equal(8, Assert.Single(result.Value!.Items).CurrentPrice);
+    }
+
+    [Fact]
     public async Task Find_EmpresaInexistente_DeveRetornarNotFound()
     {
         var result = await new FindPricingHandler(_repository, _companies, _categories)

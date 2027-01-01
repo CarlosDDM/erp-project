@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { Erp, Item, Store, enter, expect, test } from './base';
+import { Erp, Item, Store, cnpj, enter, expect, test } from './base';
 
 // Os nomes começam com "AA" para aparecerem na primeira página da prateleira, ordenada por nome.
 const notice = (page: Page, text: string) =>
@@ -237,17 +237,3 @@ test('bloqueio em uma loja não afeta a outra', async ({ page, erp }) => {
 });
 
 /** CNPJ válido e diferente a cada execução. */
-function cnpj(): string {
-  const digits = String(Math.floor(Math.random() * 1e8)).padStart(8, '0') + '0001';
-  const check = (base: string) => {
-    let weight = base.length - 7;
-    const sum = [...base].reduce((total, d) => {
-      total += Number(d) * weight;
-      weight = weight === 2 ? 9 : weight - 1;
-      return total;
-    }, 0);
-    return sum % 11 < 2 ? 0 : 11 - (sum % 11);
-  };
-  const first = digits + check(digits);
-  return first + check(first);
-}

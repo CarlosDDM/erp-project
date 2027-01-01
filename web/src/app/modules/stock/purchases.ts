@@ -1,30 +1,24 @@
 import { ChangeDetectionStrategy, Component, inject, linkedSignal, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { PurchasesService } from './purchases.service';
 import { lastDays, toInstants } from '../../core/dates';
 import { FORMATS } from '../../core/format';
 import { load } from '../../core/load';
-import { Lookups } from '../../shared/stores/lookups';
+import { SupplierSearch } from './supplier-search';
 import { UI } from '../../ui';
 import { PeriodFilter } from '../../ui/period';
 
 @Component({
   selector: 'app-purchases',
-  imports: [UI, FORMATS, FormsModule, RouterLink, PeriodFilter],
+  imports: [UI, FORMATS, RouterLink, PeriodFilter, SupplierSearch],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ui-page-header title="Compras"
       ><a uiButton routerLink="/estoque/compras/nova">Registrar compra</a></ui-page-header
     >
     <ui-filters>
       <ui-period [(value)]="period" /><ui-field label="Fornecedor"
-        ><select [(ngModel)]="supplier">
-          <option [ngValue]="undefined">Fornecedor</option>
-          @for (s of suppliers.data(); track s.id) {
-            <option [ngValue]="s.id">{{ s.name }}</option>
-          }
-        </select></ui-field
-      >
+        ><app-supplier-search placeholder="Todos os fornecedores" [(value)]="supplier"
+      /></ui-field>
     </ui-filters>
     <ui-load [of]="purchases">
       @if (purchases.data(); as list) {
@@ -68,10 +62,9 @@ import { PeriodFilter } from '../../ui/period';
 })
 export class Purchases {
   private readonly purchasesService = inject(PurchasesService);
-  protected readonly suppliers = inject(Lookups).suppliers();
   protected readonly size = 20;
   protected readonly period = signal(lastDays(30));
-  protected readonly supplier = signal<number | undefined>(undefined);
+  protected readonly supplier = signal<number | null>(null);
   protected readonly page = linkedSignal(() => {
     this.period();
     this.supplier();
@@ -81,7 +74,7 @@ export class Purchases {
     () => ({
       Page: this.page(),
       PageSize: this.size,
-      SupplierId: this.supplier(),
+      SupplierId: this.supplier() ?? undefined,
       ...toInstants(this.period()),
     }),
     (query) => this.purchasesService.list(query),

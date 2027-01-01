@@ -7,14 +7,23 @@ import { createTask } from '../../core/task';
 import { blockFor, blockMessage } from '../../shared/catalog/blocks';
 import { PickedProduct, Product, ProductSearch } from '../../shared/catalog/product-search';
 import { CompanySelect } from '../../shared/stores/company-select';
-import { Lookups } from '../../shared/stores/lookups';
 import { UI } from '../../ui';
 import { PurchaseItem, PurchaseLine, lineCost } from './purchase-line';
 import { PurchasesService } from './purchases.service';
+import { SupplierSearch } from './supplier-search';
 
 @Component({
   selector: 'app-purchase-form',
-  imports: [UI, FORMATS, FormsModule, RouterLink, CompanySelect, ProductSearch, PurchaseLine],
+  imports: [
+    UI,
+    FORMATS,
+    FormsModule,
+    RouterLink,
+    CompanySelect,
+    ProductSearch,
+    PurchaseLine,
+    SupplierSearch,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ui-page-header
       title="Registrar compra"
@@ -28,13 +37,8 @@ import { PurchasesService } from './purchases.service';
         <div class="grid">
           <ui-field label="Loja"><app-company-select [(value)]="company" /></ui-field>
           <ui-field label="Fornecedor"
-            ><select name="supplier" [(ngModel)]="supplier">
-              <option [ngValue]="null">Escolha o fornecedor</option>
-              @for (s of suppliers.data(); track s.id) {
-                <option [ngValue]="s.id">{{ s.name }}</option>
-              }
-            </select></ui-field
-          >
+            ><app-supplier-search placeholder="Escolha o fornecedor" [(value)]="supplier"
+          /></ui-field>
         </div>
         <ui-field label="Adicionar produto"
           ><app-product-search
@@ -71,7 +75,6 @@ export class PurchaseForm {
   private readonly router = inject(Router);
   private readonly session = inject(Session);
   protected readonly task = createTask();
-  protected readonly suppliers = inject(Lookups).suppliers();
   protected readonly company = signal<number | null>(this.session.current.companyId);
   protected readonly supplier = signal<number | null>(null);
   protected readonly lines = signal<PurchaseItem[]>([]);
