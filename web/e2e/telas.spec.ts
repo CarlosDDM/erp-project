@@ -17,9 +17,10 @@ const paths = [
   '/gestao/precos',
   '/gestao/markup',
   '/gestao/relatorios',
-  '/cadastros/lojas',
-  '/cadastros/usuarios',
-  '/cadastros/perfis',
+  '/configuracoes/lojas',
+  '/configuracoes/usuarios',
+  '/configuracoes/perfis',
+  '/configuracoes/opcoes',
   `${PDV}/`,
   `${PDV}/vendas`,
   `${PDV}/fechar`,
@@ -102,14 +103,13 @@ test('a tela de módulos leva a cada um, e endereço inventado volta para ela', 
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page).toHaveURL(/\/inicio$/);
   const tiles = page.getByRole('navigation', { name: 'Módulos' });
-  await expect(tiles.getByRole('link')).toHaveCount(6);
+  await expect(tiles.getByRole('link')).toHaveCount(5);
 
   for (const [name, heading] of [
     ['Vendas', 'Vendas'],
     ['Catálogo', 'Produtos'],
     ['Estoque', 'Estoque'],
     ['Gestão', 'Resumo'],
-    ['Cadastros', 'Lojas'],
     ['Integrações', 'Pedidos recebidos'],
   ]) {
     await tiles.getByRole('link', { name, exact: true }).click();
@@ -118,6 +118,13 @@ test('a tela de módulos leva a cada um, e endereço inventado volta para ela', 
     await expect(page.locator('aside').getByRole('link', { name: /PDV/ })).toHaveCount(0);
     await page.getByRole('link', { name: 'Todos os módulos' }).click();
   }
+  // Configurações fica no topo, fora dos blocos do dia a dia.
+  await expect(tiles.getByRole('link', { name: 'Configurações' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Configurações' }).click();
+  await expect(page.getByRole('heading', { name: 'Lojas', level: 1 })).toBeVisible();
+  // O endereço antigo leva ao novo, com o resto do caminho.
+  await page.goto('/cadastros/perfis');
+  await expect(page).toHaveURL(/\/configuracoes\/perfis$/);
   await page.goto('/financeiro/segredo');
   await expect(page).toHaveURL(/\/inicio$/);
 });
@@ -131,7 +138,7 @@ test('cada módulo é baixado só quando é aberto', async ({ page, erp }) => {
   await expect(page.getByRole('heading', { name: 'Módulos' })).toBeVisible();
   await page.waitForLoadState('networkidle');
   const before = files.size;
-  await page.getByRole('link', { name: 'Cadastros' }).click();
+  await page.getByRole('link', { name: 'Configurações' }).click();
   await expect(page.getByRole('heading', { name: 'Lojas' })).toBeVisible();
   expect(files.size).toBeGreaterThan(before);
 });

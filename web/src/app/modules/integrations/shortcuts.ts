@@ -69,7 +69,10 @@ export function shortcuts(
     case 'UserUnavailable':
       return [channel];
     case 'StoreUnavailable':
-      return [{ label: 'Abrir lojas', module: 'registry', link: ['/cadastros/lojas'] }, channel];
+      return [
+        { label: 'Abrir lojas', module: 'settings', link: ['/configuracoes/lojas'] },
+        channel,
+      ];
     default:
       return sale;
   }

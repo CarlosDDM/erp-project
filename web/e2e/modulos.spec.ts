@@ -134,7 +134,7 @@ test('edita e exclui um produto', async ({ page, erp }) => {
 test('ajusta o estoque e transfere para a filial', async ({ page, erp }) => {
   const store = await erp.store();
   const item = await erp.product(store, 'Sabão', { price: 5 });
-  await enter(page, store, '/cadastros/lojas');
+  await enter(page, store, '/configuracoes/lojas');
   await page.getByRole('button', { name: 'Nova loja' }).click();
   await page.getByLabel('Nome').fill(`Filial ${store.code}`);
   await page.getByLabel('Matriz').selectOption({ label: store.companyName });
@@ -188,7 +188,7 @@ test('fornecedor, perfil, usuário e dados fiscais', async ({ page, erp }) => {
   await page.getByRole('menuitem', { name: 'Desativar' }).click();
   await expect(page.getByText(`Atacado ${c}`)).toHaveCount(0);
 
-  await page.goto('/cadastros/perfis');
+  await page.goto('/configuracoes/perfis');
   await page.getByRole('button', { name: 'Novo perfil' }).click();
   await page.getByLabel('Nome do perfil').fill(`Gerente ${c}`);
   await page.getByRole('button', { name: 'Salvar perfil' }).click();

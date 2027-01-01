@@ -28,8 +28,7 @@ test('com o Gerencial parado o PDV abre, entra e conclui uma venda', async ({
   await page.goto(`${PDV}/`);
   await page.getByLabel('Loja').selectOption({ label: store.companyName });
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await page.getByTestId('abertura').fill('5000');
-  await page.getByRole('button', { name: /^Abrir caixa/ }).click();
+  // Sem opção ligada, o PDV vai direto para a venda: o caixa abre sozinho.
   const field = page.getByRole('combobox', { name: 'Produto', exact: true });
   await field.fill(item.barcode);
   await field.press('Enter');
@@ -73,7 +72,7 @@ test('com o PDV parado o Gerencial funciona, e o PDV volta sozinho', async ({
 
   await service(request, 'pdv', 'iniciar');
   await page.goto(`${PDV}/`);
-  await expect(page.getByRole('heading', { name: 'Abrir o caixa' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Caixa livre' })).toBeVisible();
 });
 
 /** Quantas transações do banco estão esperando uma trava: prova que o processamento parou no meio da gravação. */

@@ -8,7 +8,7 @@ const ALL: ModuleId[] = [
   'catalog',
   'stock',
   'management',
-  'registry',
+  'settings',
   'integrations',
 ];
 

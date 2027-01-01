@@ -104,6 +104,10 @@ export class Erp {
     return page.items[0]?.quantity ?? 0;
   }
 
+  /** A exceção da loja; os testes não mexem na opção geral, que vale para todas. */
+  options = (s: Store, askOpeningCash: boolean | null, countCashOnClose: boolean | null) =>
+    this.send('put', `options/${s.companyId}`, { askOpeningCash, countCashOnClose });
+
   openRegister = (s: Store, openingAmount = 100): Promise<{ id: number }> =>
     this.send('post', 'cashsession/open', {
       companyId: s.companyId,

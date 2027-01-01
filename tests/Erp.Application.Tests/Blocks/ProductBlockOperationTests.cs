@@ -69,7 +69,7 @@ public sealed class ProductBlockOperationTests
 
     private Task<Result<OrderResponse>> Finalizar()
         => new CheckoutOrderHandler(_scenario.Orders, Base.Companies, Base.Products, Base.Users, _scenario.CashSessions,
-                Base.Ledger, Base.Blocks, Base.UnitOfWork, Logger<CheckoutOrderHandler>())
+                Base.Ledger, Base.Blocks, _scenario.Options, Base.UnitOfWork, Logger<CheckoutOrderHandler>())
             .Handle(new CheckoutOrderCommand(5, [new(OrderPaymentMethod.Cash, 20m)]), CancellationToken.None);
 
     private Task<Result<StockBalanceResponse>> Ajustar(decimal quantity, int companyId = 1)
@@ -206,7 +206,7 @@ public sealed class ProductBlockOperationTests
         BloquearEntrada();
 
         var result = await new CancelOrderHandler(_scenario.Orders, Base.Users, _scenario.CashSessions, Base.Ledger,
-                Base.UnitOfWork, Logger<CancelOrderHandler>())
+                _scenario.Options, Base.UnitOfWork, Logger<CancelOrderHandler>())
             .Handle(new CancelOrderCommand(5, 1, "Desistência"), CancellationToken.None);
 
         Assert.True(result.IsSuccess, result.Error);
@@ -241,7 +241,7 @@ public sealed class ProductBlockOperationTests
         devolutions.FindForUpdateAsync(9, Arg.Any<CancellationToken>()).Returns(order.Devolutions.Single());
 
         var approved = await new ApproveDevolutionHandler(devolutions, Base.Companies, Base.Users, _scenario.CashSessions,
-                Base.Ledger, Base.UnitOfWork, Logger<ApproveDevolutionHandler>())
+                Base.Ledger, _scenario.Options, Base.UnitOfWork, Logger<ApproveDevolutionHandler>())
             .Handle(new ApproveDevolutionCommand(9, 1, null, OrderPaymentMethod.Pix), CancellationToken.None);
 
         Assert.True(approved.IsSuccess, approved.Error);

@@ -24,13 +24,18 @@ import { AvailableModules } from './modules';
       <span class="mark"><ui-icon name="store" /></span>
       <strong>{{ session.operator()?.companyName }}</strong>
       <span class="soft who">{{ session.operator()?.userName }}</span>
+      @for (m of top(); track m.id) {
+        <a class="settings" [routerLink]="'/' + m.path"
+          ><ui-icon [name]="m.icon" /><span>{{ m.name }}</span></a
+        >
+      }
       <button type="button" (click)="leave()">Trocar operador</button>
     </header>
     <main>
       <h1>Início</h1>
       @if (modules.list().length) {
         <div class="top">
-          <ui-load [of]="progress">
+          <ui-load class="side" [of]="progress">
             @if (progress.data(); as p) {
               @if (p.starting) {
                 <ui-panel title="Primeiros passos" class="steps">
@@ -98,14 +103,14 @@ import { AvailableModules } from './modules';
     </main>`,
   styles: `
     :host {
-      display: grid;
-      grid-template-rows: auto 1fr;
-      grid-template-columns: minmax(0, 1fr);
+      display: flex;
+      flex-direction: column;
       height: 100%;
       overflow: auto;
       background: var(--bg);
     }
     header {
+      flex: none;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -130,6 +135,13 @@ import { AvailableModules } from './modules';
     }
     .who {
       margin-left: auto;
+    }
+    .settings {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      font-weight: 500;
     }
     button {
       min-height: 44px;
@@ -157,8 +169,8 @@ import { AvailableModules } from './modules';
       align-items: stretch;
       gap: 16px;
     }
-    /* O bloco dos números não é uma caixa: os painéis dele entram direto na fileira. */
-    .top > ui-load {
+    /* Em tela larga os blocos dos números entram direto na fileira; em menor, empilham ao lado da lista. */
+    .top > .side {
       display: contents;
     }
     .sold {
@@ -166,7 +178,6 @@ import { AvailableModules } from './modules';
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      justify-content: space-between;
       gap: 8px;
     }
     .top ui-panel[title] {
@@ -177,6 +188,21 @@ import { AvailableModules } from './modules';
     }
     app-home-todos {
       flex: 4 1 420px;
+    }
+    @media (max-width: 1599px) {
+      .top > .side {
+        display: flex;
+        flex: 1 1 300px;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .side > ui-panel,
+      .top .side ui-panel[title] {
+        flex: none;
+      }
+      app-home-todos {
+        flex: 2 1 420px;
+      }
     }
     .top a {
       display: inline-flex;
@@ -201,7 +227,7 @@ import { AvailableModules } from './modules';
     }
     nav {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
       gap: 12px;
     }
     @media (max-width: 600px) {
@@ -212,8 +238,24 @@ import { AvailableModules } from './modules';
       .who {
         display: none;
       }
-      button {
-        margin-left: auto;
+      header strong {
+        flex: 1 1 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      /* No celular o botão fica só com o ícone; o nome continua para a leitura de tela. */
+      .settings {
+        justify-content: center;
+        min-width: 44px;
+        font-size: 18px;
+      }
+      .settings span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
       }
       main {
         padding: 16px 12px 32px;
@@ -232,6 +274,7 @@ export class Launcher {
   private readonly home = inject(HomeService);
   protected readonly money = formatMoney;
   protected readonly tiles = computed(() => this.modules.list().filter((m) => !m.top));
+  protected readonly top = computed(() => this.modules.list().filter((m) => m.top));
   protected readonly showsSales = computed(
     () => this.access.can('sales') || this.access.can('management'),
   );

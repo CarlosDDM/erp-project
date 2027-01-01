@@ -13,6 +13,7 @@ public sealed class OpenCashSessionHandler : IRequestHandler<OpenCashSessionComm
     private readonly ICashSessionRepository _repository;
     private readonly ICompanyRepository _companyRepository;
     private readonly IUserRepository _userRepository;
+    private readonly ISystemOptionsRepository _options;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<OpenCashSessionHandler> _logger;
 
@@ -20,12 +21,14 @@ public sealed class OpenCashSessionHandler : IRequestHandler<OpenCashSessionComm
         ICashSessionRepository repository,
         ICompanyRepository companyRepository,
         IUserRepository userRepository,
+        ISystemOptionsRepository options,
         IUnitOfWork unitOfWork,
         ILogger<OpenCashSessionHandler> logger)
     {
         _repository = repository;
         _companyRepository = companyRepository;
         _userRepository = userRepository;
+        _options = options;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
@@ -52,6 +55,9 @@ public sealed class OpenCashSessionHandler : IRequestHandler<OpenCashSessionComm
 
         if (await _repository.FindOpenIdAsync(command.UserId, ct) is not null)
             return Fail(Result.Fail($"O usuário {command.UserId} já possui um caixa aberto.", ErrorType.Conflict));
+
+        var rules = await _options.ReadCashRulesAsync(command.CompanyId, ct);
+        session = CashSession.Open(command.CompanyId, command.UserId, command.OpeningAmount, rules.CountCashOnClose);
 
         _repository.Add(session.Value!);
 

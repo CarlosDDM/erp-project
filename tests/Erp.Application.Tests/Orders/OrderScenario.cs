@@ -21,6 +21,7 @@ internal sealed class OrderScenario
     public List<Order> Added { get; } = [];
     public List<Product> Catalog { get; } = [];
     public ICashSessionRepository CashSessions { get; } = Substitute.For<ICashSessionRepository>();
+    public ISystemOptionsRepository Options { get; } = Substitute.For<ISystemOptionsRepository>();
 
     /// <summary>Caixas abertos na empresa 1: Id 3 do usuário 1 e Id 4 do usuário 2, com 100,00 de abertura.</summary>
     public CashSession Caixa { get; private set; } = null!;
@@ -48,6 +49,7 @@ internal sealed class OrderScenario
         Caixa = CaixaAberto(3, userId: 1);
         CaixaDoUsuario2 = CaixaAberto(4, userId: 2);
         CashSessions.SumSalesAsync(Arg.Any<int>(), Arg.Any<CancellationToken>()).Returns(Vendas);
+        Opcoes(askOpeningCash: true, countCashOnClose: true);
 
         Orders.When(r => r.Add(Arg.Any<Order>())).Do(c => Added.Add(c.Arg<Order>()));
         Orders.FindDetailAsync(Arg.Any<int>(), Arg.Any<CancellationToken>()).Returns(Detalhe());
@@ -70,6 +72,15 @@ internal sealed class OrderScenario
         typeof(CashSession).GetProperty(nameof(CashSession.Id))!.SetValue(session, id);
         CashSessions.FindOpenForUpdateAsync(userId, Arg.Any<CancellationToken>()).Returns(session);
         return session;
+    }
+
+    /// <summary>A opção geral; o cenário começa com as duas ligadas, como o caixa completo.</summary>
+    public void Opcoes(bool askOpeningCash, bool countCashOnClose)
+    {
+        var general = new SystemOptions(null);
+        general.Set(askOpeningCash, countCashOnClose);
+        Options.FindAsync(Arg.Any<int?>(), Arg.Any<CancellationToken>())
+            .Returns((general, (SystemOptions?)null));
     }
 
     public void SemCaixa(int userId)

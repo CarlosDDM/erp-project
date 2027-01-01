@@ -17,6 +17,12 @@ public sealed class CashSession
     /// <summary>Operador do caixa.</summary>
     public int UserId { get; private set; }
     public decimal OpeningAmount { get; private set; }
+
+    /// <summary>Falso no caixa aberto sozinho: ninguém contou a gaveta, então o dinheiro dela é desconhecido.</summary>
+    public bool OpeningKnown { get; private set; }
+
+    /// <summary>Se o fechamento confere valores contados. Fixado na abertura, para a opção não mudar o meio do dia.</summary>
+    public bool CountsOnClose { get; private set; }
     public CashSessionStatus Status { get; private set; }
     public DateTime OpenedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
@@ -32,16 +38,29 @@ public sealed class CashSession
 
     private CashSession() { }
 
-    private CashSession(int companyId, int userId, decimal openingAmount)
+    private CashSession(int companyId, int userId, decimal openingAmount, bool openingKnown, bool countsOnClose)
     {
         this.CompanyId = companyId;
         this.UserId = userId;
         this.OpeningAmount = openingAmount;
+        this.OpeningKnown = openingKnown;
+        this.CountsOnClose = countsOnClose;
         this.Status = CashSessionStatus.Open;
         this.OpenedAt = DateTime.UtcNow;
     }
 
-    public static Result<CashSession> Open(int companyId, int userId, decimal openingAmount)
+    /// <summary>Sabe-se quanto há na gaveta, então dá para recusar o que passa disso.</summary>
+    private bool TracksDrawer => this.OpeningKnown && this.CountsOnClose;
+
+    /// <summary>Caixa aberto sozinho, sem perguntar o dinheiro da gaveta.</summary>
+    public static Result<CashSession> OpenAutomatically(int companyId, int userId, bool countsOnClose)
+        => Create(companyId, userId, 0, false, countsOnClose);
+
+    public static Result<CashSession> Open(int companyId, int userId, decimal openingAmount, bool countsOnClose = true)
+        => Create(companyId, userId, openingAmount, true, countsOnClose);
+
+    private static Result<CashSession> Create(int companyId, int userId, decimal openingAmount, bool openingKnown,
+        bool countsOnClose)
     {
         if (companyId <= 0)
             return Result<CashSession>.Fail("O Id da empresa não pode ser zerado ou negativo.");
@@ -57,7 +76,7 @@ public sealed class CashSession
         if (amount.IsFailure)
             return Result<CashSession>.Fail(amount.Error, amount.ErrorType);
 
-        return Result<CashSession>.Ok(new CashSession(companyId, userId, openingAmount));
+        return Result<CashSession>.Ok(new CashSession(companyId, userId, openingAmount, openingKnown, countsOnClose));
     }
 
     /// <summary>
@@ -90,7 +109,7 @@ public sealed class CashSession
         if (open.IsFailure)
             return open;
 
-        if (order.Status != OrderStatus.Approved || order.CashSessionId is not null)
+        if (order.Status != OrderStatus.Approved || order.CashSessionId is not null || order.CashSession is not null)
             return Result.Fail("Apenas uma venda recém-finalizada pode ser registrada no caixa.", ErrorType.Conflict);
 
         if (order.ChannelId is not null)
@@ -99,7 +118,7 @@ public sealed class CashSession
         if (order.CompanyId != this.CompanyId || order.UserId != this.UserId)
             return Result.Fail("O caixa deve ser do usuário e da empresa do pedido.", ErrorType.Conflict);
 
-        order.AssignCashSession(this.Id);
+        order.AssignCashSession(this);
         Touch();
         return Result.Ok();
     }
@@ -204,8 +223,9 @@ public sealed class CashSession
     }
 
     /// <summary>
-    /// Confere o contado com o esperado. Contagem cega: a mensagem de erro cita só a forma de pagamento.
-    /// Diferenças não impedem o fechamento.
+    /// Com contagem, confere o contado com o esperado: a contagem é cega, a mensagem de erro cita só a forma de
+    /// pagamento e diferenças não impedem o fechamento. Sem saber a abertura, o dinheiro é guardado como contado,
+    /// sem comparação. Sem contagem, guarda o total recebido por forma de pagamento.
     /// </summary>
     public Result Close(int userId, IReadOnlyCollection<CashCountInput> counted, string? note,
         IReadOnlyDictionary<OrderPaymentMethod, decimal> sales)
@@ -221,6 +241,22 @@ public sealed class CashSession
         if (note is not null && note.Length > ClosingNoteMaxLength)
             return Result.Fail($"A observação deve ter no máximo {ClosingNoteMaxLength} caracteres.");
 
+        var closed = this.CountsOnClose ? AddCounts(counted, sales) : AddTotals(sales);
+
+        if (closed.IsFailure)
+            return closed;
+
+        this.Status = CashSessionStatus.Closed;
+        this.ClosedByUserId = userId;
+        this.ClosingNote = string.IsNullOrWhiteSpace(note) ? null : note;
+        Touch();
+        this.ClosedAt = this.UpdatedAt;
+        return Result.Ok();
+    }
+
+    private Result AddCounts(IReadOnlyCollection<CashCountInput> counted,
+        IReadOnlyDictionary<OrderPaymentMethod, decimal> sales)
+    {
         if (counted is null || counted.Any(c => c is null))
             return Result.Fail("Informe os valores contados.");
 
@@ -243,19 +279,48 @@ public sealed class CashSession
 
         var expected = CalculateExpected(sales);
         var informed = counted.ToDictionary(c => c.Method, c => c.Amount);
-        var missing = expected.Where(e => e.Value != 0 && !informed.ContainsKey(e.Key)).Select(e => e.Key).ToList();
+        bool Comparable(OrderPaymentMethod method) => this.OpeningKnown || method != OrderPaymentMethod.Cash;
+        var missing = expected
+            .Where(e => e.Value != 0 && Comparable(e.Key) && !informed.ContainsKey(e.Key))
+            .Select(e => e.Key)
+            .ToList();
 
         if (missing.Count > 0)
             return Result.Fail($"Informe o valor contado para: {string.Join(", ", missing)}.");
 
         foreach (var (method, value) in expected)
-            _closings.Add(new CashClosing(this.Id, method, value, informed.GetValueOrDefault(method)));
+        {
+            var count = informed.GetValueOrDefault(method);
 
-        this.Status = CashSessionStatus.Closed;
-        this.ClosedByUserId = userId;
-        this.ClosingNote = string.IsNullOrWhiteSpace(note) ? null : note;
-        Touch();
-        this.ClosedAt = this.UpdatedAt;
+            if (this.OpeningKnown)
+                _closings.Add(new CashClosing(this.Id, method, value, count));
+            else if (method == OrderPaymentMethod.Cash)
+            {
+                if (informed.ContainsKey(method))
+                    _closings.Add(new CashClosing(this.Id, method, null, count));
+            }
+            // Sem a abertura, uma forma sem venda não vira "conferido": não houve o que comparar.
+            else if (value != 0 || count != 0)
+                _closings.Add(new CashClosing(this.Id, method, value, count));
+        }
+
+        return Result.Ok();
+    }
+
+    /// <summary>O recebido por forma: vendas menos estornos e reembolsos. Suprimento e sangria não entram.</summary>
+    private Result AddTotals(IReadOnlyDictionary<OrderPaymentMethod, decimal> sales)
+    {
+        foreach (var method in Enum.GetValues<OrderPaymentMethod>())
+        {
+            var total = sales.GetValueOrDefault(method) - _movements
+                .Where(m => m.PaymentMethod == method
+                    && m.Type is CashMovementType.SaleCancellation or CashMovementType.DevolutionRefund)
+                .Sum(m => m.Amount);
+
+            if (total != 0)
+                _closings.Add(new CashClosing(this.Id, method, total, null));
+        }
+
         return Result.Ok();
     }
 
@@ -283,9 +348,12 @@ public sealed class CashSession
             : Result.Fail("O caixa deve ser do usuário e da empresa da operação.", ErrorType.Conflict);
     }
 
-    /// <summary>A mensagem não informa o saldo, para preservar a contagem cega.</summary>
+    /// <summary>
+    /// A mensagem não informa o saldo, para preservar a contagem cega. Sem saber quanto há na gaveta (abertura
+    /// não informada ou caixa sem contagem), nada é recusado por falta de dinheiro.
+    /// </summary>
     private Result EnsureCashAvailable(decimal amount, IReadOnlyDictionary<OrderPaymentMethod, decimal> sales)
-        => amount <= CalculateExpected(sales)[OrderPaymentMethod.Cash]
+        => !TracksDrawer || amount <= CalculateExpected(sales)[OrderPaymentMethod.Cash]
             ? Result.Ok()
             : Result.Fail("Não há dinheiro suficiente no caixa para esta operação.", ErrorType.Conflict);
 

@@ -39,7 +39,7 @@ export interface OperatorOption {
       [hint]="
         inStore().length
           ? undefined
-          : 'Nenhum operador nesta loja. Cadastre um login no Gerencial, em Cadastros, Logins.'
+          : 'Nenhum operador nesta loja. Cadastre um login no Gerencial, em Configurações, Logins.'
       "
     >
       <select name="user" [(ngModel)]="userId">

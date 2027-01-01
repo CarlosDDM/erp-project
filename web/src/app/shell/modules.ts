@@ -4,7 +4,7 @@ import type { AppModule } from '../core/modules';
 import { catalogModule } from '../modules/catalog/module';
 import { integrationsModule } from '../modules/integrations/module';
 import { managementModule } from '../modules/management/module';
-import { registryModule } from '../modules/registry/module';
+import { settingsModule } from '../modules/settings/module';
 import { salesModule } from '../modules/sales/module';
 import { stockModule } from '../modules/stock/module';
 
@@ -14,7 +14,7 @@ export const MODULES: AppModule[] = [
   catalogModule,
   stockModule,
   managementModule,
-  registryModule,
+  settingsModule,
   integrationsModule,
 ];
 

@@ -37,16 +37,16 @@ public sealed class CashSessionHandlerTests
 
     private Task<Result<CashSessionResponse>> Abrir(int companyId = 1, int userId = 1, decimal amount = 50m)
         => new OpenCashSessionHandler(Repository, _scenario.Base.Companies, _scenario.Base.Users,
-                _scenario.Base.UnitOfWork, OrderScenario.Logger<OpenCashSessionHandler>())
+                _scenario.Options, _scenario.Base.UnitOfWork, OrderScenario.Logger<OpenCashSessionHandler>())
             .Handle(new OpenCashSessionCommand(companyId, userId, amount), CancellationToken.None);
 
     private Task<Result<CashSessionResponse>> Suprir(int id = 3, int userId = 1, decimal amount = 10m, int? expected = null)
-        => new SupplyCashSessionHandler(Repository, _scenario.Base.Users, _scenario.Base.UnitOfWork,
+        => new SupplyCashSessionHandler(Repository, _scenario.Base.Users, _scenario.Options, _scenario.Base.UnitOfWork,
                 OrderScenario.Logger<SupplyCashSessionHandler>())
             .Handle(new SupplyCashSessionCommand(id, userId, amount, "Troco", expected), CancellationToken.None);
 
     private Task<Result<CashSessionResponse>> Sangrar(int id = 3, int userId = 1, decimal amount = 10m, int? expected = null)
-        => new WithdrawCashSessionHandler(Repository, _scenario.Base.Users, _scenario.Base.UnitOfWork,
+        => new WithdrawCashSessionHandler(Repository, _scenario.Base.Users, _scenario.Options, _scenario.Base.UnitOfWork,
                 OrderScenario.Logger<WithdrawCashSessionHandler>())
             .Handle(new WithdrawCashSessionCommand(id, userId, amount, "Cofre", expected), CancellationToken.None);
 

@@ -25,5 +25,7 @@ export const routes: Routes = [
   { path: 'entrar', component: Enter, title: 'Entrar' },
   { path: 'inicio', canMatch: [entered], component: Launcher, title: 'Início' },
   ...MODULES.map(moduleRoute),
+  // O endereço antigo do módulo continua valendo, com o resto do caminho.
+  { path: 'cadastros', redirectTo: 'configuracoes' },
   { path: '**', redirectTo: 'inicio' },
 ];

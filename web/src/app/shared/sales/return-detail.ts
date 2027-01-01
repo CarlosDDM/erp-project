@@ -84,7 +84,7 @@ import { PAYMENT_METHODS, PaymentMethod } from './payment-methods';
             @if (refundMethod() === null) {
               Venda do canal {{ d.channelName }}: nenhum caixa muda. Devolva o dinheiro pelo canal.
             } @else {
-              O reembolso sai do seu caixa, que precisa estar aberto em {{ d.companyName }}.
+              O reembolso sai do seu caixa em {{ d.companyName }}.
             }
           </p>
         }

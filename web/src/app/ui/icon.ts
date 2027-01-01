@@ -7,8 +7,7 @@ const paths: Record<IconName, string> = {
   catalog: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',
   stock: 'M3 20V9l9-5 9 5v11M7 20v-8h10v8M7 16h10',
   management: 'M4 20h16M7 20v-7M12 20V5M17 20v-10',
-  registry:
-    'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5c1.9.9 3 2.9 3 5.5',
+  settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',
   integrations: 'M4 12h11M11 7l5 5-5 5M16 4h4v16h-4',
   register: 'M4 13h16v7H4zM7 13V7h10v6M9 4h6M8 16.5h8',
   store: 'M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0',

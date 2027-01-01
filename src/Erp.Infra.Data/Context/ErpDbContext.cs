@@ -24,6 +24,7 @@ public sealed class ErpDbContext: DbContext
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<Devolution> Devolutions => Set<Devolution>();
     public DbSet<CashSession> CashSessions => Set<CashSession>();
+    public DbSet<SystemOptions> SystemOptions => Set<SystemOptions>();
     public DbSet<SalesChannel> SalesChannels => Set<SalesChannel>();
     public DbSet<InboundOrder> InboundOrders => Set<InboundOrder>();
 

@@ -31,7 +31,8 @@ import { Unconfirmed } from './unconfirmed';
   </form>`,
 })
 export class CashMovement {
-  readonly sessionId = input.required<number>();
+  /** Nulo: o caixa abre junto com o lançamento. */
+  readonly sessionId = input.required<number | null>();
   readonly kind = input.required<'supply' | 'withdrawal'>();
   readonly saved = output<void>();
   protected readonly cash = inject(CashWrites);

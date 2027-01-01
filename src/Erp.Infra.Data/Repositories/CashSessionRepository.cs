@@ -119,7 +119,12 @@ public sealed class CashSessionRepository : ICashSessionRepository
             session.Status, session.OpenedAt, session.UpdatedAt, session.ClosedAt, session.ClosedByUserId,
             closer == null ? null : closer.Name, session.ClosingNote,
             // Com o caixa aberto não há conferência: a contagem continua cega.
+            // Sem nenhum par esperado e contado não há diferença, o que é diferente de diferença zero.
             session.Status == CashSessionStatus.Closed
-                ? _context.Set<CashClosing>().Where(c => c.CashSessionId == session.Id).Sum(c => c.Counted - c.Expected)
-                : (decimal?)null);
+                && _context.Set<CashClosing>().Any(c => c.CashSessionId == session.Id
+                    && c.Expected != null && c.Counted != null)
+                ? _context.Set<CashClosing>().Where(c => c.CashSessionId == session.Id)
+                    .Sum(c => c.Counted - c.Expected)
+                : null,
+            session.OpeningKnown, session.CountsOnClose);
 }

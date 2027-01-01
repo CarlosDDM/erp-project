@@ -1948,6 +1948,233 @@
         }
       }
     },
+    "/api/Options": {
+      "get": {
+        "tags": [
+          "Options"
+        ],
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Options"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveOptionsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveOptionsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveOptionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Options/{companyId}": {
+      "put": {
+        "tags": [
+          "Options"
+        ],
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveOptionsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveOptionsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveOptionsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Order/{id}/cancel": {
       "post": {
         "tags": [
@@ -7425,6 +7652,65 @@
         }
       }
     },
+    "/api/CashRules": {
+      "get": {
+        "tags": [
+          "CashRules"
+        ],
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashRulesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/CashSession/{id}/closing": {
       "get": {
         "tags": [
@@ -7523,6 +7809,166 @@
         "responses": {
           "201": {
             "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashSessionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/CashSession/supply": {
+      "post": {
+        "tags": [
+          "CashSession"
+        ],
+        "summary": "Suprimento de quem ainda não tem caixa aberto, onde a loja não pede o dinheiro da gaveta: ele abre na\r\nmesma gravação. Exige a empresa.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CashMovementRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CashMovementRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CashMovementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashSessionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/CashSession/withdrawal": {
+      "post": {
+        "tags": [
+          "CashSession"
+        ],
+        "summary": "Como o suprimento sem caixa aberto.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CashMovementRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CashMovementRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CashMovementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
@@ -8338,19 +8784,28 @@
             "$ref": "#/components/schemas/OrderPaymentMethod"
           },
           "expected": {
-            "type": "number",
+            "type": [
+              "null",
+              "number"
+            ],
             "format": "double"
           },
           "counted": {
-            "type": "number",
+            "type": [
+              "null",
+              "number"
+            ],
             "format": "double"
           },
           "difference": {
-            "type": "number",
+            "type": [
+              "null",
+              "number"
+            ],
             "format": "double"
           }
         },
-        "description": "Difference positiva é sobra e negativa é falta."
+        "description": "Difference positiva é sobra e negativa é falta; nula sem os dois valores. Sem contagem, Expected é o total\r\nrecebido na forma de pagamento."
       },
       "CashCountRequest": {
         "required": [
@@ -8388,6 +8843,13 @@
             "type": "string"
           },
           "expectedMovements": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "companyId": {
             "type": [
               "null",
               "integer"
@@ -8468,6 +8930,21 @@
         ],
         "description": "O valor da movimentação é sempre positivo; o tipo define o sinal."
       },
+      "CashRulesResponse": {
+        "required": [
+          "askOpeningCash",
+          "countCashOnClose"
+        ],
+        "type": "object",
+        "properties": {
+          "askOpeningCash": {
+            "type": "boolean"
+          },
+          "countCashOnClose": {
+            "type": "boolean"
+          }
+        }
+      },
       "CashSessionResponse": {
         "required": [
           "id",
@@ -8485,7 +8962,9 @@
           "closingNote",
           "movements",
           "closings",
-          "totalDifference"
+          "totalDifference",
+          "openingKnown",
+          "countsOnClose"
         ],
         "type": "object",
         "properties": {
@@ -8569,9 +9048,15 @@
               "number"
             ],
             "format": "double"
+          },
+          "openingKnown": {
+            "type": "boolean"
+          },
+          "countsOnClose": {
+            "type": "boolean"
           }
         },
-        "description": "Com o caixa aberto não há conferência nem totais esperados (Closings vazio e TotalDifference nulo),\r\npara a contagem ser cega."
+        "description": "Com o caixa aberto não há conferência nem totais esperados (Closings vazio e TotalDifference nulo),\r\npara a contagem ser cega. OpeningKnown falso: ninguém informou o dinheiro da gaveta na abertura."
       },
       "CashSessionStatus": {
         "enum": [
@@ -9892,7 +10377,9 @@
           "closedAt",
           "closedByUserId",
           "closedByUserName",
-          "totalDifference"
+          "totalDifference",
+          "openingKnown",
+          "countsOnClose"
         ],
         "type": "object",
         "properties": {
@@ -9951,6 +10438,12 @@
               "number"
             ],
             "format": "double"
+          },
+          "openingKnown": {
+            "type": "boolean"
+          },
+          "countsOnClose": {
+            "type": "boolean"
           }
         }
       },
@@ -11090,6 +11583,59 @@
         },
         "description": "RealCost: quanto foi pago pelo saldo. NetCost: real menos impostos recuperáveis. FinancialCost: juros simples do\r\ncusto real parado, proporcionais aos dias em estoque; nulo sem taxa. PotentialProfit: venda do saldo ao preço atual\r\nmenos o custo líquido, só para o que tem preço e custo."
       },
+      "OptionChoicesResponse": {
+        "required": [
+          "askOpeningCash",
+          "countCashOnClose"
+        ],
+        "type": "object",
+        "properties": {
+          "askOpeningCash": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "countCashOnClose": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        },
+        "description": "O que foi escolhido em uma linha; nulo herda."
+      },
+      "OptionsResponse": {
+        "required": [
+          "defaults",
+          "general",
+          "store",
+          "effective"
+        ],
+        "type": "object",
+        "properties": {
+          "defaults": {
+            "$ref": "#/components/schemas/CashRulesResponse"
+          },
+          "general": {
+            "$ref": "#/components/schemas/OptionChoicesResponse"
+          },
+          "store": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/OptionChoicesResponse"
+              }
+            ]
+          },
+          "effective": {
+            "$ref": "#/components/schemas/CashRulesResponse"
+          }
+        },
+        "description": "De onde vem cada valor: o padrão do sistema, o escolhido para todas as lojas e a exceção da loja."
+      },
       "PaginationResponseOfCashSessionSummaryResponse": {
         "required": [
           "items",
@@ -12096,6 +12642,28 @@
           }
         },
         "description": "`ApiKey` só vem na criação e na troca da chave: depois não há como vê-la."
+      },
+      "SaveOptionsRequest": {
+        "required": [
+          "askOpeningCash",
+          "countCashOnClose"
+        ],
+        "type": "object",
+        "properties": {
+          "askOpeningCash": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "countCashOnClose": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          }
+        },
+        "description": "Campo nulo herda: a loja da opção geral, e a geral do padrão do sistema."
       },
       "SaveRoleRequest": {
         "required": [

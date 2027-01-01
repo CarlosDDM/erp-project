@@ -16,7 +16,9 @@ public sealed record CashSessionSummary(
     int? ClosedByUserId,
     string? ClosedByUserName,
     string? ClosingNote,
-    decimal? TotalDifference = null);
+    decimal? TotalDifference = null,
+    bool OpeningKnown = true,
+    bool CountsOnClose = true);
 
 public sealed record CashMovementDetail(
     int Id,
@@ -30,7 +32,7 @@ public sealed record CashMovementDetail(
     string? Reason,
     DateTime CreatedAt);
 
-public sealed record CashClosingDetail(OrderPaymentMethod PaymentMethod, decimal Expected, decimal Counted);
+public sealed record CashClosingDetail(OrderPaymentMethod PaymentMethod, decimal? Expected, decimal? Counted);
 
 public sealed record CashSessionDetail(
     CashSessionSummary Session,

@@ -29,11 +29,13 @@ export default defineConfig({
     { name: 'primeiro-acesso', testMatch: 'primeiro-acesso.spec.ts' },
     {
       name: 'telas',
-      testIgnore: ['primeiro-acesso.spec.ts', 'parada.spec.ts'],
+      testIgnore: ['primeiro-acesso.spec.ts', 'parada.spec.ts', 'opcoes.spec.ts'],
       dependencies: ['primeiro-acesso'],
     },
+    // Mexe na opção que vale para todas as lojas, então roda sozinho.
+    { name: 'opcoes', testMatch: 'opcoes.spec.ts', dependencies: ['telas'] },
     // Para um serviço de cada vez, então roda sozinho, depois de todos.
-    { name: 'parada', testMatch: 'parada.spec.ts', dependencies: ['telas'] },
+    { name: 'parada', testMatch: 'parada.spec.ts', dependencies: ['opcoes'] },
   ],
   webServer: {
     command: `node e2e/server.mjs ${port}`,

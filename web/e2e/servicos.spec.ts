@@ -16,6 +16,7 @@ test('cada serviço só responde às suas rotas', async ({ request }) => {
     'cashsession',
     'cashsession/1',
     'product/1',
+    'options',
   ];
   for (const path of onlyManagement) {
     const answer = await request.get(`${PDV}/api/${path}`);
@@ -33,6 +34,8 @@ test('cada serviço só responde às suas rotas', async ({ request }) => {
     'cashsession/1/supply',
     'cashsession/1/withdrawal',
     'cashsession/1/close',
+    'cashsession/supply',
+    'cashsession/withdrawal',
   ];
   for (const path of onlyRegister)
     expect((await request.post(`/api/${path}`, { data: {} })).status(), path).toBe(404);

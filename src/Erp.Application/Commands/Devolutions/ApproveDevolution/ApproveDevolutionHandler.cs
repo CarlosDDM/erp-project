@@ -17,6 +17,7 @@ public sealed class ApproveDevolutionHandler : IRequestHandler<ApproveDevolution
     private readonly IUserRepository _userRepository;
     private readonly ICashSessionRepository _cashSessionRepository;
     private readonly IStockLedger _stockLedger;
+    private readonly ISystemOptionsRepository _options;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<ApproveDevolutionHandler> _logger;
 
@@ -26,6 +27,7 @@ public sealed class ApproveDevolutionHandler : IRequestHandler<ApproveDevolution
         IUserRepository userRepository,
         ICashSessionRepository cashSessionRepository,
         IStockLedger stockLedger,
+        ISystemOptionsRepository options,
         IUnitOfWork unitOfWork,
         ILogger<ApproveDevolutionHandler> logger)
     {
@@ -34,6 +36,7 @@ public sealed class ApproveDevolutionHandler : IRequestHandler<ApproveDevolution
         _userRepository = userRepository;
         _cashSessionRepository = cashSessionRepository;
         _stockLedger = stockLedger;
+        _options = options;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
@@ -74,7 +77,7 @@ public sealed class ApproveDevolutionHandler : IRequestHandler<ApproveDevolution
             if (command.RefundMethod is not OrderPaymentMethod method)
                 return Fail(Result.Fail("Informe a forma de reembolso."));
 
-            var session = await _cashSessionRepository.FindOpenInCompanyAsync(command.UserId, devolution.CompanyId, ct);
+            var session = await _cashSessionRepository.FindOrOpenAsync(_options, command.UserId, devolution.CompanyId, ct);
 
             if (session.IsFailure)
                 return Fail(session);

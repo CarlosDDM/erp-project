@@ -13,7 +13,8 @@ export type MovementKind = 'supply' | 'withdrawal';
 /** Um suprimento ou sangria enviado e ainda não confirmado. */
 interface Movement {
   kind: MovementKind;
-  sessionId: number;
+  /** Nulo quando foi enviado sem caixa aberto, para abrir junto. */
+  sessionId: number | null;
   amount: number;
   reason: string;
   /** Movimentações que o caixa já tinha antes do primeiro envio. */
@@ -42,6 +43,8 @@ export class CashWrites {
   private readonly session = inject(Session);
   private readonly toasts = inject(Toasts);
   private readonly doubt = new Doubt();
+  /** Quem entrou: o que ficou a conferir é guardado no nome dessa pessoa. */
+  private readonly operatorId = this.session.current.userId;
   private readonly running = signal(false);
 
   readonly busy = this.running.asReadonly();
@@ -95,21 +98,31 @@ export class CashWrites {
   }
 
   /** Devolve verdadeiro quando o dinheiro está lançado no caixa. */
-  move(kind: MovementKind, sessionId: number, amount: number, reason: string): Promise<boolean> {
+  move(
+    kind: MovementKind,
+    sessionId: number | null,
+    amount: number,
+    reason: string,
+  ): Promise<boolean> {
     return this.run(async () => {
       const session = await this.current();
-      if (session?.id !== sessionId) throw notSaved('Esse caixa não está mais aberto.');
+      if (sessionId !== null && session?.id !== sessionId)
+        throw notSaved('Esse caixa não está mais aberto.');
+      const { companyId, userId } = this.session.current;
+      if (session && session.companyId !== companyId)
+        throw notSaved('Seu caixa está aberto em outra loja.');
+      const target = session?.id ?? null;
 
       // Uma tentativa anterior igual pode ter entrado atrasada: nesse caso não vai de novo.
       const earlier = this.stored();
       const again =
         earlier?.kind === kind &&
-        earlier.sessionId === sessionId &&
+        (earlier.sessionId === null || earlier.sessionId === target) &&
         earlier.amount === amount &&
         earlier.reason === reason
           ? earlier
           : null;
-      if (again && entered(session, again)) {
+      if (again && session && entered(session, again)) {
         this.forget();
         this.toasts.ok(`${WORDS[kind].that} já tinha sido ${WORDS[kind].end}.`);
         return;
@@ -117,24 +130,17 @@ export class CashWrites {
 
       const movement: Movement = {
         kind,
-        sessionId,
+        sessionId: target,
         amount,
         reason,
-        known: again?.known ?? session.movements.map((m) => m.id),
+        known: again?.known ?? session?.movements.map((m) => m.id) ?? [],
         waiting: true,
       };
       this.remember(movement);
-      const body = {
-        userId: this.session.current.userId,
-        amount,
-        reason,
-        expectedMovements: session.movements.length,
-      };
+      const body = { userId, amount, reason, expectedMovements: session?.movements.length ?? 0 };
 
       try {
-        await (kind === 'supply'
-          ? this.cashRegisterService.supply(sessionId, body)
-          : this.cashRegisterService.withdraw(sessionId, body));
+        await this.send(kind, target, { ...body, companyId });
         this.registered(kind);
       } catch (error) {
         if (!doubtful(error)) {
@@ -153,13 +159,13 @@ export class CashWrites {
 
   private async checkMovement(movement: Movement, failure?: ApiError): Promise<void> {
     const session = await this.current();
-    if (session?.id !== movement.sessionId) {
+    if (movement.sessionId !== null && session?.id !== movement.sessionId) {
       this.forget();
       throw notSaved(
         'O caixa desse lançamento não está mais aberto. Confira no Gerencial se ele entrou.',
       );
     }
-    if (entered(session, movement)) return this.registered(movement.kind);
+    if (session && entered(session, movement)) return this.registered(movement.kind);
 
     // Fica anotado, sem travar: se a gravação chegar atrasada, a próxima tentativa percebe.
     this.remember({ ...movement, waiting: false });
@@ -169,8 +175,19 @@ export class CashWrites {
       : notSaved(`${words.the} não foi ${words.end}: ${TIMED_OUT}. Registre de novo.`);
   }
 
+  private send(
+    kind: MovementKind,
+    sessionId: number | null,
+    body: Parameters<CashRegisterService['supplyOpening']>[0],
+  ) {
+    const service = this.cashRegisterService;
+    if (sessionId === null)
+      return kind === 'supply' ? service.supplyOpening(body) : service.withdrawOpening(body);
+    return kind === 'supply' ? service.supply(sessionId, body) : service.withdraw(sessionId, body);
+  }
+
   private key(): string {
-    return `${KEY}.${this.session.current.userId}`;
+    return `${KEY}.${this.operatorId}`;
   }
 
   private stored(): Movement | null {

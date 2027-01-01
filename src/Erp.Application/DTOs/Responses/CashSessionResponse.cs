@@ -15,12 +15,16 @@ public sealed record CashMovementResponse(
     string? Reason,
     DateTime CreatedAt);
 
-/// <summary>Difference positiva é sobra e negativa é falta.</summary>
-public sealed record CashClosingResponse(OrderPaymentMethod Method, decimal Expected, decimal Counted, decimal Difference);
+/// <summary>
+/// Difference positiva é sobra e negativa é falta; nula sem os dois valores. Sem contagem, Expected é o total
+/// recebido na forma de pagamento.
+/// </summary>
+public sealed record CashClosingResponse(OrderPaymentMethod Method, decimal? Expected, decimal? Counted,
+    decimal? Difference);
 
 /// <summary>
 /// Com o caixa aberto não há conferência nem totais esperados (Closings vazio e TotalDifference nulo),
-/// para a contagem ser cega.
+/// para a contagem ser cega. OpeningKnown falso: ninguém informou o dinheiro da gaveta na abertura.
 /// </summary>
 public sealed record CashSessionResponse(
     int Id,
@@ -38,7 +42,9 @@ public sealed record CashSessionResponse(
     string? ClosingNote,
     List<CashMovementResponse> Movements,
     List<CashClosingResponse> Closings,
-    decimal? TotalDifference)
+    decimal? TotalDifference,
+    bool OpeningKnown,
+    bool CountsOnClose)
 {
     public static CashSessionResponse From(CashSessionDetail detail)
     {
@@ -57,7 +63,8 @@ public sealed record CashSessionResponse(
         return new CashSessionResponse(session.Id, session.CompanyId, session.CompanyName, session.UserId,
             session.UserName, session.OpeningAmount, session.Status, session.OpenedAt, session.UpdatedAt,
             session.ClosedAt, session.ClosedByUserId, session.ClosedByUserName, session.ClosingNote, movements,
-            closings, closed ? closings.Sum(c => c.Difference) : null);
+            closings, closed && closings.Any(c => c.Difference is not null) ? closings.Sum(c => c.Difference) : null,
+            session.OpeningKnown, session.CountsOnClose);
     }
 }
 
@@ -73,9 +80,12 @@ public sealed record CashSessionSummaryResponse(
     DateTime? ClosedAt,
     int? ClosedByUserId,
     string? ClosedByUserName,
-    decimal? TotalDifference)
+    decimal? TotalDifference,
+    bool OpeningKnown,
+    bool CountsOnClose)
 {
     public static CashSessionSummaryResponse From(CashSessionSummary session) => new(session.Id, session.CompanyId,
         session.CompanyName, session.UserId, session.UserName, session.OpeningAmount, session.Status, session.OpenedAt,
-        session.ClosedAt, session.ClosedByUserId, session.ClosedByUserName, session.TotalDifference);
+        session.ClosedAt, session.ClosedByUserId, session.ClosedByUserName, session.TotalDifference,
+        session.OpeningKnown, session.CountsOnClose);
 }

@@ -16,6 +16,7 @@ public sealed class CancelOrderHandler : IRequestHandler<CancelOrderCommand, Res
     private readonly IUserRepository _userRepository;
     private readonly ICashSessionRepository _cashSessionRepository;
     private readonly IStockLedger _stockLedger;
+    private readonly ISystemOptionsRepository _options;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<CancelOrderHandler> _logger;
 
@@ -24,6 +25,7 @@ public sealed class CancelOrderHandler : IRequestHandler<CancelOrderCommand, Res
         IUserRepository userRepository,
         ICashSessionRepository cashSessionRepository,
         IStockLedger stockLedger,
+        ISystemOptionsRepository options,
         IUnitOfWork unitOfWork,
         ILogger<CancelOrderHandler> logger)
     {
@@ -31,6 +33,7 @@ public sealed class CancelOrderHandler : IRequestHandler<CancelOrderCommand, Res
         _userRepository = userRepository;
         _cashSessionRepository = cashSessionRepository;
         _stockLedger = stockLedger;
+        _options = options;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
@@ -61,7 +64,7 @@ public sealed class CancelOrderHandler : IRequestHandler<CancelOrderCommand, Res
         if (wasSold && order.ChannelId is null)
         {
             // O estorno sai do caixa de quem está cancelando, que pode não ser o da venda.
-            var session = await _cashSessionRepository.FindOpenInCompanyAsync(command.UserId, order.CompanyId, ct);
+            var session = await _cashSessionRepository.FindOrOpenAsync(_options, command.UserId, order.CompanyId, ct);
 
             if (session.IsFailure)
                 return Fail(session);

@@ -24,6 +24,9 @@ public sealed class Order
     /// <summary>Caixa em que a venda foi finalizada; nulo em pedidos pendentes e em vendas antigas.</summary>
     public int? CashSessionId { get; private set; }
 
+    /// <summary>Preenchido ao vender: um caixa aberto na mesma gravação ainda não tem número.</summary>
+    public CashSession? CashSession { get; private set; }
+
     /// <summary>Canal de fora do PDV por onde a venda entrou; nulo é venda do PDV.</summary>
     public int? ChannelId { get; private set; }
 
@@ -237,7 +240,11 @@ public sealed class Order
     }
 
     /// <summary>A validação é feita pelo caixa (<see cref="CashSession.RegisterSale"/>).</summary>
-    internal void AssignCashSession(int cashSessionId) => this.CashSessionId = cashSessionId;
+    internal void AssignCashSession(CashSession session)
+    {
+        this.CashSession = session;
+        this.CashSessionId = session.Id > 0 ? session.Id : null;
+    }
 
     /// <summary>Guarda em cada item o custo médio do momento da venda, para o lucro não mudar com compras futuras.</summary>
     public void RegisterCosts(IEnumerable<Stock> stocks)

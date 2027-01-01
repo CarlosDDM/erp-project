@@ -34,7 +34,7 @@ Ajuste os endereços para a rede da loja. Se houver um proxy ou roteador que tro
 
 ## Preparar o servidor
 
-1. **Banco:** aplique as migrations antes de subir a versão nova (`docs/iis.md`, passo 3). São duas: `AddOrderOrigin` e `AddIntegrations`. A versão nova não funciona com o banco antigo, nos dois serviços.
+1. **Banco:** aplique as migrations antes de subir a versão nova (`docs/iis.md`, passo 3). As integrações pedem `AddOrderOrigin` e `AddIntegrations`; as versões seguintes têm as próprias (`docs/iis.md`, passo 3). A versão nova não funciona com o banco antigo, nos dois serviços.
 2. **Processamento em segundo plano:** o pool do Gerencial precisa ficar sempre no ar (`docs/iis.md`, passo 5). O PDV não processa pedidos.
 3. **Chaves de proteção:** veja abaixo.
 

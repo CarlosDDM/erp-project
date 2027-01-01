@@ -6,6 +6,7 @@ import { load, messageOf } from '../../../core/load';
 import { Session } from '../../../core/session';
 import { Toasts } from '../../../core/toasts';
 import { Check, Doubt, doubtful, notSaved, unsure } from './doubt';
+import { Register } from './register.store';
 import { SaleService } from './sale.service';
 
 export type Order = Schema['OrderResponse'];
@@ -29,7 +30,10 @@ export class SaleStore {
   private readonly saleService = inject(SaleService);
   private readonly session = inject(Session);
   private readonly toasts = inject(Toasts);
+  private readonly register = inject(Register);
   private readonly doubt = new Doubt();
+  /** Quem começou: uma resposta que chega depois de "Sair do PDV" não pode cair em outra pessoa. */
+  private readonly operatorId = this.session.current.userId;
 
   /** Gravações em fila: o leitor de código é mais rápido que a rede e a ordem importa. */
   private queue: Promise<unknown> = Promise.resolve();
@@ -138,7 +142,11 @@ export class SaleStore {
             : error;
         });
       }
-    }).finally(() => (this.paymentQueued = false));
+    }).finally(() => {
+      this.paymentQueued = false;
+      // A venda pode ter aberto o caixa, ou a loja passou a pedir o dinheiro antes: relê o que vale agora.
+      if (!this.register.open()) this.register.state.reload();
+    });
   }
 
   hold(): Promise<boolean> {
@@ -300,7 +308,7 @@ export class SaleStore {
   }
 
   private key(name: string): string {
-    return `${name}.${this.session.current.userId}`;
+    return `${name}.${this.operatorId}`;
   }
 
   private show(order: Order): void {

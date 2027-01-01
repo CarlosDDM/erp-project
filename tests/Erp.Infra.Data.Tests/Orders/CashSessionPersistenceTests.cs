@@ -38,6 +38,26 @@ public sealed class CashSessionPersistenceTests
     }
 
     [Fact]
+    public void RegisterSale_CaixaAbertoNaMesmaGravacao_LigaAVendaAoCaixaNovo()
+    {
+        using var context = Contexto();
+        var session = CashSession.OpenAutomatically(1, 1, countsOnClose: false).Value!;
+        context.Add(session);
+        var order = Order.Create(1, 1).Value!;
+        order.AddItem(1, 1m, 10m, 0m);
+        typeof(Order).GetProperty(nameof(Order.Id))!.SetValue(order, 5);
+        context.Attach(order);
+
+        order.Checkout([new(OrderPaymentMethod.Pix, 10m)]);
+        Assert.True(session.RegisterSale(order).IsSuccess);
+        context.ChangeTracker.DetectChanges();
+
+        // O número do caixa ainda não existe: a venda aponta para o mesmo valor provisório dele.
+        Assert.Equal(context.Entry(session).Property(s => s.Id).CurrentValue,
+            context.Entry(order).Property(o => o.CashSessionId).CurrentValue);
+    }
+
+    [Fact]
     public void RegisterSale_CaixaEPedidoRastreados_DevemFicarComoModified()
     {
         using var context = Contexto();

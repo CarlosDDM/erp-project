@@ -68,7 +68,7 @@ public sealed class DevolutionHandlerTests
     private Task<Result<DevolutionResponse>> Aprovar(int id = 9, int userId = 1, List<int>? itemIds = null,
         OrderPaymentMethod? refundMethod = OrderPaymentMethod.Pix)
         => new ApproveDevolutionHandler(_devolutions, _scenario.Base.Companies, _scenario.Base.Users,
-                _scenario.CashSessions, _scenario.Base.Ledger, _scenario.Base.UnitOfWork, OrderScenario.Logger<ApproveDevolutionHandler>())
+                _scenario.CashSessions, _scenario.Base.Ledger, _scenario.Options, _scenario.Base.UnitOfWork, OrderScenario.Logger<ApproveDevolutionHandler>())
             .Handle(new ApproveDevolutionCommand(id, userId, itemIds, refundMethod), CancellationToken.None);
 
     private Task<Result<DevolutionResponse>> Cancelar(int id = 9, List<int>? itemIds = null)

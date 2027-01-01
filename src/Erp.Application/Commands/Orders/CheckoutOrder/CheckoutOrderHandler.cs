@@ -19,6 +19,7 @@ public sealed class CheckoutOrderHandler : IRequestHandler<CheckoutOrderCommand,
     private readonly ICashSessionRepository _cashSessionRepository;
     private readonly IStockLedger _stockLedger;
     private readonly IProductBlockRepository _blockRepository;
+    private readonly ISystemOptionsRepository _options;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<CheckoutOrderHandler> _logger;
 
@@ -30,6 +31,7 @@ public sealed class CheckoutOrderHandler : IRequestHandler<CheckoutOrderCommand,
         ICashSessionRepository cashSessionRepository,
         IStockLedger stockLedger,
         IProductBlockRepository blockRepository,
+        ISystemOptionsRepository options,
         IUnitOfWork unitOfWork,
         ILogger<CheckoutOrderHandler> logger)
     {
@@ -40,6 +42,7 @@ public sealed class CheckoutOrderHandler : IRequestHandler<CheckoutOrderCommand,
         _cashSessionRepository = cashSessionRepository;
         _stockLedger = stockLedger;
         _blockRepository = blockRepository;
+        _options = options;
         _unitOfWork = unitOfWork;
         _logger = logger;
     }
@@ -96,7 +99,7 @@ public sealed class CheckoutOrderHandler : IRequestHandler<CheckoutOrderCommand,
         if (allowed.IsFailure)
             return Fail(allowed);
 
-        var session = await _cashSessionRepository.FindOpenInCompanyAsync(order.UserId, order.CompanyId, ct);
+        var session = await _cashSessionRepository.FindOrOpenAsync(_options, order.UserId, order.CompanyId, ct);
 
         if (session.IsFailure)
             return Fail(session);

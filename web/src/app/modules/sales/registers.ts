@@ -7,7 +7,7 @@ import { FORMATS } from '../../core/format';
 import { load } from '../../core/load';
 import { RouterLink } from '@angular/router';
 import { openParam } from '../../core/open-param';
-import { ClosingTable, differenceText } from '../../shared/sales/closing-table';
+import { ClosingTable, closingResult } from '../../shared/sales/closing-table';
 import { CompanySelect } from '../../shared/stores/company-select';
 import { UI } from '../../ui';
 import { PeriodFilter } from '../../ui/period';
@@ -63,15 +63,21 @@ import { PeriodFilter } from '../../ui/period';
                     <td class="m-hide">{{ s.companyName }}</td>
                     <td data-label="Aberto em">{{ s.openedAt | when }}</td>
                     <td class="m-hide">{{ s.closedAt | when }}</td>
-                    <td class="num" data-label="Abertura">{{ s.openingAmount | money }}</td>
+                    <td class="num" data-label="Abertura">
+                      @if (s.openingKnown) {
+                        {{ s.openingAmount | money }}
+                      } @else {
+                        <span class="soft">Não informada</span>
+                      }
+                    </td>
                     <td class="num m-tag">
                       @if (s.status === 'Open') {
                         <ui-badge value="Open" />
-                      } @else if (s.totalDifference != null) {
+                      } @else {
                         <span
-                          [class.bad]="s.totalDifference < 0"
+                          [class.bad]="(s.totalDifference ?? 0) < 0"
                           [class.soft]="!s.totalDifference"
-                          >{{ difference(s.totalDifference) }}</span
+                          >{{ result(s) }}</span
                         >
                       }
                     </td>
@@ -92,14 +98,19 @@ import { PeriodFilter } from '../../ui/period';
           @if (detail.data(); as s) {
             <div class="stack">
               <p class="soft">
-                {{ s.companyName }}, aberto por {{ s.userName }} com {{ s.openingAmount | money }}.
+                {{ s.companyName }}, aberto por {{ s.userName }}
+                {{
+                  s.openingKnown
+                    ? 'com ' + (s.openingAmount | money) + '.'
+                    : 'sem informar o dinheiro da gaveta.'
+                }}
                 @if (s.closingNote) {
                   Observação: {{ s.closingNote }}.
                 }
               </p>
               @if (s.status === 'Closed') {
                 <p class="result" [class.bad]="(s.totalDifference ?? 0) < 0">
-                  {{ difference(s.totalDifference ?? 0) }}
+                  {{ result(s) }}
                 </p>
                 <app-closing-table [session]="s" />
               } @else {
@@ -154,7 +165,7 @@ export class Registers {
     return 1;
   });
   protected readonly opened = openParam('caixa');
-  protected readonly difference = differenceText;
+  protected readonly result = closingResult;
   protected readonly sessions = load(
     () => ({
       CompanyId: this.company() ?? undefined,

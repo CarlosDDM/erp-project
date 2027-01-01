@@ -3,7 +3,7 @@
 Angular 22. Duas aplicações, uma para cada serviço, que compartilham o código de `core`, `ui` e `shared`:
 
 - **PDV**: venda e caixa do operador, com entrada própria.
-- **Gerencial**: a tela de módulos e Vendas, Catálogo, Estoque, Gestão, Cadastros e Integrações.
+- **Gerencial**: a tela inicial, Vendas, Catálogo, Estoque, Gestão e Integrações, e Configurações no topo.
 
 Cada uma é entregue pelo seu serviço (`src/Erp.Pdv.Api` e `src/Erp.Api`), na raiz do próprio endereço, e um funciona com o outro parado. Nenhuma tela leva à outra.
 
@@ -39,7 +39,9 @@ pedidos que ficaram sem resposta. A próxima execução apaga a pasta: copie ant
 
 ## Navegação
 
-- `/inicio` (no Gerencial) é a tela de módulos: um bloco por módulo permitido, com um aviso só quando há o que fazer. Quem tem um módulo só vai direto para ele ao entrar.
+- `/inicio` (no Gerencial) é a tela inicial: o vendido hoje, os caixas abertos, "Para resolver" e um bloco por módulo permitido, com um aviso só quando há o que fazer. Loja nova vê os primeiros passos. Quem tem um módulo só vai direto para ele ao entrar.
+- "Para resolver" junta as linhas de cada módulo (`module-todos.service.ts`), carregadas à parte: a falha de um não esconde as dos outros. As regras ficam em `shared/todo`, também usadas no Resumo da Gestão.
+- **Configurações** (`/configuracoes`, antes `/cadastros`) abre pelo botão do topo: lojas, logins, perfis e opções.
 - Dentro de um módulo, o menu mostra só as telas dele e "Todos os módulos". No celular abre por botão.
 - "Sair do PDV" volta à entrada do próprio PDV. O que o navegador guarda (operador, venda em andamento, lançamento a conferir) é de cada endereço, e a venda é guardada por operador.
 - O registro aberto em janela fica no endereço (`?venda=12`), e o voltar do navegador a fecha.
@@ -53,6 +55,13 @@ pedidos que ficaram sem resposta. A próxima execução apaga a pasta: copie ant
 - Produto com foto mostra a foto; sem foto, só o texto.
 
 ## PDV
+
+As opções em Configurações, Opções, valem para todas as lojas, e cada loja pode ter uma exceção. As duas começam desligadas:
+
+- **Pedir o dinheiro da gaveta ao abrir:** desligada, o caixa abre sozinho na primeira venda, sangria, suprimento, devolução ou cancelamento, na mesma gravação.
+- **Contar o dinheiro ao fechar:** desligada, o fechamento só mostra o total recebido por forma de pagamento.
+
+Sem saber quanto há na gaveta (uma das duas desligada), sangria e reembolso não são recusados por falta de dinheiro. O caixa guarda como foi aberto: mudar a opção não muda os que já estão abertos.
 
 | Tecla | Faz                     |
 | ----- | ----------------------- |
@@ -76,8 +85,8 @@ Na tela de venda, F4 a F7 não chegam ao navegador. Cartão e Pix pedem uma conf
 | `src/app/core`    | Acesso à API, operador, formatos e avisos                                                   |
 | `src/app/ui`      | Componentes visuais, sem regra de negócio                                                   |
 | `src/app/shared`  | Peças e serviços usados nas duas áreas: busca de produto, vendas, devoluções e lojas        |
-| `src/app/shell`   | A casca do Gerencial: entrada, tela de módulos e moldura com o menu                         |
-| `src/app/modules` | Um por pasta: `pdv`, `sales`, `catalog`, `stock`, `management`, `registry` e `integrations` |
+| `src/app/shell`   | A casca do Gerencial: entrada, tela inicial e moldura com o menu                            |
+| `src/app/modules` | Um por pasta: `pdv`, `sales`, `catalog`, `stock`, `management`, `settings` e `integrations` |
 | `e2e`             | Testes de tela                                                                              |
 
 O Gerencial começa em `src/main.ts` e `app.routes.ts`; o PDV, em `src/main.pdv.ts` e `pdv.routes.ts`.

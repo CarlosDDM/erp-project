@@ -8,7 +8,11 @@ public sealed class SupplyCashSessionCommandValidator : AbstractValidator<Supply
     public SupplyCashSessionCommandValidator()
     {
         RuleFor(x => x.CashSessionId)
-            .GreaterThan(0).WithMessage("O Id do caixa não pode ser zerado ou negativo.");
+            .GreaterThan(0).WithMessage("O Id do caixa não pode ser zerado ou negativo.")
+            .When(x => x.CompanyId is null);
+
+        RuleFor(x => x.CompanyId)
+            .GreaterThan(0).WithMessage("O Id da empresa não pode ser zerado ou negativo.");
 
         RuleFor(x => x.UserId)
             .GreaterThan(0).WithMessage("O Id do usuário não pode ser zerado ou negativo.");

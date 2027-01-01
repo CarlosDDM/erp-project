@@ -24,11 +24,9 @@ public sealed class CashClosingConfiguration : IEntityTypeConfiguration<CashClos
             .HasMaxLength(20);
 
         builder.Property(c => c.Expected)
-            .IsRequired()
             .HasPrecision(18, 2);
 
         builder.Property(c => c.Counted)
-            .IsRequired()
             .HasPrecision(18, 2);
 
         builder.Ignore(c => c.Difference);

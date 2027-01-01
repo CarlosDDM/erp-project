@@ -49,7 +49,7 @@ public sealed class CashSessionTests
         var order = Venda();
 
         Assert.True(session.RegisterSale(order).IsSuccess);
-        Assert.Equal(session.Id, order.CashSessionId);
+        Assert.Same(session, order.CashSession);
         Assert.NotNull(session.UpdatedAt);
     }
 

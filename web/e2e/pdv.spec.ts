@@ -15,6 +15,8 @@ test('um dia de caixa: abre, vende, recebe com troco, faz sangria e fecha com di
   const store = await erp.store();
   const cola = await erp.product(store, 'Cola', { price: 9.9, stock: 20, cost: 5 });
   const queijo = await erp.product(store, 'Queijo', { price: 45, stock: 10, cost: 28, type: 'Kg' });
+  // O caixa completo: informa a abertura e conta no fechamento.
+  await erp.options(store, true, true);
   await enter(page, store, `${PDV}/`);
 
   await page.getByTestId('abertura').fill('10000');
@@ -195,7 +197,7 @@ test('a entrada troca de operador e o PDV exige um escolhido', async ({ page, er
   await page.getByLabel('Loja').selectOption({ label: store.companyName });
   await expect(page.getByLabel('Operador')).toContainText(store.userName);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page.getByRole('heading', { name: 'Abrir o caixa' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Caixa livre' })).toBeVisible();
   // Sair volta à entrada do próprio PDV, e o operador precisa ser escolhido de novo.
   await page.getByRole('button', { name: 'Sair do PDV' }).click();
   await expect(page).toHaveURL(`${PDV}/entrar`);
@@ -241,7 +243,7 @@ test('mostra erro e permite tentar de novo quando a rede cai', async ({ page, er
   await expect(page.getByRole('alert')).toContainText('Sem conexão com o servidor');
   await page.unroute('**/api/CashSession/current*');
   await page.getByRole('button', { name: 'Tentar de novo' }).click();
-  await expect(page.getByRole('heading', { name: 'Abrir o caixa' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Caixa livre' })).toBeVisible();
 });
 
 test('vende tocando nos produtos da prateleira, por departamento', async ({ page, erp }) => {

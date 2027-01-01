@@ -44,6 +44,7 @@ const deaf = (page: Page, url: RegExp) =>
 
 async function ready(page: Page, erp: Erp): Promise<{ store: Store; item: Item }> {
   const store = await erp.store();
+  await erp.options(store, true, true);
   await erp.openRegister(store);
   const item = await erp.product(store, 'Café', { price: 10, stock: 20 });
   await page.clock.install();
@@ -202,6 +203,7 @@ test('venda nova gravada sem resposta é encontrada, sem criar outra', async ({ 
 
 test('abertura do caixa gravada sem resposta abre a tela de venda', async ({ page, erp }) => {
   const store = await erp.store();
+  await erp.options(store, true, true);
   await page.clock.install();
   await enter(page, store, `${PDV}/`);
   const server = await hang(page, /\/api\/CashSession\/open$/, 'POST', 'lost');
@@ -293,8 +295,106 @@ test('fechamento gravado sem resposta mostra a conferência do caixa', async ({ 
   await expect(page.getByTestId('diferenca')).toHaveText('-R$ 10,00');
 });
 
+test('abertura sem conferência: "Conferir de novo" encontra o caixa aberto', async ({
+  page,
+  erp,
+}) => {
+  const store = await erp.store();
+  await erp.options(store, true, true);
+  await page.clock.install();
+  await enter(page, store, `${PDV}/`);
+  await page.getByTestId('abertura').fill('5000');
+  const server = await hang(page, /\/api\/CashSession\/open$/, 'POST', 'lost');
+  await deaf(page, CURRENT);
+  await page.getByRole('button', { name: /^Abrir caixa com/ }).click();
+  await server.arrived();
+  await page.clock.fastForward(LIMIT);
+
+  await expect(page.locator('app-unconfirmed').first()).toContainText('Não foi possível confirmar');
+  await expect(page.getByRole('button', { name: /^Abrir caixa com/ })).toBeDisabled();
+  await page.unroute(CURRENT);
+  await page.getByRole('button', { name: 'Conferir de novo' }).click();
+  await expect(page.getByRole('heading', { name: 'Caixa livre' })).toBeVisible();
+  expect(server.requests).toHaveLength(1);
+});
+
+test('fechamento sem conferência: "Conferir de novo" mostra o caixa fechado', async ({
+  page,
+  erp,
+}) => {
+  await ready(page, erp);
+  await page.getByRole('link', { name: 'Fechar caixa' }).click();
+  await page.getByTestId('contado-Cash').fill('9000');
+  const server = await hang(page, /\/api\/CashSession\/\d+\/close$/, 'POST', 'lost');
+  const CLOSING = /\/api\/CashSession\/\d+\/closing/;
+  await deaf(page, CLOSING);
+  await page.getByRole('button', { name: 'Fechar caixa' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Fechar caixa' }).click();
+  await server.arrived();
+  await page.clock.fastForward(LIMIT);
+
+  await expect(page.locator('app-unconfirmed').first()).toContainText('Não foi possível confirmar');
+  await expect(page.getByRole('button', { name: 'Fechar caixa' })).toBeDisabled();
+  await page.unroute(CLOSING);
+  await page.getByRole('button', { name: 'Conferir de novo' }).click();
+  await expect(page.getByTestId('diferenca')).toHaveText('-R$ 10,00');
+  expect(server.requests).toHaveLength(1);
+});
+
+test('venda que abre o caixa sem resposta: conferida, abre um caixa só', async ({ page, erp }) => {
+  const store = await erp.store();
+  const item = await erp.product(store, 'Chá', { price: 10, stock: 20 });
+  await page.clock.install();
+  await enter(page, store, `${PDV}/`);
+  await scan(page, item);
+  await expect(total(page)).toHaveText('R$ 10,00');
+  const server = await hang(page, CHECKOUT, 'POST', 'lost');
+  await deaf(page, ORDER);
+  await page.keyboard.press('F4');
+  await page.getByRole('button', { name: /R\$ 20,00.*troco R\$ 10,00/ }).click();
+  await server.arrived();
+  await page.clock.fastForward(LIMIT);
+  await expect(page.locator('app-unconfirmed').first()).toContainText('Não foi possível confirmar');
+  await page.getByRole('button', { name: 'Fechar janela' }).click();
+
+  await page.unroute(ORDER);
+  await page.getByRole('button', { name: 'Conferir de novo' }).click();
+  await expect(done(page).getByTestId('total')).toHaveText('R$ 10,00');
+  expect(await erp.stock(store, item)).toBe(19);
+  const open = await erp.send<{ totalCount: number }>(
+    'get',
+    `cashsession?companyId=${store.companyId}&status=Open`,
+  );
+  expect(open.totalCount).toBe(1);
+});
+
+test('sangria que abre o caixa sem resposta é confirmada, e não repetida', async ({
+  page,
+  erp,
+}) => {
+  const store = await erp.store();
+  await page.clock.install();
+  await enter(page, store, `${PDV}/`);
+  await page.getByRole('button', { name: 'Sangria' }).click();
+  await page.getByTestId('valor-movimento').fill('3000');
+  await page.getByLabel('Motivo').fill('Cofre');
+  const server = await hang(page, /\/api\/CashSession\/withdrawal$/, 'POST', 'lost');
+  await page.getByRole('button', { name: 'Registrar sangria' }).click();
+  await server.arrived();
+  await page.clock.fastForward(LIMIT);
+
+  await toast(page, 'Sangria registrada.');
+  const session = await erp.send<{ movements: unknown[]; openingKnown: boolean }>(
+    'get',
+    `cashsession/current?userId=${store.userId}`,
+  );
+  expect([session.movements.length, session.openingKnown]).toEqual([1, false]);
+  await expect(page.getByRole('link', { name: 'Fechar caixa' })).toBeVisible();
+});
+
 test('consulta sem resposta desiste e permite tentar de novo', async ({ page, erp }) => {
   const store = await erp.store();
+  await erp.options(store, true, true);
   await page.clock.install();
   const server = await hang(page, CURRENT, 'GET', 'slow');
   await enter(page, store, `${PDV}/`);

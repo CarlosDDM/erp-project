@@ -16,7 +16,7 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101204236_AddIntegrations";
+    public override string LastMigrationId => "20270101214421_AddCashOptions";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -38,11 +38,11 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("CashSessionId")
                     .HasColumnType("integer");
 
-                b.Property<decimal>("Counted")
+                b.Property<decimal?>("Counted")
                     .HasPrecision(18, 2)
                     .HasColumnType("numeric(18,2)");
 
-                b.Property<decimal>("Expected")
+                b.Property<decimal?>("Expected")
                     .HasPrecision(18, 2)
                     .HasColumnType("numeric(18,2)");
 
@@ -139,12 +139,18 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("CompanyId")
                     .HasColumnType("integer");
 
+                b.Property<bool>("CountsOnClose")
+                    .HasColumnType("boolean");
+
                 b.Property<DateTime>("OpenedAt")
                     .HasColumnType("timestamp with time zone");
 
                 b.Property<decimal>("OpeningAmount")
                     .HasPrecision(18, 2)
                     .HasColumnType("numeric(18,2)");
+
+                b.Property<bool>("OpeningKnown")
+                    .HasColumnType("boolean");
 
                 b.Property<string>("Status")
                     .IsRequired()
@@ -1419,6 +1425,43 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("SuppliersPurchasing");
             });
 
+        modelBuilder.Entity("Erp.Domain.Entities.SystemOptions", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<bool?>("AskOpeningCash")
+                    .HasColumnType("boolean");
+
+                b.Property<int?>("CompanyId")
+                    .HasColumnType("integer");
+
+                b.Property<bool?>("CountCashOnClose")
+                    .HasColumnType("boolean");
+
+                b.Property<bool>("IsGeneral")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CompanyId")
+                    .IsUnique()
+                    .HasDatabaseName("IX_SystemOptions_CompanyId");
+
+                b.HasIndex("IsGeneral")
+                    .IsUnique()
+                    .HasDatabaseName("IX_SystemOptions_General")
+                    .HasFilter("\"IsGeneral\"");
+
+                b.ToTable("SystemOptions");
+            });
+
         modelBuilder.Entity("Erp.Domain.Entities.User", b =>
             {
                 var id = b.Property<int>("Id")
@@ -1705,7 +1748,7 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Erp.Domain.Entities.Order", b =>
             {
-                b.HasOne("Erp.Domain.Entities.CashSession", null)
+                b.HasOne("Erp.Domain.Entities.CashSession", "CashSession")
                     .WithMany()
                     .HasForeignKey("CashSessionId")
                     .OnDelete(DeleteBehavior.NoAction);
@@ -1731,6 +1774,8 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
+
+                b.Navigation("CashSession");
             });
 
         modelBuilder.Entity("Erp.Domain.Entities.OrderItem", b =>
@@ -1937,6 +1982,14 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.SystemOptions", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.Company", null)
+                    .WithMany()
+                    .HasForeignKey("CompanyId")
+                    .OnDelete(DeleteBehavior.NoAction);
             });
 
         modelBuilder.Entity("Erp.Domain.Entities.UserCompany", b =>

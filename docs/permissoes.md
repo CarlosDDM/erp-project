@@ -18,7 +18,7 @@ Decisão: cada usuário terá uma permissão e verá só os módulos liberados p
 
 ## Serviços
 
-São dois sites, cada um com o seu endereço: o PDV e o Gerencial, este com os demais módulos. O PDV não tem rota de custo, lucro, relatório nem cadastro.
+São dois sites, cada um com o seu endereço: o PDV e o Gerencial, este com os demais módulos. O PDV não tem rota de custo, lucro, relatório nem cadastro, e só lê as opções do caixa da loja dele.
 
 ## Módulos
 
@@ -29,8 +29,10 @@ São dois sites, cada um com o seu endereço: o PDV e o Gerencial, este com os d
 | Catálogo | `/catalogo` | Produtos, fotos, categorias, bloqueios e preço atual, sem custo nem margem |
 | Estoque | `/estoque` | Saldos, compras, transferências e fornecedores |
 | Gestão | `/gestao` | Preços, custos, markup, lucro e relatórios |
-| Cadastros | `/cadastros` | Lojas, logins e perfis |
+| Configurações | `/configuracoes` | Lojas, logins, perfis e opções do caixa |
 | Integrações | `/integracoes` | Pedidos recebidos de fora e canais (chaves e segredos) |
+
+A tela inicial mostra o vendido hoje e os caixas abertos só para quem abre Vendas ou Gestão, e "Para resolver" só dos módulos permitidos.
 
 Cada módulo é aberto pela tela de módulos e o menu dele não leva a outro. Atalhos pontuais (por exemplo "Mudar preço" no Resumo) só aparecem para quem tem o módulo de destino.
 

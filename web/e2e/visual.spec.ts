@@ -143,9 +143,7 @@ test('a tela de módulos avisa só o que pede ação', async ({ page, erp }) => 
   await expect(tiles.getByRole('link', { name: 'Catálogo' })).toHaveAccessibleDescription(
     /produtos? sem preço/,
   );
-  await expect(tiles.getByRole('link', { name: 'Cadastros' })).toHaveAccessibleDescription(
-    'Lojas, logins e perfis',
-  );
+  await expect(tiles.getByRole('link', { name: 'Configurações' })).toHaveCount(0);
 });
 
 test('a tela inicial orienta quem começa e depois mostra o dia e o que há para resolver', async ({
