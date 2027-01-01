@@ -1,0 +1,318 @@
+using Erp.Domain.Common;
+using Erp.Domain.Enums;
+
+namespace Erp.Domain.Entities;
+
+/// <summary>
+/// Sessão de caixa de um operador. Toda operação exige a sessão aberta e altera UpdatedAt, para que o token de
+/// concorrência faça uma venda simultânea ao fechamento falhar com conflito.
+/// </summary>
+public sealed class CashSession
+{
+    public const int ClosingNoteMaxLength = 500;
+
+    public int Id { get; private set; }
+    public int CompanyId { get; private set; }
+
+    /// <summary>Operador do caixa.</summary>
+    public int UserId { get; private set; }
+    public decimal OpeningAmount { get; private set; }
+    public CashSessionStatus Status { get; private set; }
+    public DateTime OpenedAt { get; private set; }
+    public DateTime? UpdatedAt { get; private set; }
+    public DateTime? ClosedAt { get; private set; }
+    public int? ClosedByUserId { get; private set; }
+    public string? ClosingNote { get; private set; }
+
+    private readonly List<CashMovement> _movements = [];
+    private readonly List<CashClosing> _closings = [];
+
+    public IReadOnlyCollection<CashMovement> Movements => _movements.AsReadOnly();
+    public IReadOnlyCollection<CashClosing> Closings => _closings.AsReadOnly();
+
+    private CashSession() { }
+
+    private CashSession(int companyId, int userId, decimal openingAmount)
+    {
+        this.CompanyId = companyId;
+        this.UserId = userId;
+        this.OpeningAmount = openingAmount;
+        this.Status = CashSessionStatus.Open;
+        this.OpenedAt = DateTime.UtcNow;
+    }
+
+    public static Result<CashSession> Open(int companyId, int userId, decimal openingAmount)
+    {
+        if (companyId <= 0)
+            return Result<CashSession>.Fail("O Id da empresa não pode ser zerado ou negativo.");
+
+        if (userId <= 0)
+            return Result<CashSession>.Fail("O Id do usuário não pode ser zerado ou negativo.");
+
+        if (openingAmount < 0)
+            return Result<CashSession>.Fail("O valor de abertura não pode ser negativo.");
+
+        var amount = ValidateAmount(openingAmount);
+
+        if (amount.IsFailure)
+            return Result<CashSession>.Fail(amount.Error, amount.ErrorType);
+
+        return Result<CashSession>.Ok(new CashSession(companyId, userId, openingAmount));
+    }
+
+    /// <summary>
+    /// Único cálculo do valor esperado por forma de pagamento. As vendas vêm do banco (pagamentos líquidos das vendas
+    /// finalizadas na sessão, mesmo que canceladas depois) e as movimentações vêm da própria sessão, inclusive as
+    /// ainda não gravadas. Exige as movimentações carregadas.
+    /// </summary>
+    public IReadOnlyDictionary<OrderPaymentMethod, decimal> CalculateExpected(
+        IReadOnlyDictionary<OrderPaymentMethod, decimal> sales)
+    {
+        var expected = Enum.GetValues<OrderPaymentMethod>().ToDictionary(m => m, m => sales.GetValueOrDefault(m));
+
+        expected[OrderPaymentMethod.Cash] += this.OpeningAmount;
+
+        foreach (var movement in _movements)
+        {
+            expected[movement.PaymentMethod] += movement.Type == CashMovementType.Supply
+                ? movement.Amount
+                : -movement.Amount;
+        }
+
+        return expected;
+    }
+
+    /// <summary>Vincula a venda recém-finalizada a este caixa.</summary>
+    public Result RegisterSale(Order order)
+    {
+        var open = EnsureOpen();
+
+        if (open.IsFailure)
+            return open;
+
+        if (order.Status != OrderStatus.Approved || order.CashSessionId is not null)
+            return Result.Fail("Apenas uma venda recém-finalizada pode ser registrada no caixa.", ErrorType.Conflict);
+
+        if (order.CompanyId != this.CompanyId || order.UserId != this.UserId)
+            return Result.Fail("O caixa deve ser do usuário e da empresa do pedido.", ErrorType.Conflict);
+
+        order.AssignCashSession(this.Id);
+        Touch();
+        return Result.Ok();
+    }
+
+    public Result Supply(int userId, decimal amount, string reason)
+    {
+        var valid = ValidateManualMovement(userId, amount, reason);
+
+        if (valid.IsFailure)
+            return valid;
+
+        AddMovement(new CashMovement(this.Id, userId, CashMovementType.Supply, OrderPaymentMethod.Cash, amount,
+            reason: reason));
+        return Result.Ok();
+    }
+
+    public Result Withdraw(int userId, decimal amount, string reason,
+        IReadOnlyDictionary<OrderPaymentMethod, decimal> sales)
+    {
+        var valid = ValidateManualMovement(userId, amount, reason);
+
+        if (valid.IsFailure)
+            return valid;
+
+        var available = EnsureCashAvailable(amount, sales);
+
+        if (available.IsFailure)
+            return available;
+
+        AddMovement(new CashMovement(this.Id, userId, CashMovementType.Withdrawal, OrderPaymentMethod.Cash, amount,
+            reason: reason));
+        return Result.Ok();
+    }
+
+    /// <summary>Estorna, neste caixa, cada pagamento da venda cancelada. Exige os pagamentos do pedido.</summary>
+    public Result RegisterSaleCancellation(int userId, Order order,
+        IReadOnlyDictionary<OrderPaymentMethod, decimal> sales)
+    {
+        var allowed = EnsureOperator(userId, order.CompanyId);
+
+        if (allowed.IsFailure)
+            return allowed;
+
+        var cash = order.OrderPayments
+            .Where(p => p.PaymentMethod == OrderPaymentMethod.Cash)
+            .Sum(p => p.Amount);
+
+        if (cash > 0)
+        {
+            var available = EnsureCashAvailable(cash, sales);
+
+            if (available.IsFailure)
+                return available;
+        }
+
+        foreach (var payment in order.OrderPayments)
+        {
+            _movements.Add(new CashMovement(this.Id, userId, CashMovementType.SaleCancellation, payment.PaymentMethod,
+                payment.Amount, orderId: order.Id, reason: order.CancelReason));
+        }
+
+        Touch();
+        return Result.Ok();
+    }
+
+    /// <summary>Registra o reembolso de itens devolvidos na loja que recebe a mercadoria.</summary>
+    public Result RegisterRefund(int userId, Devolution devolution, OrderPaymentMethod method, decimal amount,
+        IReadOnlyDictionary<OrderPaymentMethod, decimal> sales)
+    {
+        var allowed = EnsureOperator(userId, devolution.CompanyId);
+
+        if (allowed.IsFailure)
+            return allowed;
+
+        if (!Enum.IsDefined(method))
+            return Result.Fail($"Forma de reembolso inválida: {method}");
+
+        var valid = ValidatePositiveAmount(amount);
+
+        if (valid.IsFailure)
+            return valid;
+
+        if (method == OrderPaymentMethod.Cash)
+        {
+            var available = EnsureCashAvailable(amount, sales);
+
+            if (available.IsFailure)
+                return available;
+        }
+
+        AddMovement(new CashMovement(this.Id, userId, CashMovementType.DevolutionRefund, method, amount,
+            orderId: devolution.OrderId, devolutionId: devolution.Id, reason: devolution.Reason));
+        return Result.Ok();
+    }
+
+    /// <summary>
+    /// Confere o contado com o esperado. Contagem cega: a mensagem de erro cita só a forma de pagamento.
+    /// Diferenças não impedem o fechamento.
+    /// </summary>
+    public Result Close(int userId, IReadOnlyCollection<CashCountInput> counted, string? note,
+        IReadOnlyDictionary<OrderPaymentMethod, decimal> sales)
+    {
+        var open = EnsureOpen();
+
+        if (open.IsFailure)
+            return open;
+
+        if (userId <= 0)
+            return Result.Fail("O Id do usuário não pode ser zerado ou negativo.");
+
+        if (note is not null && note.Length > ClosingNoteMaxLength)
+            return Result.Fail($"A observação deve ter no máximo {ClosingNoteMaxLength} caracteres.");
+
+        if (counted is null || counted.Any(c => c is null))
+            return Result.Fail("Informe os valores contados.");
+
+        foreach (var count in counted)
+        {
+            if (!Enum.IsDefined(count.Method))
+                return Result.Fail($"Forma de pagamento inválida: {count.Method}");
+
+            if (count.Amount < 0)
+                return Result.Fail("O valor contado não pode ser negativo.");
+
+            var amount = ValidateAmount(count.Amount);
+
+            if (amount.IsFailure)
+                return amount;
+        }
+
+        if (counted.Select(c => c.Method).Distinct().Count() != counted.Count)
+            return Result.Fail("Informe cada forma de pagamento apenas uma vez.");
+
+        var expected = CalculateExpected(sales);
+        var informed = counted.ToDictionary(c => c.Method, c => c.Amount);
+        var missing = expected.Where(e => e.Value != 0 && !informed.ContainsKey(e.Key)).Select(e => e.Key).ToList();
+
+        if (missing.Count > 0)
+            return Result.Fail($"Informe o valor contado para: {string.Join(", ", missing)}.");
+
+        foreach (var (method, value) in expected)
+            _closings.Add(new CashClosing(this.Id, method, value, informed.GetValueOrDefault(method)));
+
+        this.Status = CashSessionStatus.Closed;
+        this.ClosedByUserId = userId;
+        this.ClosingNote = string.IsNullOrWhiteSpace(note) ? null : note;
+        Touch();
+        this.ClosedAt = this.UpdatedAt;
+        return Result.Ok();
+    }
+
+    private void AddMovement(CashMovement movement)
+    {
+        _movements.Add(movement);
+        Touch();
+    }
+
+    private void Touch() => this.UpdatedAt = DateTime.UtcNow;
+
+    private Result EnsureOpen() => this.Status == CashSessionStatus.Open
+        ? Result.Ok()
+        : Result.Fail("O caixa já está fechado.", ErrorType.Conflict);
+
+    private Result EnsureOperator(int userId, int companyId)
+    {
+        var open = EnsureOpen();
+
+        if (open.IsFailure)
+            return open;
+
+        return userId == this.UserId && companyId == this.CompanyId
+            ? Result.Ok()
+            : Result.Fail("O caixa deve ser do usuário e da empresa da operação.", ErrorType.Conflict);
+    }
+
+    /// <summary>A mensagem não informa o saldo, para preservar a contagem cega.</summary>
+    private Result EnsureCashAvailable(decimal amount, IReadOnlyDictionary<OrderPaymentMethod, decimal> sales)
+        => amount <= CalculateExpected(sales)[OrderPaymentMethod.Cash]
+            ? Result.Ok()
+            : Result.Fail("Não há dinheiro suficiente no caixa para esta operação.", ErrorType.Conflict);
+
+    private Result ValidateManualMovement(int userId, decimal amount, string reason)
+    {
+        var open = EnsureOpen();
+
+        if (open.IsFailure)
+            return open;
+
+        if (userId <= 0)
+            return Result.Fail("O Id do usuário não pode ser zerado ou negativo.");
+
+        var valid = ValidatePositiveAmount(amount);
+
+        if (valid.IsFailure)
+            return valid;
+
+        if (string.IsNullOrWhiteSpace(reason))
+            return Result.Fail("O motivo é obrigatório.");
+
+        if (reason.Length > CashMovement.ReasonMaxLength)
+            return Result.Fail($"O motivo deve ter no máximo {CashMovement.ReasonMaxLength} caracteres.");
+
+        return Result.Ok();
+    }
+
+    private static Result ValidatePositiveAmount(decimal amount)
+        => amount <= 0 ? Result.Fail("O valor deve ser maior que zero.") : ValidateAmount(amount);
+
+    private static Result ValidateAmount(decimal amount)
+    {
+        if (amount > Order.MaxAmount)
+            return Result.Fail("O valor está fora do limite permitido.");
+
+        if (decimal.Round(amount, 2) != amount)
+            return Result.Fail("O valor deve ter no máximo 2 casas decimais.");
+
+        return Result.Ok();
+    }
+}

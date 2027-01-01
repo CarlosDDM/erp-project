@@ -21,6 +21,7 @@ public sealed class ErpDbContext: DbContext
     public DbSet<StockTransfer> StockTransfers => Set<StockTransfer>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<Devolution> Devolutions => Set<Devolution>();
+    public DbSet<CashSession> CashSessions => Set<CashSession>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

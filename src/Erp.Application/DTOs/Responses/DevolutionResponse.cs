@@ -15,7 +15,7 @@ public sealed record DevolutionItemResponse(
     DevolutionItemStatus Status,
     DateTime CreatedAt);
 
-/// <summary>RefundTotal soma apenas os itens aprovados. É só o valor registrado, sem estorno financeiro.</summary>
+/// <summary>RefundTotal soma apenas os itens aprovados. O reembolso é lançado no caixa de quem aprova.</summary>
 public sealed record DevolutionResponse(
     int Id,
     int OrderId,

@@ -17,6 +17,9 @@ public sealed class ApproveDevolutionCommandValidator : AbstractValidator<Approv
             .NotEmpty().When(x => x.ItemIds is not null)
             .WithMessage("Informe pelo menos um item ou omita a lista para incluir todos os pendentes.");
 
+        RuleFor(x => x.RefundMethod)
+            .IsInEnum().WithMessage("Forma de reembolso inválida.");
+
         RuleForEach(x => x.ItemIds)
             .GreaterThan(0).WithMessage("O Id do item não pode ser zerado ou negativo.");
     }

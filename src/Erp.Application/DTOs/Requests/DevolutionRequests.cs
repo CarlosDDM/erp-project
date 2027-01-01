@@ -1,3 +1,5 @@
+using Erp.Domain.Enums;
+
 namespace Erp.Application.DTOs.Requests;
 
 /// <summary>ReturnToStock falso para mercadoria avariada.</summary>
@@ -11,8 +13,11 @@ public sealed record CreateDevolutionRequest(
     string? Reason,
     List<DevolutionItemRequest> Items);
 
-/// <summary>Sem ItemIds, vale para todos os itens pendentes.</summary>
-public sealed record ApproveDevolutionRequest(int UserId, List<int>? ItemIds = null);
+/// <summary>
+/// Sem ItemIds, vale para todos os itens pendentes. RefundMethod é obrigatório quando há valor a reembolsar.
+/// </summary>
+public sealed record ApproveDevolutionRequest(int UserId, List<int>? ItemIds = null,
+    OrderPaymentMethod? RefundMethod = null);
 
 public sealed record CancelDevolutionRequest(List<int>? ItemIds = null);
 

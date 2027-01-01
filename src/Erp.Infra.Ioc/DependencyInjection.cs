@@ -56,6 +56,7 @@ public static class DependencyInjection
         services.AddScoped<IStockTransferRepository, StockTransferRepository>();
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<IDevolutionRepository, DevolutionRepository>();
+        services.AddScoped<ICashSessionRepository, CashSessionRepository>();
         services.AddScoped<IStockLedger, StockLedger>();
         services.AddScoped<IStorageService, S3StorageService>();
 

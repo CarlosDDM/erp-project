@@ -1,0 +1,69 @@
+using MediatR;
+using Microsoft.Extensions.Logging;
+using Erp.Application.Commands.Users;
+using Erp.Application.DTOs.Responses;
+using Erp.Domain.Common;
+using Erp.Domain.Interfaces;
+
+namespace Erp.Application.Commands.CashSessions.CloseCashSession;
+
+public sealed class CloseCashSessionHandler : IRequestHandler<CloseCashSessionCommand, Result<CashSessionResponse>>
+{
+    private readonly ICashSessionRepository _repository;
+    private readonly IUserRepository _userRepository;
+    private readonly IUnitOfWork _unitOfWork;
+    private readonly ILogger<CloseCashSessionHandler> _logger;
+
+    public CloseCashSessionHandler(
+        ICashSessionRepository repository,
+        IUserRepository userRepository,
+        IUnitOfWork unitOfWork,
+        ILogger<CloseCashSessionHandler> logger)
+    {
+        _repository = repository;
+        _userRepository = userRepository;
+        _unitOfWork = unitOfWork;
+        _logger = logger;
+    }
+
+    public async Task<Result<CashSessionResponse>> Handle(CloseCashSessionCommand command, CancellationToken ct)
+    {
+        _logger.LogInformation("Fechando o caixa {CashSessionId}", command.CashSessionId);
+
+        // A sessão é carregada antes dos totais: uma venda gravada no intervalo faz a gravação falhar com conflito.
+        var session = await _repository.FindForUpdateAsync(command.CashSessionId, ct);
+
+        if (session is null)
+            return Fail(CashSessionRules.CashSessionNotFound(command.CashSessionId));
+
+        var user = await _userRepository.ValidateActiveUserAsync(command.UserId, ct);
+
+        if (user.IsFailure)
+            return Fail(user);
+
+        var counted = (command.Counted ?? [])
+            .Select(c => c is null ? null! : new CashCountInput(c.Method, c.Amount))
+            .ToList();
+
+        var sales = await _repository.SumSalesAsync(session.Id, ct);
+        var closed = session.Close(command.UserId, counted, command.Note, sales);
+
+        if (closed.IsFailure)
+            return Fail(closed);
+
+        var saved = await _unitOfWork.SaveChangesAsync(ct);
+
+        if (saved.IsFailure)
+            return Fail(saved);
+
+        _logger.LogInformation("Caixa fechado com sucesso. Id: {CashSessionId}", session.Id);
+
+        return await _repository.ReadResponseAsync(session.Id, ct);
+    }
+
+    private Result<CashSessionResponse> Fail(Result result)
+    {
+        _logger.LogWarning("Falha ao fechar caixa: {Error}", result.Error);
+        return Result<CashSessionResponse>.Fail(result.Error, result.ErrorType);
+    }
+}

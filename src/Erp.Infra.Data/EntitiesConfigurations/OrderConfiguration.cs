@@ -46,6 +46,11 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(o => o.CancelReason)
             .HasMaxLength(Order.CancelReasonMaxLength);
 
+        builder.Property(o => o.CashSessionId);
+
+        builder.HasIndex(o => o.CashSessionId)
+            .HasDatabaseName("IX_Orders_CashSessionId");
+
         builder.HasIndex(o => o.UserId)
             .HasDatabaseName("IX_Orders_UserId");
 
@@ -63,6 +68,11 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.HasOne<User>()
             .WithMany()
             .HasForeignKey(o => o.UserId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+        builder.HasOne<CashSession>()
+            .WithMany()
+            .HasForeignKey(o => o.CashSessionId)
             .OnDelete(DeleteBehavior.NoAction);
 
         builder.HasMany(o => o.OrderItems)

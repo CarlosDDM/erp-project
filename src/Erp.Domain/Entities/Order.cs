@@ -21,6 +21,9 @@ public sealed class Order
     public DateTime? CanceledAt { get; private set; }
     public string? CancelReason { get; private set; }
 
+    /// <summary>Caixa em que a venda foi finalizada; nulo em pedidos pendentes e em vendas antigas.</summary>
+    public int? CashSessionId { get; private set; }
+
     private readonly List<OrderItem> _orderItems = [];
     private readonly List<OrderPayment> _orderPayments = [];
     private readonly List<Devolution> _devolutions = [];
@@ -209,6 +212,9 @@ public sealed class Order
         this.UpdatedAt = this.PaidAt;
         return Result.Ok();
     }
+
+    /// <summary>A validação é feita pelo caixa (<see cref="CashSession.RegisterSale"/>).</summary>
+    internal void AssignCashSession(int cashSessionId) => this.CashSessionId = cashSessionId;
 
     /// <summary>Exige as devoluções e seus itens carregados.</summary>
     public Result Cancel(string reason)

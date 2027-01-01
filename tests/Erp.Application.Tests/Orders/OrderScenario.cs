@@ -20,6 +20,14 @@ internal sealed class OrderScenario
     public IOrderRepository Orders { get; } = Substitute.For<IOrderRepository>();
     public List<Order> Added { get; } = [];
     public List<Product> Catalog { get; } = [];
+    public ICashSessionRepository CashSessions { get; } = Substitute.For<ICashSessionRepository>();
+
+    /// <summary>Caixas abertos na empresa 1: Id 3 do usuário 1 e Id 4 do usuário 2, com 100,00 de abertura.</summary>
+    public CashSession Caixa { get; private set; } = null!;
+    public CashSession CaixaDoUsuario2 { get; private set; } = null!;
+
+    /// <summary>Vendas já gravadas nos caixas, por forma de pagamento.</summary>
+    public Dictionary<OrderPaymentMethod, decimal> Vendas { get; } = [];
 
     public OrderScenario()
     {
@@ -37,6 +45,10 @@ internal sealed class OrderScenario
         Base.Products.ListByIdsAsync(Arg.Any<IReadOnlyCollection<int>>(), Arg.Any<CancellationToken>())
             .Returns(call => Catalog.Where(p => call.ArgAt<IReadOnlyCollection<int>>(0).Contains(p.Id)).ToList());
 
+        Caixa = CaixaAberto(3, userId: 1);
+        CaixaDoUsuario2 = CaixaAberto(4, userId: 2);
+        CashSessions.SumSalesAsync(Arg.Any<int>(), Arg.Any<CancellationToken>()).Returns(Vendas);
+
         Orders.When(r => r.Add(Arg.Any<Order>())).Do(c => Added.Add(c.Arg<Order>()));
         Orders.FindDetailAsync(Arg.Any<int>(), Arg.Any<CancellationToken>()).Returns(Detalhe());
     }
@@ -51,6 +63,17 @@ internal sealed class OrderScenario
 
         return product;
     }
+
+    public CashSession CaixaAberto(int id, int userId, int companyId = 1, decimal openingAmount = 100m)
+    {
+        var session = CashSession.Open(companyId, userId, openingAmount).Value!;
+        typeof(CashSession).GetProperty(nameof(CashSession.Id))!.SetValue(session, id);
+        CashSessions.FindOpenForUpdateAsync(userId, Arg.Any<CancellationToken>()).Returns(session);
+        return session;
+    }
+
+    public void SemCaixa(int userId)
+        => CashSessions.FindOpenForUpdateAsync(userId, Arg.Any<CancellationToken>()).Returns((CashSession?)null);
 
     /// <summary>Pedido gravado (Id 5) com 2 unidades do produto 1: total 20,00.</summary>
     public Order PedidoGravado(bool aprovado = false)
@@ -79,6 +102,8 @@ internal sealed class OrderScenario
         Assert.Equal(type, result.ErrorType);
         Assert.Empty(Added);
         Assert.Empty(Base.Stock.Movements);
+        Assert.Empty(Caixa.Movements);
+        Assert.Empty(CaixaDoUsuario2.Movements);
         await Base.NaoDeveSalvar();
     }
 

@@ -25,7 +25,7 @@ public sealed class DevolutionController : ApiControllerBase
     [HttpPatch("{id:int}/approve")]
     public Task<IActionResult> Approve([FromRoute] int id, [FromBody] ApproveDevolutionRequest request,
         CancellationToken ct = default)
-        => SendAsync(new ApproveDevolutionCommand(id, request.UserId, request.ItemIds), ct);
+        => SendAsync(new ApproveDevolutionCommand(id, request.UserId, request.ItemIds, request.RefundMethod), ct);
 
     [HttpPatch("{id:int}/cancel")]
     public Task<IActionResult> Cancel([FromRoute] int id, [FromBody] CancelDevolutionRequest? request = null,

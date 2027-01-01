@@ -14,12 +14,13 @@ public sealed class CheckoutOrderHandlerTests
 
     private Task<Result<OrderResponse>> Finalizar(int orderId = 5, decimal amount = 20m)
         => new CheckoutOrderHandler(_scenario.Orders, _scenario.Base.Companies, _scenario.Base.Products,
-                _scenario.Base.Users, _scenario.Base.Ledger, _scenario.Base.UnitOfWork,
+                _scenario.Base.Users, _scenario.CashSessions, _scenario.Base.Ledger, _scenario.Base.UnitOfWork,
                 OrderScenario.Logger<CheckoutOrderHandler>())
             .Handle(new CheckoutOrderCommand(orderId, [new(OrderPaymentMethod.Cash, amount)]), CancellationToken.None);
 
     private Task<Result<OrderResponse>> Cancelar(int orderId = 5, int userId = 1, string reason = "Desistência")
-        => new CancelOrderHandler(_scenario.Orders, _scenario.Base.Users, _scenario.Base.Ledger, _scenario.Base.UnitOfWork,
+        => new CancelOrderHandler(_scenario.Orders, _scenario.Base.Users, _scenario.CashSessions, _scenario.Base.Ledger,
+                _scenario.Base.UnitOfWork,
                 OrderScenario.Logger<CancelOrderHandler>())
             .Handle(new CancelOrderCommand(orderId, userId, reason), CancellationToken.None);
 
@@ -43,6 +44,99 @@ public sealed class CheckoutOrderHandlerTests
         Assert.Equal(5, movement.OrderId);
         Assert.Equal(1, movement.UserId);
         await Salvou();
+    }
+
+    [Fact]
+    public async Task Finalizar_CaixaAberto_DeveVincularAVendaAoCaixa()
+    {
+        var order = _scenario.PedidoGravado();
+
+        var result = await Finalizar();
+
+        Assert.True(result.IsSuccess, result.Error);
+        Assert.Equal(3, order.CashSessionId);
+        Assert.NotNull(_scenario.Caixa.UpdatedAt);
+        Assert.Empty(_scenario.Caixa.Movements);
+    }
+
+    [Fact]
+    public async Task Finalizar_SemCaixaNaEmpresaDoPedido_DeveRetornarConflict()
+    {
+        _scenario.PedidoGravado();
+        _scenario.SemCaixa(1);
+
+        var result = await Finalizar();
+
+        Assert.Contains("não possui caixa aberto", result.Error);
+        await _scenario.DeveFalhar(result, ErrorType.Conflict);
+
+        _scenario.PedidoGravado();
+        _scenario.CaixaAberto(6, userId: 1, companyId: 2);
+
+        await _scenario.DeveFalhar(await Finalizar(), ErrorType.Conflict);
+    }
+
+    [Fact]
+    public async Task Finalizar_CaixaJaFechado_DeveRetornarConflict()
+    {
+        _scenario.PedidoGravado();
+        Assert.True(_scenario.Caixa.Close(1, [new(OrderPaymentMethod.Cash, 100m)], null, _scenario.Vendas).IsSuccess);
+
+        await _scenario.DeveFalhar(await Finalizar(), ErrorType.Conflict);
+    }
+
+    [Fact]
+    public async Task Cancelar_VendaComVariosPagamentos_DeveEstornarCadaFormaNoCaixaDeQuemCancela()
+    {
+        var order = _scenario.PedidoGravado();
+        order.Checkout([new(OrderPaymentMethod.Pix, 5m), new(OrderPaymentMethod.Cash, 20m)]);
+
+        _scenario.Base.Users.FirstOrDefaultAsync(2, Arg.Any<CancellationToken>()).Returns(UserTestData.Usuario(2));
+
+        var result = await Cancelar(userId: 2, reason: "Erro");
+
+        Assert.True(result.IsSuccess, result.Error);
+        Assert.Empty(_scenario.Caixa.Movements);
+        Assert.Equal(2, _scenario.CaixaDoUsuario2.Movements.Count);
+        Assert.All(_scenario.CaixaDoUsuario2.Movements, m =>
+        {
+            Assert.Equal(CashMovementType.SaleCancellation, m.Type);
+            Assert.Equal(5, m.OrderId);
+            Assert.Equal(2, m.UserId);
+        });
+        Assert.Equal(15m, _scenario.CaixaDoUsuario2.Movements.Single(m => m.PaymentMethod == OrderPaymentMethod.Cash).Amount);
+        Assert.Equal(5m, _scenario.CaixaDoUsuario2.Movements.Single(m => m.PaymentMethod == OrderPaymentMethod.Pix).Amount);
+    }
+
+    [Fact]
+    public async Task Cancelar_VendaAprovadaSemCaixaDeQuemCancela_DeveRetornarConflict()
+    {
+        _scenario.PedidoGravado(aprovado: true);
+        _scenario.SemCaixa(1);
+
+        await _scenario.DeveFalhar(await Cancelar(), ErrorType.Conflict);
+    }
+
+    [Fact]
+    public async Task Cancelar_PedidoPendente_NaoExigeCaixa()
+    {
+        _scenario.PedidoGravado();
+        _scenario.SemCaixa(1);
+
+        var result = await Cancelar();
+
+        Assert.True(result.IsSuccess, result.Error);
+    }
+
+    [Fact]
+    public async Task Cancelar_DinheiroInsuficienteNoCaixa_DeveRetornarConflict()
+    {
+        _scenario.PedidoGravado().Checkout([new(OrderPaymentMethod.Cash, 20m)]);
+        var caixa = _scenario.CaixaAberto(6, userId: 1, openingAmount: 19.99m);
+
+        await _scenario.DeveFalhar(await Cancelar(), ErrorType.Conflict);
+
+        Assert.Empty(caixa.Movements);
     }
 
     [Fact]

@@ -65,10 +65,11 @@ public sealed class DevolutionHandlerTests
             .Handle(new CreateDevolutionCommand(orderId, companyId, userId, "Defeito",
                 [new DevolutionItemRequest(orderItemId, quantity)]), CancellationToken.None);
 
-    private Task<Result<DevolutionResponse>> Aprovar(int id = 9, int userId = 1, List<int>? itemIds = null)
+    private Task<Result<DevolutionResponse>> Aprovar(int id = 9, int userId = 1, List<int>? itemIds = null,
+        OrderPaymentMethod? refundMethod = OrderPaymentMethod.Pix)
         => new ApproveDevolutionHandler(_devolutions, _scenario.Base.Companies, _scenario.Base.Users,
-                _scenario.Base.Ledger, _scenario.Base.UnitOfWork, OrderScenario.Logger<ApproveDevolutionHandler>())
-            .Handle(new ApproveDevolutionCommand(id, userId, itemIds), CancellationToken.None);
+                _scenario.CashSessions, _scenario.Base.Ledger, _scenario.Base.UnitOfWork, OrderScenario.Logger<ApproveDevolutionHandler>())
+            .Handle(new ApproveDevolutionCommand(id, userId, itemIds, refundMethod), CancellationToken.None);
 
     private Task<Result<DevolutionResponse>> Cancelar(int id = 9, List<int>? itemIds = null)
         => new CancelDevolutionHandler(_devolutions, _scenario.Base.UnitOfWork,
@@ -84,6 +85,7 @@ public sealed class DevolutionHandlerTests
         Assert.True(result.IsFailure);
         Assert.Equal(type, result.ErrorType);
         Assert.Empty(_scenario.Base.Stock.Movements);
+        Assert.Empty(_scenario.Caixa.Movements);
         await _scenario.Base.NaoDeveSalvar();
     }
 
@@ -174,6 +176,76 @@ public sealed class DevolutionHandlerTests
         Assert.Equal(9, movement.DevolutionId);
         Assert.Equal(2, movement.UserId);
         Assert.Equal(1, movement.CompanyId);
+        await Salvou();
+    }
+
+    [Fact]
+    public async Task Aprovar_ComReembolso_DeveLancarNoCaixaDeQuemAprova()
+    {
+        DevolucaoGravada();
+
+        var result = await Aprovar(refundMethod: OrderPaymentMethod.Cash);
+
+        Assert.True(result.IsSuccess, result.Error);
+        var movement = Assert.Single(_scenario.Caixa.Movements);
+        Assert.Equal(CashMovementType.DevolutionRefund, movement.Type);
+        Assert.Equal(OrderPaymentMethod.Cash, movement.PaymentMethod);
+        Assert.Equal(10m, movement.Amount);
+        Assert.Equal(9, movement.DevolutionId);
+        Assert.Equal(5, movement.OrderId);
+        await Salvou();
+    }
+
+    [Fact]
+    public async Task Aprovar_ReembolsoSemForma_DeveRetornarValidation()
+    {
+        DevolucaoGravada();
+
+        await DeveFalhar(await Aprovar(refundMethod: null), ErrorType.Validation);
+    }
+
+    [Fact]
+    public async Task Aprovar_ReembolsoSemCaixaNaLojaQueRecebe_DeveRetornarConflict()
+    {
+        DevolucaoGravada();
+        _scenario.CaixaAberto(6, userId: 1, companyId: 2);
+
+        await DeveFalhar(await Aprovar(), ErrorType.Conflict);
+
+        DevolucaoGravada();
+        _scenario.SemCaixa(1);
+
+        await DeveFalhar(await Aprovar(), ErrorType.Conflict);
+    }
+
+    [Fact]
+    public async Task Aprovar_ReembolsoEmDinheiroMaiorQueOCaixa_DeveRetornarConflict()
+    {
+        DevolucaoGravada();
+        var caixa = _scenario.CaixaAberto(6, userId: 1, openingAmount: 9.99m);
+
+        await DeveFalhar(await Aprovar(refundMethod: OrderPaymentMethod.Cash), ErrorType.Conflict);
+
+        Assert.Empty(caixa.Movements);
+    }
+
+    [Fact]
+    public async Task Aprovar_ReembolsoZero_NaoExigeFormaNemCaixa()
+    {
+        var order = _scenario.PedidoGravado();
+        order.UpdateItem(1, 2m, 19.99m);
+        order.Checkout([new(OrderPaymentMethod.Pix, 0.01m)]);
+        Definir(order.OrderItems.Single(), nameof(OrderItem.Id), 11);
+        var devolution = order.AddDevolution(1, 1, null, [new(11, 0.5m)]).Value!;
+        Definir(devolution, nameof(Devolution.Id), 9);
+        _devolutions.FindForUpdateAsync(9, Arg.Any<CancellationToken>()).Returns(devolution);
+        Assert.Equal(0m, devolution.DevolutionItems.Single().RefundAmount);
+        _scenario.SemCaixa(1);
+
+        var result = await Aprovar(refundMethod: null);
+
+        Assert.True(result.IsSuccess, result.Error);
+        Assert.Empty(_scenario.Caixa.Movements);
         await Salvou();
     }
 

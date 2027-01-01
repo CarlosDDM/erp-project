@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
+using Erp.Application.Commands.CashSessions;
 using Erp.Application.Commands.Users;
 using Erp.Application.DTOs.Responses;
 using Erp.Application.Interfaces;
@@ -13,6 +14,7 @@ public sealed class CancelOrderHandler : IRequestHandler<CancelOrderCommand, Res
 {
     private readonly IOrderRepository _repository;
     private readonly IUserRepository _userRepository;
+    private readonly ICashSessionRepository _cashSessionRepository;
     private readonly IStockLedger _stockLedger;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<CancelOrderHandler> _logger;
@@ -20,12 +22,14 @@ public sealed class CancelOrderHandler : IRequestHandler<CancelOrderCommand, Res
     public CancelOrderHandler(
         IOrderRepository repository,
         IUserRepository userRepository,
+        ICashSessionRepository cashSessionRepository,
         IStockLedger stockLedger,
         IUnitOfWork unitOfWork,
         ILogger<CancelOrderHandler> logger)
     {
         _repository = repository;
         _userRepository = userRepository;
+        _cashSessionRepository = cashSessionRepository;
         _stockLedger = stockLedger;
         _unitOfWork = unitOfWork;
         _logger = logger;
@@ -40,8 +44,8 @@ public sealed class CancelOrderHandler : IRequestHandler<CancelOrderCommand, Res
         if (order is null)
             return Fail(OrderRules.OrderNotFound(command.OrderId));
 
-        // Só o pedido aprovado baixou estoque.
-        var returnsStock = order.Status == OrderStatus.Approved;
+        // Só o pedido aprovado baixou estoque e recebeu pagamento.
+        var wasSold = order.Status == OrderStatus.Approved;
 
         var canceled = order.Cancel(command.Reason);
 
@@ -53,8 +57,20 @@ public sealed class CancelOrderHandler : IRequestHandler<CancelOrderCommand, Res
         if (user.IsFailure)
             return Fail(user);
 
-        if (returnsStock)
+        if (wasSold)
         {
+            // O estorno sai do caixa de quem está cancelando, que pode não ser o da venda.
+            var session = await _cashSessionRepository.FindOpenInCompanyAsync(command.UserId, order.CompanyId, ct);
+
+            if (session.IsFailure)
+                return Fail(session);
+
+            var sales = await _cashSessionRepository.SumSalesAsync(session.Value!.Id, ct);
+            var refunded = session.Value!.RegisterSaleCancellation(command.UserId, order, sales);
+
+            if (refunded.IsFailure)
+                return Fail(refunded);
+
             var changes = order.OrderItems
                 .Select(i => new StockChange(order.CompanyId, i.ProductId, command.UserId,
                     StockMovementType.SaleCancellation, i.Quantity)

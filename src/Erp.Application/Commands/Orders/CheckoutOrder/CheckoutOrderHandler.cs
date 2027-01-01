@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
+using Erp.Application.Commands.CashSessions;
 using Erp.Application.Commands.Users;
 using Erp.Application.DTOs.Responses;
 using Erp.Application.Interfaces;
@@ -15,6 +16,7 @@ public sealed class CheckoutOrderHandler : IRequestHandler<CheckoutOrderCommand,
     private readonly ICompanyRepository _companyRepository;
     private readonly IProductRepository _productRepository;
     private readonly IUserRepository _userRepository;
+    private readonly ICashSessionRepository _cashSessionRepository;
     private readonly IStockLedger _stockLedger;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<CheckoutOrderHandler> _logger;
@@ -24,6 +26,7 @@ public sealed class CheckoutOrderHandler : IRequestHandler<CheckoutOrderCommand,
         ICompanyRepository companyRepository,
         IProductRepository productRepository,
         IUserRepository userRepository,
+        ICashSessionRepository cashSessionRepository,
         IStockLedger stockLedger,
         IUnitOfWork unitOfWork,
         ILogger<CheckoutOrderHandler> logger)
@@ -32,6 +35,7 @@ public sealed class CheckoutOrderHandler : IRequestHandler<CheckoutOrderCommand,
         _companyRepository = companyRepository;
         _productRepository = productRepository;
         _userRepository = userRepository;
+        _cashSessionRepository = cashSessionRepository;
         _stockLedger = stockLedger;
         _unitOfWork = unitOfWork;
         _logger = logger;
@@ -79,6 +83,16 @@ public sealed class CheckoutOrderHandler : IRequestHandler<CheckoutOrderCommand,
             if (quantity.IsFailure)
                 return Fail(quantity);
         }
+
+        var session = await _cashSessionRepository.FindOpenInCompanyAsync(order.UserId, order.CompanyId, ct);
+
+        if (session.IsFailure)
+            return Fail(session);
+
+        var registered = session.Value!.RegisterSale(order);
+
+        if (registered.IsFailure)
+            return Fail(registered);
 
         var changes = order.OrderItems
             .Select(i => new StockChange(order.CompanyId, i.ProductId, order.UserId, StockMovementType.Sale, -i.Quantity)

@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
+using Erp.Application.Commands.CashSessions;
 using Erp.Application.Commands.Users;
 using Erp.Application.DTOs.Responses;
 using Erp.Application.Interfaces;
@@ -14,6 +15,7 @@ public sealed class ApproveDevolutionHandler : IRequestHandler<ApproveDevolution
     private readonly IDevolutionRepository _repository;
     private readonly ICompanyRepository _companyRepository;
     private readonly IUserRepository _userRepository;
+    private readonly ICashSessionRepository _cashSessionRepository;
     private readonly IStockLedger _stockLedger;
     private readonly IUnitOfWork _unitOfWork;
     private readonly ILogger<ApproveDevolutionHandler> _logger;
@@ -22,6 +24,7 @@ public sealed class ApproveDevolutionHandler : IRequestHandler<ApproveDevolution
         IDevolutionRepository repository,
         ICompanyRepository companyRepository,
         IUserRepository userRepository,
+        ICashSessionRepository cashSessionRepository,
         IStockLedger stockLedger,
         IUnitOfWork unitOfWork,
         ILogger<ApproveDevolutionHandler> logger)
@@ -29,6 +32,7 @@ public sealed class ApproveDevolutionHandler : IRequestHandler<ApproveDevolution
         _repository = repository;
         _companyRepository = companyRepository;
         _userRepository = userRepository;
+        _cashSessionRepository = cashSessionRepository;
         _stockLedger = stockLedger;
         _unitOfWork = unitOfWork;
         _logger = logger;
@@ -57,6 +61,26 @@ public sealed class ApproveDevolutionHandler : IRequestHandler<ApproveDevolution
 
         if (user.IsFailure)
             return Fail(user);
+
+        // Apenas os itens aprovados nesta chamada; os aprovados antes já foram reembolsados.
+        var refund = approved.Value!.Sum(i => i.RefundAmount);
+
+        if (refund > 0)
+        {
+            if (command.RefundMethod is not OrderPaymentMethod method)
+                return Fail(Result.Fail("Informe a forma de reembolso."));
+
+            var session = await _cashSessionRepository.FindOpenInCompanyAsync(command.UserId, devolution.CompanyId, ct);
+
+            if (session.IsFailure)
+                return Fail(session);
+
+            var sales = await _cashSessionRepository.SumSalesAsync(session.Value!.Id, ct);
+            var registered = session.Value!.RegisterRefund(command.UserId, devolution, method, refund, sales);
+
+            if (registered.IsFailure)
+                return Fail(registered);
+        }
 
         var restock = approved.Value!.Where(i => i.ReturnToStock).ToList();
 
