@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, input, linkedSignal } from '@angular/core';
-import type { Schema } from '../../../core/api/api';
 import { FORMATS } from '../../../core/format';
 import { DepartmentTag } from '../../../shared/catalog/department-tag';
 import type { Department } from '../../../shared/catalog/departments';
+import type { Product } from '../../../shared/catalog/product-search';
 import { Icon } from '../../../ui/icon';
 
 /** Um produto para vender com um toque: departamento, nome e preço; a foto só quando existe. */
@@ -97,7 +97,7 @@ import { Icon } from '../../../ui/icon';
   `,
 })
 export class ShelfProduct {
-  readonly product = input.required<Schema['ProductResponse']>();
+  readonly product = input.required<Product>();
   readonly blocked = input(false);
   readonly department = input<Department>();
   protected readonly broken = linkedSignal(() => {

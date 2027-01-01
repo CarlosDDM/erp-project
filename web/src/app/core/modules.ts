@@ -1,5 +1,6 @@
 import type { Routes } from '@angular/router';
 import type { Observable } from 'rxjs';
+import type { OtherApp } from './apps';
 import type { IconName } from './icon-name';
 
 export type ModuleId = 'pdv' | 'sales' | 'catalog' | 'stock' | 'management' | 'registry';
@@ -16,9 +17,10 @@ export interface AppModule {
   description: string;
   icon: IconName;
   links: { path: string; label: string }[];
-  /** O módulo desenha o próprio cabeçalho e ocupa a tela toda. */
-  ownLayout?: boolean;
-  load: () => Promise<{ default: Routes }>;
+  /** As telas do módulo; ausente quando ele roda em outro serviço. */
+  load?: () => Promise<{ default: Routes }>;
+  /** O serviço onde o módulo roda, quando não é este: o bloco leva para lá. */
+  app?: OtherApp;
   /**
    * O que a tela de módulos avisa; nulo quando não há o que fazer. Só roda para quem pode abrir o
    * módulo, e pode usar inject().

@@ -50,7 +50,7 @@ test('a linha abre a venda, o endereço guarda qual e o voltar fecha', async ({ 
   await erp.openRegister(store);
   const item = await erp.product(store, 'Farinha', { price: 4, stock: 10 });
   const sale = await erp.sale(store, item, 2);
-  await enter(page, store, '/vendas');
+  await enter(page, store, '/gerencial/vendas');
   await page.getByLabel('Loja').selectOption({ label: store.companyName });
   await expect(page.getByText('1 venda', { exact: true })).toBeVisible();
   const row = page.getByRole('row', { name: new RegExp(`Venda ${sale.id} `) });
@@ -82,7 +82,7 @@ test('a transferência pendente avisa do bloqueio na loja de destino antes de en
     reason: 'vistoria',
     userId: store.userId,
   });
-  await enter(page, store, `/estoque/transferencias?transferencia=${transfer.id}`);
+  await enter(page, store, `/gerencial/estoque/transferencias?transferencia=${transfer.id}`);
   const dialog = page.getByRole('dialog', { name: `Transferência ${transfer.id}` });
   await expect(dialog.getByRole('alert')).toContainText(
     `A entrada de '${item.name}' no estoque está bloqueada na loja de destino. Motivo: vistoria.`,
@@ -99,7 +99,7 @@ test('no celular o menu prende o foco, fecha com Esc e nada rola para o lado', a
   await erp.openRegister(store);
   const item = await erp.product(store, 'Macarrao', { price: 6, stock: 5 });
   await erp.sale(store, item, 1);
-  await enter(page, store, '/vendas');
+  await enter(page, store, '/gerencial/vendas');
   await page.getByRole('button', { name: 'Menu' }).click();
   const menu = page.getByRole('dialog', { name: 'Menu' });
   await expect(menu).toBeVisible();
@@ -122,7 +122,7 @@ test('percentual com uma casa e prejuízo no resumo', async ({ page, erp }) => {
   const item = await erp.product(store, 'AA Tomate', { price: 5, stock: 10, cost: 8 });
   await erp.send('put', `product/${item.id}/category`, { categoryId: department.id });
   await erp.sale(store, item, 1);
-  await enter(page, store, '/gestao');
+  await enter(page, store, '/gerencial/gestao');
   await expect(page.getByText(`${item.name} dá prejuízo`)).toBeVisible();
   await expect(page.getByText('Perde R$ 3,00 em cada venda')).toBeVisible();
   await expect(page.getByText('-60,0%')).toBeVisible();
@@ -137,7 +137,7 @@ test('percentual com uma casa e prejuízo no resumo', async ({ page, erp }) => {
 test('a tela de módulos avisa só o que pede ação', async ({ page, erp }) => {
   const store = await erp.store();
   await erp.product(store, 'Sem preco');
-  await enter(page, store, '/inicio');
+  await enter(page, store, '/gerencial/inicio');
   const tiles = page.getByRole('navigation', { name: 'Módulos' });
   await expect(tiles.getByRole('link', { name: 'PDV' })).toHaveAccessibleDescription(
     /Caixa fechado/,

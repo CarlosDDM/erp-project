@@ -1,25 +1,33 @@
-// Sobe um PostgreSQL vazio em uma pasta temporária, aplica as migrations e inicia a API com as telas.
+// Sobe um PostgreSQL vazio em uma pasta temporária, aplica as migrations e inicia os dois serviços com as
+// telas, atrás de um endereço só, como as duas aplicações de um site no IIS.
 import EmbeddedPostgres from 'embedded-postgres';
 import pg from 'pg';
 import { execFileSync, spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { createServer, request as forward } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-const port = process.argv[2];
+const port = Number(process.argv[2]);
 const dbPort = 54400 + (process.pid % 500);
 const root = resolve(import.meta.dirname, '../..');
-const api = join(root, 'src/Erp.Api');
-const screens = join(root, 'web/dist/web/browser');
+const services = {
+  gerencial: { port: port + 1, project: 'Erp.Api', warmUp: 'Company' },
+  pdv: { port: port + 2, project: 'Erp.Pdv.Api', warmUp: 'Entry' },
+};
+const screens = (name) => join(root, 'web/dist', name, 'browser');
 const temp = mkdtempSync(join(tmpdir(), 'erp-e2e-'));
 const run = (...args) =>
   execFileSync('dotnet', args, { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
 
-if (!existsSync(join(screens, 'index.html'))) throw new Error('Gere as telas antes: npm run build');
+for (const name of Object.keys(services))
+  if (!existsSync(join(screens(name), 'index.html')))
+    throw new Error('Gere as telas antes: npm run build');
 
 run('tool', 'restore');
 // Release, para não disputar os arquivos com uma API aberta em desenvolvimento.
-run('build', api, '-c', 'Release');
+for (const { project } of Object.values(services)) run('build', `src/${project}`, '-c', 'Release');
 const script = join(temp, 'banco.sql');
 run(
   'ef',
@@ -61,33 +69,97 @@ await client.connect();
 await client.query(readFileSync(script, 'utf8').replace(/^\uFEFF/, ''));
 await client.end();
 
-// Os valores de S3 são falsos: nenhum teste pode tocar o armazenamento real.
-const server = spawn('dotnet', [join(api, 'bin/Release/net11.0/Erp.Api.dll')], {
-  cwd: api,
-  stdio: ['ignore', 'ignore', 'inherit'],
-  env: {
-    ...process.env,
-    ASPNETCORE_ENVIRONMENT: 'Production',
-    ASPNETCORE_URLS: `http://127.0.0.1:${port}`,
-    ASPNETCORE_WEBROOT: screens,
-    ConnectionStrings__DefaultConnection: `Host=127.0.0.1;Port=${dbPort};Database=erp;Username=postgres;Password=e2e;SSL Mode=Disable`,
-    AWS__S3__ServiceURL: 'http://127.0.0.1:1',
-    AWS__S3__AccessKey: 'x',
-    AWS__S3__SecretKey: 'x',
-    AWS__S3__Region: 'x',
-    AWS__S3__BucketName: 'x',
-    AWS__S3__BaseUrl: 'http://127.0.0.1:1',
-  },
+let stopping = false;
+
+async function start(name) {
+  const service = services[name];
+  if (service.process) return;
+  const folder = join(root, 'src', service.project);
+  // Os valores de S3 são falsos: nenhum teste pode tocar o armazenamento real.
+  const child = spawn('dotnet', [join(folder, `bin/Release/net11.0/${service.project}.dll`)], {
+    cwd: folder,
+    stdio: ['ignore', 'ignore', 'inherit'],
+    env: {
+      ...process.env,
+      ASPNETCORE_ENVIRONMENT: 'Production',
+      ASPNETCORE_URLS: `http://127.0.0.1:${service.port}`,
+      ASPNETCORE_WEBROOT: screens(name),
+      ConnectionStrings__DefaultConnection: `Host=127.0.0.1;Port=${dbPort};Database=erp;Username=postgres;Password=e2e;SSL Mode=Disable`,
+      AWS__S3__ServiceURL: 'http://127.0.0.1:1',
+      AWS__S3__AccessKey: 'x',
+      AWS__S3__SecretKey: 'x',
+      AWS__S3__Region: 'x',
+      AWS__S3__BucketName: 'x',
+      AWS__S3__BaseUrl: 'http://127.0.0.1:1',
+    },
+  });
+  service.process = child;
+  child.on('exit', () => {
+    // Parado sem ninguém pedir: não adianta continuar os testes.
+    if (service.process === child) void stop();
+  });
+  for (let i = 0; i < 240; i++) {
+    const up = await fetch(`http://127.0.0.1:${service.port}/api/status`)
+      .then((r) => r.ok)
+      .catch(() => false);
+    // A primeira consulta ao banco demora alguns segundos: fica aqui, e não no primeiro teste.
+    if (up) return void (await fetch(`http://127.0.0.1:${service.port}/api/${service.warmUp}`));
+    await new Promise((done) => setTimeout(done, 250));
+  }
+  throw new Error(`O serviço ${name} não subiu.`);
+}
+
+async function halt(name) {
+  const child = services[name].process;
+  if (!child) return;
+  services[name].process = undefined;
+  const gone = once(child, 'exit');
+  child.kill();
+  await gone;
+}
+
+// Faz o papel do IIS: /pdv vai para um serviço, /gerencial para o outro, e um serviço parado responde 503.
+const front = createServer(async (req, res) => {
+  const control = /^\/__teste\/(gerencial|pdv)\/(parar|iniciar)$/.exec(req.url);
+  if (control) {
+    await (control[2] === 'parar' ? halt : start)(control[1]);
+    return res.writeHead(204).end();
+  }
+  const name = /^\/(gerencial|pdv)(?=$|[/?])/.exec(req.url)?.[1];
+  if (!name) return res.writeHead(302, { location: '/gerencial/' }).end();
+
+  const upstream = forward(
+    {
+      host: '127.0.0.1',
+      port: services[name].port,
+      path: req.url,
+      method: req.method,
+      headers: req.headers,
+      // Sem reaproveitar conexões: uma guardada para um serviço que foi parado derrubaria a seguinte.
+      agent: false,
+    },
+    (answer) => {
+      res.writeHead(answer.statusCode, answer.headers);
+      answer.pipe(res);
+    },
+  );
+  // Parado no meio de uma resposta, o cabeçalho já foi e só resta cortar.
+  upstream.on('error', () =>
+    res.headersSent ? res.destroy() : res.writeHead(503).end('Service Unavailable'),
+  );
+  req.pipe(upstream);
 });
 
-let stopping = false;
 const stop = async () => {
   if (stopping) return;
   stopping = true;
-  server.kill();
+  front.close();
+  await Promise.all(Object.keys(services).map(halt));
   await database.stop().catch(() => {});
   rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   process.exit();
 };
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, stop);
-server.on('exit', stop);
+
+await Promise.all(Object.keys(services).map(start));
+front.listen(port, '127.0.0.1');

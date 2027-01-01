@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { Session } from '../../../core/session';
+import { OtherAppLink } from '../../../shared/other-app-link';
 import { UI } from '../../../ui';
 import { CashMovement } from '../components/cash-movement';
 import { OpenRegister } from '../components/open-register';
@@ -10,29 +11,35 @@ import { Register } from '../services/register.store';
 
 @Component({
   selector: 'app-pdv-layout',
-  imports: [UI, RouterOutlet, RouterLink, RouterLinkActive, CashMovement, OpenRegister],
+  imports: [
+    UI,
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    CashMovement,
+    OpenRegister,
+    OtherAppLink,
+  ],
   providers: [Register],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<header>
-      <a class="who" routerLink="/pdv">Caixa de {{ session.operator()?.userName }}</a>
+      <a class="who" routerLink="/">Caixa de {{ session.operator()?.userName }}</a>
       @if (register.here()) {
         <nav aria-label="Caixa">
           @if (away()) {
-            <a routerLink="/pdv">Voltar à venda</a>
+            <a routerLink="/">Voltar à venda</a>
           }
-          <a routerLink="/pdv/vendas" routerLinkActive="on" ariaCurrentWhenActive="page"
-            >Histórico</a
-          >
+          <a routerLink="/vendas" routerLinkActive="on" ariaCurrentWhenActive="page">Histórico</a>
           <button type="button" (click)="moving.set('supply')">Suprimento</button>
           <button type="button" (click)="moving.set('withdrawal')">Sangria</button>
-          <a routerLink="/pdv/fechar" routerLinkActive="on" ariaCurrentWhenActive="page"
+          <a routerLink="/fechar" routerLinkActive="on" ariaCurrentWhenActive="page"
             >Fechar caixa</a
           >
         </nav>
       }
       <div class="end">
         <span class="soft">{{ session.operator()?.companyName }}</span>
-        <a routerLink="/inicio">Sair do PDV</a>
+        <a appOtherApp="gerencial">Sair do PDV</a>
       </div>
     </header>
     <main>
@@ -152,5 +159,5 @@ export class PdvLayout {
     { initialValue: this.router.url },
   );
   /** Fora da tela de venda, aparece o caminho de volta. */
-  protected readonly away = computed(() => /^\/pdv\/./.test(this.url()));
+  protected readonly away = computed(() => !/^\/(\?.*)?$/.test(this.url()));
 }

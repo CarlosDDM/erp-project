@@ -1,5 +1,5 @@
-// Mantém os módulos separados. Roda antes dos testes: npm test
-import { readdirSync, readFileSync } from 'node:fs';
+// Mantém os módulos e as duas aplicações separados. Roda antes dos testes: npm test
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, posix, relative, sep } from 'node:path';
 
 const root = 'src/app';
@@ -43,8 +43,31 @@ for (const entry of readdirSync(root, { recursive: true, withFileTypes: true }))
     errors.push(`${file}: use um serviço em vez de chamar a API direto`);
 }
 
+// Nenhuma aplicação leva o código da outra: percorre tudo o que cada entrada importa, até o sob demanda.
+const apps = {
+  '../main.ts': { name: 'Gerencial', forbidden: /^(modules\/pdv\/|pdv\.routes)/ },
+  '../main.pdv.ts': {
+    name: 'PDV',
+    forbidden: /^(modules\/(?!pdv\/)|shell\/|app\.routes)/,
+  },
+};
+for (const [entry, { name, forbidden }] of Object.entries(apps)) {
+  const seen = new Set([entry]);
+  for (const file of seen) {
+    const text = readFileSync(join(root, file), 'utf8');
+    for (const [, path] of text.matchAll(/(?:from |import\(|import )'(\.[^']*)'/g)) {
+      const base = posix.join(dirname(file), path);
+      const found = [`${base}.ts`, `${base}/index.ts`].find((f) => existsSync(join(root, f)));
+      if (!found) continue;
+      if (forbidden.test(found))
+        errors.push(`${name} não pode levar ${found} (importado por ${file})`);
+      else seen.add(found);
+    }
+  }
+}
+
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
 }
-console.log('Módulos separados corretamente.');
+console.log('Módulos e aplicações separados corretamente.');

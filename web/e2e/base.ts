@@ -26,7 +26,12 @@ export class Erp {
     path: string,
     data?: object,
   ): Promise<T> {
-    const response = await this.request[method](`/api/${path}`, { data });
+    // Vender e abrir o caixa são do PDV; o resto os testes pedem ao Gerencial.
+    const sale =
+      method !== 'get' && /^(order$|order\/\d+\/(items|checkout)|cashsession\/)/.test(path);
+    const response = await this.request[method](`/${sale ? 'pdv' : 'gerencial'}/api/${path}`, {
+      data,
+    });
     expect(
       response.ok(),
       `${method} ${path}: ${response.status()} ${await response.text()}`,
@@ -123,7 +128,9 @@ export const test = base.extend<{ erp: Erp; clean: void }>({
           errors.push(m.text());
       });
       page.on('response', (r) => {
-        if (r.status() >= 500) errors.push(`${r.status()} ${r.url()}`);
+        // A pergunta "o outro serviço está no ar?" responde 503 quando não está.
+        if (r.status() >= 500 && !r.url().endsWith('/api/status'))
+          errors.push(`${r.status()} ${r.url()}`);
       });
       await use();
       expect(errors).toEqual([]);

@@ -16,7 +16,11 @@ import { messageOf } from '../../core/load';
 import { Toasts } from '../../core/toasts';
 import { Icon } from '../../ui/icon';
 
-export type Product = Schema['ProductResponse'];
+/** O que as telas compartilhadas leem de um produto: a resposta do PDV é enxuta e traz só isto. */
+export type Product = Pick<
+  Schema['ProductResponse'],
+  'id' | 'name' | 'brand' | 'barcode' | 'type' | 'imageUrl' | 'blocks' | 'categoryId'
+> & { currentPrice?: { price: number } | null };
 export interface PickedProduct {
   product: Product;
   /** Informada como "3*código"; nula quando não foi digitada. */ quantity: number | null;

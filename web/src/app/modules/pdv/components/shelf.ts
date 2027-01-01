@@ -7,11 +7,11 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { Schema } from '../../../core/api/api';
 import { load } from '../../../core/load';
 import { Session } from '../../../core/session';
 import { blockFor } from '../../../shared/catalog/blocks';
 import { departmentColor, departmentIndex } from '../../../shared/catalog/departments';
+import type { Product } from '../../../shared/catalog/product-search';
 import { UI } from '../../../ui';
 import { ShelfService } from '../services/shelf.service';
 import { ShelfProduct } from './shelf-product';
@@ -142,7 +142,7 @@ const STEP = 40;
   `,
 })
 export class Shelf {
-  readonly picked = output<Schema['ProductResponse']>();
+  readonly picked = output<Product>();
   private readonly shelfService = inject(ShelfService);
   private readonly session = inject(Session);
   protected readonly step = STEP;
@@ -151,7 +151,7 @@ export class Shelf {
     this.products.reload();
   }
 
-  protected isBlocked(product: Schema['ProductResponse']): boolean {
+  protected isBlocked(product: Product): boolean {
     return blockFor(product, 'Sale', this.session.companyId()) !== undefined;
   }
   protected readonly color = departmentColor;

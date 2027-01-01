@@ -4,320 +4,6 @@
  */
 
 export interface paths {
-    "/api/CashSession/open": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["OpenCashSessionRequest"];
-                    "text/json": components["schemas"]["OpenCashSessionRequest"];
-                    "application/*+json": components["schemas"]["OpenCashSessionRequest"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["CashSessionResponse"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/CashSession/{id}/supply": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CashMovementRequest"];
-                    "text/json": components["schemas"]["CashMovementRequest"];
-                    "application/*+json": components["schemas"]["CashMovementRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["CashSessionResponse"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/CashSession/{id}/withdrawal": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CashMovementRequest"];
-                    "text/json": components["schemas"]["CashMovementRequest"];
-                    "application/*+json": components["schemas"]["CashMovementRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["CashSessionResponse"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/CashSession/{id}/close": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CloseCashSessionRequest"];
-                    "text/json": components["schemas"]["CloseCashSessionRequest"];
-                    "application/*+json": components["schemas"]["CloseCashSessionRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["CashSessionResponse"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/CashSession/{id}": {
         parameters: {
             query?: never;
@@ -332,70 +18,6 @@ export interface paths {
                 path: {
                     id: number;
                 };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["CashSessionResponse"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/CashSession/current": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: {
-                    userId?: number;
-                };
-                header?: never;
-                path?: never;
                 cookie?: never;
             };
             requestBody?: never;
@@ -477,6 +99,70 @@ export interface paths {
                     };
                     content: {
                         "application/json": components["schemas"]["PaginationResponseOfCashSessionSummaryResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/CashSession/current": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    userId?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CashSessionResponse"];
                     };
                 };
                 /** @description Bad Request */
@@ -1257,29 +943,31 @@ export interface paths {
         };
         trace?: never;
     };
-    "/api/Devolution": {
+    "/api/Order/{id}/cancel": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: {
+        get?: never;
+        put?: never;
+        post: {
             parameters: {
-                query?: {
-                    OrderId?: number;
-                    CompanyId?: number;
-                    From?: string;
-                    To?: string;
-                    OnlyPending?: boolean;
-                    Page?: number;
-                    PageSize?: number;
-                };
+                query?: never;
                 header?: never;
-                path?: never;
+                path: {
+                    id: number;
+                };
                 cookie?: never;
             };
-            requestBody?: never;
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CancelOrderRequest"];
+                    "text/json": components["schemas"]["CancelOrderRequest"];
+                    "application/*+json": components["schemas"]["CancelOrderRequest"];
+                };
+            };
             responses: {
                 /** @description OK */
                 200: {
@@ -1287,61 +975,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["PaginationResponseOfDevolutionSummaryResponse"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CreateDevolutionRequest"];
-                    "text/json": components["schemas"]["CreateDevolutionRequest"];
-                    "application/*+json": components["schemas"]["CreateDevolutionRequest"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["DevolutionResponse"];
+                        "application/json": components["schemas"]["OrderResponse"];
                     };
                 };
                 /** @description Bad Request */
@@ -1388,165 +1022,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/Devolution/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["ApproveDevolutionRequest"];
-                    "text/json": components["schemas"]["ApproveDevolutionRequest"];
-                    "application/*+json": components["schemas"]["ApproveDevolutionRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["DevolutionResponse"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/api/Devolution/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": null | components["schemas"]["CancelDevolutionRequest"];
-                    "text/json": null | components["schemas"]["CancelDevolutionRequest"];
-                    "application/*+json": null | components["schemas"]["CancelDevolutionRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["DevolutionResponse"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/api/Devolution/{id}": {
+    "/api/Order/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1570,7 +1046,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["DevolutionResponse"];
+                        "application/json": components["schemas"]["OrderResponse"];
                     };
                 };
                 /** @description Bad Request */
@@ -1736,445 +1212,6 @@ export interface paths {
                 };
             };
         };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/Order/{id}/items": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["OrderItemRequest"];
-                    "text/json": components["schemas"]["OrderItemRequest"];
-                    "application/*+json": components["schemas"]["OrderItemRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["OrderResponse"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/Order/{id}/items/{productId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                    productId: number;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["UpdateOrderItemRequest"];
-                    "text/json": components["schemas"]["UpdateOrderItemRequest"];
-                    "application/*+json": components["schemas"]["UpdateOrderItemRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["OrderResponse"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                    productId: number;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["OrderResponse"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/Order/{id}/checkout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CheckoutOrderRequest"];
-                    "text/json": components["schemas"]["CheckoutOrderRequest"];
-                    "application/*+json": components["schemas"]["CheckoutOrderRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["OrderResponse"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/Order/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CancelOrderRequest"];
-                    "text/json": components["schemas"]["CancelOrderRequest"];
-                    "application/*+json": components["schemas"]["CancelOrderRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["OrderResponse"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/Order/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: number;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["OrderResponse"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5661,76 +4698,1035 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/Devolution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    OrderId?: number;
+                    CompanyId?: number;
+                    From?: string;
+                    To?: string;
+                    OnlyPending?: boolean;
+                    Page?: number;
+                    PageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginationResponseOfDevolutionSummaryResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateDevolutionRequest"];
+                    "text/json": components["schemas"]["CreateDevolutionRequest"];
+                    "application/*+json": components["schemas"]["CreateDevolutionRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DevolutionResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Devolution/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ApproveDevolutionRequest"];
+                    "text/json": components["schemas"]["ApproveDevolutionRequest"];
+                    "application/*+json": components["schemas"]["ApproveDevolutionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DevolutionResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/Devolution/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": null | components["schemas"]["CancelDevolutionRequest"];
+                    "text/json": null | components["schemas"]["CancelDevolutionRequest"];
+                    "application/*+json": null | components["schemas"]["CancelDevolutionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DevolutionResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/Devolution/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DevolutionResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/CashSession/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["OpenCashSessionRequest"];
+                    "text/json": components["schemas"]["OpenCashSessionRequest"];
+                    "application/*+json": components["schemas"]["OpenCashSessionRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CashSessionResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/CashSession/{id}/supply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CashMovementRequest"];
+                    "text/json": components["schemas"]["CashMovementRequest"];
+                    "application/*+json": components["schemas"]["CashMovementRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CashSessionResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/CashSession/{id}/withdrawal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CashMovementRequest"];
+                    "text/json": components["schemas"]["CashMovementRequest"];
+                    "application/*+json": components["schemas"]["CashMovementRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CashSessionResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/CashSession/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CloseCashSessionRequest"];
+                    "text/json": components["schemas"]["CloseCashSessionRequest"];
+                    "application/*+json": components["schemas"]["CloseCashSessionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CashSessionResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Entry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PdvEntryResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Order/{id}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["OrderItemRequest"];
+                    "text/json": components["schemas"]["OrderItemRequest"];
+                    "application/*+json": components["schemas"]["OrderItemRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrderResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Order/{id}/items/{productId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                    productId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateOrderItemRequest"];
+                    "text/json": components["schemas"]["UpdateOrderItemRequest"];
+                    "application/*+json": components["schemas"]["UpdateOrderItemRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrderResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                    productId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrderResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Order/{id}/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CheckoutOrderRequest"];
+                    "text/json": components["schemas"]["CheckoutOrderRequest"];
+                    "application/*+json": components["schemas"]["CheckoutOrderRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["OrderResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        AbcClassSummary: {
-            class: string;
-            /** Format: int32 */
-            items: number;
-            /** Format: double */
-            value: number;
-            /** Format: double */
-            percent: null | number;
-        };
-        /** @enum {unknown} */
-        AbcMetric: "Revenue" | "Profit" | "Quantity";
-        AbcReportResponse: {
-            metric: components["schemas"]["AbcMetric"];
-            groupBy: components["schemas"]["SalesGroupBy"];
-            /** Format: double */
-            total: number;
-            classes: components["schemas"]["AbcClassSummary"][];
-            rows: components["schemas"]["AbcReportRow"][];
-        };
-        /** @description Class é nula quando não há custo para medir o lucro. */
-        AbcReportRow: {
-            /** Format: int32 */
-            id: null | number;
-            name: string;
-            /** Format: double */
-            value: null | number;
-            /** Format: double */
-            percent: null | number;
-            /** Format: double */
-            accumulatedPercent: null | number;
-            class: null | string;
-        };
-        AddressRequest: {
-            street: string;
-            number: string;
-            complement: null | string;
-            district: string;
-            city: string;
-            cityIbgeCode: string;
-            state: string;
-            zipCode: string;
-        };
-        AddressResponse: {
-            street: string;
-            number: string;
-            complement: null | string;
-            district: string;
-            city: string;
-            cityIbgeCode: string;
-            state: string;
-            zipCode: string;
-        };
-        /** @description UnitCost é opcional e só vale para entradas, como a contagem inicial do estoque. */
-        AdjustStockRequest: {
-            /** Format: int32 */
-            companyId: number;
-            /** Format: int32 */
-            productId: number;
-            /** Format: int32 */
-            userId: number;
-            /** Format: double */
-            quantity: number;
-            reason: string;
-            /** Format: double */
-            unitCost?: null | number;
-        };
         /** @description Sem ItemIds, vale para todos os itens pendentes. RefundMethod é obrigatório quando há valor a reembolsar. */
         ApproveDevolutionRequest: {
             /** Format: int32 */
@@ -5825,63 +5821,6 @@ export interface components {
         };
         /** @enum {unknown} */
         CashSessionStatus: "Open" | "Closed";
-        CashSessionSummaryResponse: {
-            /** Format: int32 */
-            id: number;
-            /** Format: int32 */
-            companyId: number;
-            companyName: string;
-            /** Format: int32 */
-            userId: number;
-            userName: string;
-            /** Format: double */
-            openingAmount: number;
-            status: components["schemas"]["CashSessionStatus"];
-            /** Format: date-time */
-            openedAt: string;
-            /** Format: date-time */
-            closedAt: null | string;
-            /** Format: int32 */
-            closedByUserId: null | number;
-            closedByUserName: null | string;
-            /** Format: double */
-            totalDifference: null | number;
-        };
-        /**
-         * @description Níveis da classificação de produtos, do mais amplo ao mais específico.
-         * @enum {unknown}
-         */
-        CategoryLevel: "Department" | "Section" | "Category";
-        CategoryResponse: {
-            /** Format: int32 */
-            id: number;
-            name: string;
-            level: components["schemas"]["CategoryLevel"];
-            /** Format: int32 */
-            parentCategoryId: null | number;
-            /** Format: double */
-            markupPercent: null | number;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: null | string;
-        };
-        CategoryTreeResponse: {
-            /** Format: int32 */
-            id: number;
-            name: string;
-            level: components["schemas"]["CategoryLevel"];
-            /** Format: double */
-            markupPercent: null | number;
-            children: components["schemas"]["CategoryTreeResponse"][];
-        };
-        ChangeUserCompanyRoleRequest: {
-            /** Format: int32 */
-            roleId: number;
-        };
-        ChangeUserPasswordRequest: {
-            newPassword: string;
-        };
         CheckoutOrderRequest: {
             payments: components["schemas"]["OrderPaymentRequest"][];
         };
@@ -5891,26 +5830,6 @@ export interface components {
             counted: components["schemas"]["CashCountRequest"][];
             note?: null | string;
         };
-        CompanyResponse: {
-            /** Format: int32 */
-            id: number;
-            name: string;
-            type: components["schemas"]["CompanyType"];
-            cnpj: null | string;
-            /** Format: int32 */
-            parentCompanyId: null | number;
-            isDisabled: boolean;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: null | string;
-            legalName: null | string;
-            stateRegistration: null | string;
-            taxRegime: null | components["schemas"]["TaxRegime"];
-            address: null | components["schemas"]["AddressResponse"];
-        };
-        /** @enum {unknown} */
-        CompanyType: "Matriz" | "Filial";
         /** @description CompanyId é a loja que recebe a mercadoria, que pode não ser a da venda. */
         CreateDevolutionRequest: {
             /** Format: int32 */
@@ -5922,58 +5841,12 @@ export interface components {
             reason: null | string;
             items: components["schemas"]["DevolutionItemRequest"][];
         };
-        /** @description Linhas criadas em uma compra e o total geral. */
-        CreatedPurchaseResponse: {
-            items: components["schemas"]["PurchaseResponse"][];
-            /** Format: double */
-            total: number;
-        };
         CreateOrderRequest: {
             /** Format: int32 */
             companyId: number;
             /** Format: int32 */
             userId: number;
             items?: null | components["schemas"]["OrderItemRequest"][];
-        };
-        CreateProductRequest: {
-            name: string;
-            type: components["schemas"]["ProductType"];
-            brand?: null | string;
-            barcode?: null | string;
-            /** Format: int32 */
-            categoryId?: null | number;
-        };
-        CreatePurchaseRequest: {
-            /** Format: int32 */
-            companyId: number;
-            /** Format: int32 */
-            supplierId: number;
-            /** Format: int32 */
-            userId: number;
-            items: components["schemas"]["PurchaseItemRequest"][];
-        };
-        CreateSellingPriceRequest: {
-            /** Format: int32 */
-            productId: number;
-            /** Format: double */
-            price: number;
-            /** Format: int32 */
-            companyId?: null | number;
-        };
-        CreateStockTransferRequest: {
-            /** Format: int32 */
-            fromCompanyId: number;
-            /** Format: int32 */
-            toCompanyId: number;
-            /** Format: int32 */
-            userId: number;
-            items: components["schemas"]["StockTransferItemRequest"][];
-        };
-        CreateUserRequest: {
-            name: string;
-            login: string;
-            password: string;
-            companies: components["schemas"]["UserCompanyRequest"][];
         };
         /** @description ReturnToStock falso para mercadoria avariada. */
         DevolutionItemRequest: {
@@ -6058,51 +5931,6 @@ export interface components {
             errors?: null | string[];
             /** @description Código para localizar um erro inesperado nos logs. */
             traceId?: null | string;
-        };
-        /** Format: binary */
-        FileContentResult: string;
-        /** Format: binary */
-        IFormFile: string;
-        /** @enum {unknown} */
-        InventoryGroupBy: "Product" | "Category" | "Section" | "Department" | "Brand" | "Company";
-        InventoryReportResponse: {
-            groupBy: components["schemas"]["InventoryGroupBy"];
-            /** Format: double */
-            monthlyRatePercent: null | number;
-            total: components["schemas"]["InventoryReportRow"];
-            rows: components["schemas"]["InventoryReportRow"][];
-        };
-        /**
-         * @description RealCost: quanto foi pago pelo saldo. NetCost: real menos impostos recuperáveis. FinancialCost: juros simples do
-         *     custo real parado, proporcionais aos dias em estoque; nulo sem taxa. PotentialProfit: venda do saldo ao preço atual
-         *     menos o custo líquido, só para o que tem preço e custo.
-         */
-        InventoryReportRow: {
-            /** Format: int32 */
-            id: null | number;
-            name: string;
-            /** Format: double */
-            quantity: number;
-            /** Format: double */
-            quantityPercent: null | number;
-            /** Format: double */
-            realCost: number;
-            /** Format: double */
-            netCost: number;
-            /** Format: double */
-            netCostPercent: null | number;
-            /** Format: double */
-            financialCost: null | number;
-            /** Format: double */
-            averageDaysInStock: number;
-            /** Format: double */
-            saleValue: number;
-            /** Format: double */
-            potentialProfit: number;
-            /** Format: double */
-            quantityWithoutCost: number;
-            /** Format: double */
-            quantityWithoutPrice: number;
         };
         OpenCashSessionRequest: {
             /** Format: int32 */
@@ -6221,6 +6049,325 @@ export interface components {
             paymentMethods: components["schemas"]["OrderPaymentMethod"][];
             hasDevolution: boolean;
         };
+        PaginationResponseOfDevolutionSummaryResponse: {
+            items: components["schemas"]["DevolutionSummaryResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        PaginationResponseOfPdvProductResponse: {
+            items: components["schemas"]["PdvProductResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        /** @description Departamento, seção ou categoria, sem o markup. */
+        PdvCategoryResponse: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+            children: components["schemas"]["PdvCategoryResponse"][];
+        };
+        /** @description Lojas e operadores ativos, para escolher quem está no caixa. */
+        PdvEntryResponse: {
+            stores: components["schemas"]["PdvStoreResponse"][];
+            operators: components["schemas"]["PdvOperatorResponse"][];
+        };
+        PdvOperatorResponse: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+            companyIds: number[];
+        };
+        PdvPriceResponse: {
+            /** Format: double */
+            price: number;
+        };
+        PdvProductResponse: {
+            /** Format: int32 */
+            id: number;
+            barcode: null | string;
+            name: string;
+            brand: null | string;
+            type: components["schemas"]["ProductType"];
+            imageUrl: null | string;
+            currentPrice: null | components["schemas"]["PdvPriceResponse"];
+            blocks: components["schemas"]["ProductBlockResponse"][];
+            /** Format: int32 */
+            categoryId: null | number;
+        };
+        PdvStoreResponse: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+        };
+        /** @description Sem loja, o bloqueio vale para todas. */
+        ProductBlockResponse: {
+            type: components["schemas"]["ProductBlockType"];
+            /** Format: int32 */
+            companyId: null | number;
+            reason: null | string;
+        };
+        /**
+         * @description O que o bloqueio impede. Um não implica o outro.
+         * @enum {unknown}
+         */
+        ProductBlockType: "Sale" | "StockEntry";
+        /** @enum {unknown} */
+        ProductType: "Unit" | "Kg" | "Lt";
+        UpdateOrderItemRequest: {
+            /** Format: double */
+            quantity: number;
+            /**
+             * Format: double
+             * @default 0
+             */
+            discount?: number;
+        };
+        AbcClassSummary: {
+            class: string;
+            /** Format: int32 */
+            items: number;
+            /** Format: double */
+            value: number;
+            /** Format: double */
+            percent: null | number;
+        };
+        /** @enum {unknown} */
+        AbcMetric: "Revenue" | "Profit" | "Quantity";
+        AbcReportResponse: {
+            metric: components["schemas"]["AbcMetric"];
+            groupBy: components["schemas"]["SalesGroupBy"];
+            /** Format: double */
+            total: number;
+            classes: components["schemas"]["AbcClassSummary"][];
+            rows: components["schemas"]["AbcReportRow"][];
+        };
+        /** @description Class é nula quando não há custo para medir o lucro. */
+        AbcReportRow: {
+            /** Format: int32 */
+            id: null | number;
+            name: string;
+            /** Format: double */
+            value: null | number;
+            /** Format: double */
+            percent: null | number;
+            /** Format: double */
+            accumulatedPercent: null | number;
+            class: null | string;
+        };
+        AddressRequest: {
+            street: string;
+            number: string;
+            complement: null | string;
+            district: string;
+            city: string;
+            cityIbgeCode: string;
+            state: string;
+            zipCode: string;
+        };
+        AddressResponse: {
+            street: string;
+            number: string;
+            complement: null | string;
+            district: string;
+            city: string;
+            cityIbgeCode: string;
+            state: string;
+            zipCode: string;
+        };
+        /** @description UnitCost é opcional e só vale para entradas, como a contagem inicial do estoque. */
+        AdjustStockRequest: {
+            /** Format: int32 */
+            companyId: number;
+            /** Format: int32 */
+            productId: number;
+            /** Format: int32 */
+            userId: number;
+            /** Format: double */
+            quantity: number;
+            reason: string;
+            /** Format: double */
+            unitCost?: null | number;
+        };
+        CashSessionSummaryResponse: {
+            /** Format: int32 */
+            id: number;
+            /** Format: int32 */
+            companyId: number;
+            companyName: string;
+            /** Format: int32 */
+            userId: number;
+            userName: string;
+            /** Format: double */
+            openingAmount: number;
+            status: components["schemas"]["CashSessionStatus"];
+            /** Format: date-time */
+            openedAt: string;
+            /** Format: date-time */
+            closedAt: null | string;
+            /** Format: int32 */
+            closedByUserId: null | number;
+            closedByUserName: null | string;
+            /** Format: double */
+            totalDifference: null | number;
+        };
+        /**
+         * @description Níveis da classificação de produtos, do mais amplo ao mais específico.
+         * @enum {unknown}
+         */
+        CategoryLevel: "Department" | "Section" | "Category";
+        CategoryResponse: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+            level: components["schemas"]["CategoryLevel"];
+            /** Format: int32 */
+            parentCategoryId: null | number;
+            /** Format: double */
+            markupPercent: null | number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: null | string;
+        };
+        CategoryTreeResponse: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+            level: components["schemas"]["CategoryLevel"];
+            /** Format: double */
+            markupPercent: null | number;
+            children: components["schemas"]["CategoryTreeResponse"][];
+        };
+        ChangeUserCompanyRoleRequest: {
+            /** Format: int32 */
+            roleId: number;
+        };
+        ChangeUserPasswordRequest: {
+            newPassword: string;
+        };
+        CompanyResponse: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+            type: components["schemas"]["CompanyType"];
+            cnpj: null | string;
+            /** Format: int32 */
+            parentCompanyId: null | number;
+            isDisabled: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: null | string;
+            legalName: null | string;
+            stateRegistration: null | string;
+            taxRegime: null | components["schemas"]["TaxRegime"];
+            address: null | components["schemas"]["AddressResponse"];
+        };
+        /** @enum {unknown} */
+        CompanyType: "Matriz" | "Filial";
+        /** @description Linhas criadas em uma compra e o total geral. */
+        CreatedPurchaseResponse: {
+            items: components["schemas"]["PurchaseResponse"][];
+            /** Format: double */
+            total: number;
+        };
+        CreateProductRequest: {
+            name: string;
+            type: components["schemas"]["ProductType"];
+            brand?: null | string;
+            barcode?: null | string;
+            /** Format: int32 */
+            categoryId?: null | number;
+        };
+        CreatePurchaseRequest: {
+            /** Format: int32 */
+            companyId: number;
+            /** Format: int32 */
+            supplierId: number;
+            /** Format: int32 */
+            userId: number;
+            items: components["schemas"]["PurchaseItemRequest"][];
+        };
+        CreateSellingPriceRequest: {
+            /** Format: int32 */
+            productId: number;
+            /** Format: double */
+            price: number;
+            /** Format: int32 */
+            companyId?: null | number;
+        };
+        CreateStockTransferRequest: {
+            /** Format: int32 */
+            fromCompanyId: number;
+            /** Format: int32 */
+            toCompanyId: number;
+            /** Format: int32 */
+            userId: number;
+            items: components["schemas"]["StockTransferItemRequest"][];
+        };
+        CreateUserRequest: {
+            name: string;
+            login: string;
+            password: string;
+            companies: components["schemas"]["UserCompanyRequest"][];
+        };
+        /** Format: binary */
+        FileContentResult: string;
+        /** Format: binary */
+        IFormFile: string;
+        /** @enum {unknown} */
+        InventoryGroupBy: "Product" | "Category" | "Section" | "Department" | "Brand" | "Company";
+        InventoryReportResponse: {
+            groupBy: components["schemas"]["InventoryGroupBy"];
+            /** Format: double */
+            monthlyRatePercent: null | number;
+            total: components["schemas"]["InventoryReportRow"];
+            rows: components["schemas"]["InventoryReportRow"][];
+        };
+        /**
+         * @description RealCost: quanto foi pago pelo saldo. NetCost: real menos impostos recuperáveis. FinancialCost: juros simples do
+         *     custo real parado, proporcionais aos dias em estoque; nulo sem taxa. PotentialProfit: venda do saldo ao preço atual
+         *     menos o custo líquido, só para o que tem preço e custo.
+         */
+        InventoryReportRow: {
+            /** Format: int32 */
+            id: null | number;
+            name: string;
+            /** Format: double */
+            quantity: number;
+            /** Format: double */
+            quantityPercent: null | number;
+            /** Format: double */
+            realCost: number;
+            /** Format: double */
+            netCost: number;
+            /** Format: double */
+            netCostPercent: null | number;
+            /** Format: double */
+            financialCost: null | number;
+            /** Format: double */
+            averageDaysInStock: number;
+            /** Format: double */
+            saleValue: number;
+            /** Format: double */
+            potentialProfit: number;
+            /** Format: double */
+            quantityWithoutCost: number;
+            /** Format: double */
+            quantityWithoutPrice: number;
+        };
         PaginationResponseOfCashSessionSummaryResponse: {
             items: components["schemas"]["CashSessionSummaryResponse"][];
             /** Format: int32 */
@@ -6234,17 +6381,6 @@ export interface components {
         };
         PaginationResponseOfCompanyResponse: {
             items: components["schemas"]["CompanyResponse"][];
-            /** Format: int32 */
-            page: number;
-            /** Format: int32 */
-            pageSize: number;
-            /** Format: int32 */
-            totalCount: number;
-            /** Format: int32 */
-            totalPages?: number;
-        };
-        PaginationResponseOfDevolutionSummaryResponse: {
-            items: components["schemas"]["DevolutionSummaryResponse"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -6371,18 +6507,6 @@ export interface components {
             /** Format: double */
             recommendedMarginPercent: null | number;
         };
-        /** @description Sem loja, o bloqueio vale para todas. */
-        ProductBlockResponse: {
-            type: components["schemas"]["ProductBlockType"];
-            /** Format: int32 */
-            companyId: null | number;
-            reason: null | string;
-        };
-        /**
-         * @description O que o bloqueio impede. Um não implica o outro.
-         * @enum {unknown}
-         */
-        ProductBlockType: "Sale" | "StockEntry";
         ProductResponse: {
             /** Format: int32 */
             id: number;
@@ -6402,8 +6526,6 @@ export interface components {
             /** Format: double */
             stockQuantity?: null | number;
         };
-        /** @enum {unknown} */
-        ProductType: "Unit" | "Kg" | "Lt";
         ProductUpdateImageResponse: {
             imageUrl: string;
         };
@@ -6705,15 +6827,6 @@ export interface components {
         };
         /** @enum {unknown} */
         TaxRegime: "SimplesNacional" | "SimplesNacionalExcessoSublimite" | "RegimeNormal" | "Mei" | null;
-        UpdateOrderItemRequest: {
-            /** Format: double */
-            quantity: number;
-            /**
-             * Format: double
-             * @default 0
-             */
-            discount?: number;
-        };
         UpdateProductRequest: {
             name: string;
             type: components["schemas"]["ProductType"];

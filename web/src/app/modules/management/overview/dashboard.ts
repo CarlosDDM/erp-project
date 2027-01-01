@@ -7,6 +7,7 @@ import { PercentPipe, formatMoney } from '../../../core/format';
 import { load } from '../../../core/load';
 import { Session } from '../../../core/session';
 import { departmentColor, departmentIndex } from '../../../shared/catalog/departments';
+import { OtherAppLink } from '../../../shared/other-app-link';
 import { CompanySelect } from '../../../shared/stores/company-select';
 import { Lookups } from '../../../shared/stores/lookups';
 import { UI } from '../../../ui';
@@ -27,7 +28,17 @@ const longDate = new Intl.DateTimeFormat('pt-BR', {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [OpenRegisters, UI, Stat, Bars, Columns, CompanySelect, RouterLink, FormsModule],
+  imports: [
+    OpenRegisters,
+    UI,
+    Stat,
+    Bars,
+    Columns,
+    CompanySelect,
+    RouterLink,
+    FormsModule,
+    OtherAppLink,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ui-page-header title="Resumo" [text]="subtitle()">
       <app-company-select label="Loja" empty="Todas as lojas" [(value)]="company" />
@@ -55,7 +66,7 @@ const longDate = new Intl.DateTimeFormat('pt-BR', {
           } @else {
             <ui-empty text="Ainda não há vendas neste período.">
               @if (access.can('pdv')) {
-                <a uiButton routerLink="/pdv">Abrir o PDV</a>
+                <a uiButton appOtherApp="pdv">Abrir o PDV</a>
               }
             </ui-empty>
           }

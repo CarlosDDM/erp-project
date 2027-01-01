@@ -30,7 +30,10 @@ async function open(url: string, allowed: ModuleId[], operator = true) {
       provideHttpClient(),
       provideHttpClientTesting(),
       provideRouter(
-        [...MODULES.map((m) => moduleRoute(fake(m))), ...routes.filter((r) => !own.has(r.path!))],
+        [
+          ...MODULES.filter((m) => m.load).map((m) => moduleRoute(fake(m))),
+          ...routes.filter((r) => !own.has(r.path!)),
+        ],
         withComponentInputBinding(),
       ),
       { provide: Access, useValue: { can: (id: ModuleId) => allowed.includes(id) } },

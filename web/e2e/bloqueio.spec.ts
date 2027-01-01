@@ -29,7 +29,7 @@ const block = (
   });
 
 async function openBlocks(page: Page, item: Item) {
-  await page.goto('/catalogo/produtos');
+  await page.goto('/gerencial/catalogo/produtos');
   const search = page.getByRole('searchbox', { name: 'Buscar produto' });
   await search.fill(item.name);
   await search.press('Enter');
@@ -45,7 +45,7 @@ test('bloquear a venda no catálogo, ver o motivo no PDV, liberar e vender', asy
   const store = await erp.store();
   const leite = await erp.product(store, 'AA Leite', { price: 5, stock: 10 });
   await erp.openRegister(store);
-  await enter(page, store, '/catalogo/produtos');
+  await enter(page, store, '/gerencial/catalogo/produtos');
 
   // Tudo pelo teclado.
   let dialog = await openBlocks(page, leite);
@@ -147,7 +147,7 @@ test('entrada bloqueada avisa e recusa compra, transferência e ajuste de entrad
   });
   await block(erp, store, arroz, 'StockEntry', [store.companyId], 'embalagem avariada');
   const message = `A entrada de '${arroz.name}' no estoque está bloqueada nesta loja. Motivo: embalagem avariada.`;
-  await enter(page, store, '/estoque/compras/nova');
+  await enter(page, store, '/gerencial/estoque/compras/nova');
 
   const pick = async (label: string) => {
     const field = page.getByRole('combobox', { name: label });
@@ -160,7 +160,7 @@ test('entrada bloqueada avisa e recusa compra, transferência e ajuste de entrad
   await notice(page, message);
   await expect(page.getByRole('button', { name: /^Registrar compra/ })).toBeDisabled();
 
-  const refused = await request.post('/api/purchase', {
+  const refused = await request.post('/gerencial/api/purchase', {
     data: {
       companyId: store.companyId,
       supplierId: supplier.id,
@@ -171,7 +171,7 @@ test('entrada bloqueada avisa e recusa compra, transferência e ajuste de entrad
   expect(refused.status()).toBe(409);
   expect(((await refused.json()) as { message: string }).message).toBe(message);
 
-  await page.goto('/estoque');
+  await page.goto('/gerencial/estoque');
   await page.getByRole('button', { name: /Ajustar/ }).click();
   const dialog = page.getByRole('dialog');
   await pick('Produto do ajuste');
@@ -185,7 +185,7 @@ test('entrada bloqueada avisa e recusa compra, transferência e ajuste de entrad
   expect(await erp.stock(store, arroz)).toBe(8);
 
   // Transferir para a loja bloqueada é recusado.
-  await page.goto('/estoque/transferencias');
+  await page.goto('/gerencial/estoque/transferencias');
   await page.getByRole('button', { name: /Nova transferência/ }).click();
   await dialog.getByRole('combobox').first().selectOption({ label: other.companyName });
   await dialog.getByRole('combobox').nth(1).selectOption({ label: store.companyName });
@@ -217,7 +217,7 @@ test('bloqueio em uma loja não afeta a outra', async ({ page, erp }) => {
     reason: 'Contagem',
   });
   await erp.openRegister(other);
-  await enter(page, other, '/catalogo/produtos');
+  await enter(page, other, '/gerencial/catalogo/produtos');
 
   const dialog = await openBlocks(page, cafe);
   const sale = dialog.getByRole('group', { name: 'Venda', exact: true });

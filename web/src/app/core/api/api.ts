@@ -128,8 +128,9 @@ export class Api {
   }
 
   private send<T>(method: Method, url: string, body?: unknown, query?: object): Observable<T> {
+    // Sem a barra do começo, o endereço vale a partir do <base href>: /pdv/api ou /gerencial/api.
     return this.http
-      .request<T>(method, url, { body, params: cleanQuery(query) })
+      .request<T>(method, url.replace(/^\//, ''), { body, params: cleanQuery(query) })
       .pipe(catchError((e: HttpErrorResponse) => throwError(() => ApiError.from(e))));
   }
 }

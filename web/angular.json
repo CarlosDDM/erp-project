@@ -25,7 +25,9 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/styles.css"]
+            "styles": ["src/styles.css"],
+            "baseHref": "/gerencial/",
+            "outputPath": "dist/gerencial"
           },
           "configurations": {
             "production": {
@@ -47,6 +49,12 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "gerencial": {},
+            "pdv": {
+              "browser": "src/main.pdv.ts",
+              "baseHref": "/pdv/",
+              "outputPath": "dist/pdv"
             }
           },
           "defaultConfiguration": "production"
@@ -59,6 +67,10 @@
             },
             "development": {
               "buildTarget": "web:build:development"
+            },
+            "pdv": {
+              "buildTarget": "web:build:development,pdv",
+              "prebundle": false
             }
           },
           "defaultConfiguration": "development"

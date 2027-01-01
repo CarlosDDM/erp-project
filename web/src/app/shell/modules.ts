@@ -3,10 +3,10 @@ import { Access } from '../core/access';
 import type { AppModule } from '../core/modules';
 import { catalogModule } from '../modules/catalog/module';
 import { managementModule } from '../modules/management/module';
-import { pdvModule } from '../modules/pdv/module';
 import { registryModule } from '../modules/registry/module';
 import { salesModule } from '../modules/sales/module';
 import { stockModule } from '../modules/stock/module';
+import { pdvModule } from './pdv-module';
 
 /** Módulos instalados, na ordem em que aparecem. Para tirar um do sistema, basta removê-lo daqui. */
 export const MODULES: AppModule[] = [

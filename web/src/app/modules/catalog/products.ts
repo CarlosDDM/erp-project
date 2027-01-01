@@ -9,7 +9,7 @@ import { BlockType } from '../../shared/catalog/blocks';
 import { CategorySelect } from '../../shared/catalog/category-select';
 import { DepartmentTag } from '../../shared/catalog/department-tag';
 import { departmentIndex } from '../../shared/catalog/departments';
-import type { Product } from '../../shared/catalog/product-search';
+type Product = Schema['ProductResponse'];
 import { Lookups } from '../../shared/stores/lookups';
 import { UI } from '../../ui';
 import { ProductThumb } from '../../ui/product-thumb';

@@ -102,7 +102,7 @@ export class CloseRegister {
 
   protected again(): void {
     this.register.state.reload();
-    void this.router.navigateByUrl('/pdv');
+    void this.router.navigateByUrl('/');
   }
   protected leave(): void {
     this.session.leave();

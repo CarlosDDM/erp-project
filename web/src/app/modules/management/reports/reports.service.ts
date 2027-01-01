@@ -20,6 +20,7 @@ export class ReportsService {
 
   /** O navegador baixa direto pelo link, com os mesmos filtros da tela. */
   csvUrl(report: 'sales' | 'abc' | 'inventory', query: object): string {
-    return `/api/Report/${report}/csv?${new URLSearchParams(cleanQuery(query))}`;
+    // Relativo ao <base href>, como as demais chamadas.
+    return `api/Report/${report}/csv?${new URLSearchParams(cleanQuery(query))}`;
   }
 }

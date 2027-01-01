@@ -2,10 +2,10 @@
   "name": "web",
   "version": "0.0.0",
   "scripts": {
-    "start": "ng serve --proxy-config proxy.conf.json",
-    "build": "ng build",
+    "start": "node tools/start.mjs",
+    "build": "ng build --configuration production,gerencial && ng build --configuration production,pdv",
     "test": "node tools/check-modules.mjs && ng test --watch=false",
-    "e2e": "ng build && playwright test",
+    "e2e": "npm run build && playwright test",
     "api": "node tools/update-api.mjs",
     "modulos": "node tools/check-modules.mjs"
   },

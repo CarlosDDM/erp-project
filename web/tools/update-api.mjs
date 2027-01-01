@@ -1,14 +1,25 @@
-// Baixa o contrato da API em execução e gera os tipos usados pelas telas.
-//   npm run api            com a API em http://localhost:5121
-//   npm run api -- arquivo usa um openapi.json já salvo
+// Baixa o contrato das duas APIs em execução e gera os tipos usados pelas telas.
+//   npm run api                           Gerencial em :5121 e PDV em :5122
+//   npm run api -- gerencial.json pdv.json  usa dois contratos já salvos (ou endereços)
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const source = process.argv[2] ?? 'http://localhost:5121/openapi/v1.json';
-const text = source.startsWith('http')
-  ? await (await fetch(source)).text()
-  : readFileSync(source, 'utf8');
-const spec = JSON.parse(text);
+const [gerencial = 'http://localhost:5121', pdv = 'http://localhost:5122'] = process.argv.slice(2);
+const read = async (source) => {
+  if (!source.startsWith('http')) return JSON.parse(readFileSync(source, 'utf8'));
+  const url = source.endsWith('.json') ? source : `${source}/openapi/v1.json`;
+  return (await fetch(url)).json();
+};
+
+// O PDV acrescenta o que só ele tem. No endereço que os dois têm, vale o do Gerencial, que é o completo:
+// as telas compartilhadas leem só o que o PDV também entrega (veja shared/catalog/product-search.ts).
+const spec = await read(gerencial);
+const extra = await read(pdv);
+for (const [path, operations] of Object.entries(extra.paths))
+  spec.paths[path] = { ...operations, ...spec.paths[path] };
+spec.components.schemas = { ...extra.components.schemas, ...spec.components.schemas };
+spec.info.title = 'ERP (Gerencial e PDV)';
+delete spec.tags;
 
 // O .NET aceita número também como texto e declara os dois; as telas sempre enviam e recebem número.
 const clean = (node) => {

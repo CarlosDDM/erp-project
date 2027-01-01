@@ -195,6 +195,9 @@ test('a entrada troca de operador e o PDV exige um escolhido', async ({ page, er
   await page.getByLabel('Loja').selectOption({ label: store.companyName });
   await expect(page.getByLabel('Operador')).toContainText(store.userName);
   await page.getByRole('button', { name: 'Entrar' }).click();
+  await expect(page.getByRole('heading', { name: 'Abrir o caixa' })).toBeVisible();
+  await page.getByRole('link', { name: 'Sair do PDV' }).click();
+  await expect(page).toHaveURL(/\/gerencial\/inicio$/);
   await page.getByRole('link', { name: 'PDV', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Abrir o caixa' })).toBeVisible();
   await page.getByRole('link', { name: 'Sair do PDV' }).click();

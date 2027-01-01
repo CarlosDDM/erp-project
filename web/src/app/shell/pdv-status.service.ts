@@ -1,8 +1,8 @@
 import { inject } from '@angular/core';
 import { catchError, map, of, throwError } from 'rxjs';
-import { Api, ApiError } from '../../core/api/api';
-import type { ModuleStatus } from '../../core/modules';
-import { Session } from '../../core/session';
+import { Api, ApiError } from '../core/api/api';
+import type { ModuleStatus } from '../core/modules';
+import { Session } from '../core/session';
 
 const hour = new Intl.DateTimeFormat('pt-BR', { timeStyle: 'short' });
 const closed: ModuleStatus = { label: 'Caixa fechado', tone: 'neutral' };

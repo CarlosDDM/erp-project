@@ -1,6 +1,9 @@
-import type { Schema } from '../../core/api/api';
-
-type Node = Schema['CategoryTreeResponse'];
+/** O mínimo da árvore de categorias: o PDV recebe sem o markup. */
+interface Node {
+  id: number;
+  name: string;
+  children: Node[];
+}
 
 export interface Department {
   id: number;

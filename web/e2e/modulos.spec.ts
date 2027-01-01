@@ -9,7 +9,7 @@ test('categorias, produto, compra e preço recomendado', async ({ page, erp }) =
     phone: '1133334444',
     email: 'a@exemplo.com',
   });
-  await enter(page, store, '/catalogo/categorias');
+  await enter(page, store, '/gerencial/catalogo/categorias');
 
   await page.getByRole('button', { name: 'Novo departamento' }).click();
   await page.getByLabel('Nome').fill(`Mercearia ${c}`);
@@ -44,7 +44,7 @@ test('categorias, produto, compra e preço recomendado', async ({ page, erp }) =
   await expect(page).toHaveURL(/produtos\/\d+$/);
   await expect(page.getByText('R$ 7,00')).toBeVisible();
 
-  await page.goto('/estoque/compras');
+  await page.goto('/gerencial/estoque/compras');
   await page.getByRole('link', { name: 'Registrar compra' }).click();
   // A lista também tem um campo Fornecedor: espera o formulário abrir.
   await expect(page.getByRole('heading', { name: 'Registrar compra' })).toBeVisible();
@@ -65,7 +65,7 @@ test('categorias, produto, compra e preço recomendado', async ({ page, erp }) =
   ).toBeVisible();
 
   // O markup é definido na Gestão: a categoria herda do departamento até ter o seu.
-  await page.goto('/gestao/markup');
+  await page.goto('/gerencial/gestao/markup');
   await page.getByRole('button', { name: `Mudar markup de Mercearia ${c}` }).click();
   await page.getByTestId('markup').fill('30');
   await page.getByRole('button', { name: 'Salvar markup' }).click();
@@ -82,14 +82,14 @@ test('categorias, produto, compra e preço recomendado', async ({ page, erp }) =
   ).toBeVisible();
 
   // Renomear no Catálogo não pode apagar o markup.
-  await page.goto('/catalogo/categorias');
+  await page.goto('/gerencial/catalogo/categorias');
   await page.getByRole('button', { name: `Mais ações de Refrigerantes ${c}` }).click();
   await page.getByRole('menuitem', { name: 'Editar' }).click();
   await page.getByLabel('Nome').fill(`Refris ${c}`);
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByRole('button', { name: `Refris ${c}`, exact: true })).toBeVisible();
 
-  await page.goto('/gestao/precos');
+  await page.goto('/gerencial/gestao/precos');
   await page.getByLabel('Buscar').fill(`Guaraná ${c}`);
   await page.getByLabel('Buscar').press('Enter');
   await page.getByLabel('Só abaixo do recomendado').check();
@@ -103,7 +103,7 @@ test('categorias, produto, compra e preço recomendado', async ({ page, erp }) =
 test('edita e exclui um produto', async ({ page, erp }) => {
   const store = await erp.store();
   const item = await erp.product(store, 'Café', { price: 20, stock: 3, cost: 10 });
-  await enter(page, store, '/catalogo/produtos');
+  await enter(page, store, '/gerencial/catalogo/produtos');
   await page.getByLabel('Buscar').fill(item.barcode);
   await page.getByLabel('Buscar').press('Enter');
   await page.getByRole('link', { name: item.name, exact: true }).click();
@@ -120,7 +120,7 @@ test('edita e exclui um produto', async ({ page, erp }) => {
   await page.getByTestId('markup').fill('12,5');
   await page.getByRole('button', { name: 'Salvar markup' }).click();
   await expect(page.getByRole('row', { name: /R\$ 11,25.*markup 12,5% do produto/ })).toBeVisible();
-  await page.goto(`/catalogo/produtos/${item.id}`);
+  await page.goto(`/gerencial/catalogo/produtos/${item.id}`);
   await expect(page.getByRole('heading', { name: `${item.name} forte` })).toBeVisible();
   await page.getByRole('button', { name: 'Excluir produto' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Excluir produto' }).click();
@@ -133,14 +133,14 @@ test('edita e exclui um produto', async ({ page, erp }) => {
 test('ajusta o estoque e transfere para a filial', async ({ page, erp }) => {
   const store = await erp.store();
   const item = await erp.product(store, 'Sabão', { price: 5 });
-  await enter(page, store, '/cadastros/lojas');
+  await enter(page, store, '/gerencial/cadastros/lojas');
   await page.getByRole('button', { name: 'Nova loja' }).click();
   await page.getByLabel('Nome').fill(`Filial ${store.code}`);
   await page.getByLabel('Matriz').selectOption({ label: store.companyName });
   await page.getByRole('button', { name: 'Salvar loja' }).click();
   await toast(page, 'Loja salva.');
 
-  await page.goto('/estoque');
+  await page.goto('/gerencial/estoque');
   await page.getByRole('button', { name: 'Ajustar estoque' }).click();
   await page.getByRole('combobox', { name: 'Produto do ajuste' }).fill(item.name);
   await page.getByRole('option', { name: item.name }).click();
@@ -172,7 +172,7 @@ test('ajusta o estoque e transfere para a filial', async ({ page, erp }) => {
 test('fornecedor, perfil, usuário e dados fiscais', async ({ page, erp }) => {
   const store = await erp.store(),
     c = store.code;
-  await enter(page, store, '/estoque/fornecedores');
+  await enter(page, store, '/gerencial/estoque/fornecedores');
   await page.getByRole('button', { name: 'Novo fornecedor' }).click();
   await page.getByLabel('Nome').fill(`Atacado ${c}`);
   await page.getByLabel('CNPJ').fill('11222333000180');
@@ -187,21 +187,21 @@ test('fornecedor, perfil, usuário e dados fiscais', async ({ page, erp }) => {
   await page.getByRole('menuitem', { name: 'Desativar' }).click();
   await expect(page.getByText(`Atacado ${c}`)).toHaveCount(0);
 
-  await page.goto('/cadastros/perfis');
+  await page.goto('/gerencial/cadastros/perfis');
   await page.getByRole('button', { name: 'Novo perfil' }).click();
   await page.getByLabel('Nome do perfil').fill(`Gerente ${c}`);
   await page.getByRole('button', { name: 'Salvar perfil' }).click();
   await expect(page.getByRole('rowheader', { name: `Gerente ${c}`, exact: true })).toBeVisible();
 
-  await page.getByRole('link', { name: 'Usuários' }).click();
-  await page.getByRole('button', { name: 'Novo usuário' }).click();
+  await page.getByRole('link', { name: 'Logins' }).click();
+  await page.getByRole('button', { name: 'Novo login' }).click();
   const form = page.getByRole('dialog');
   await form.getByLabel('Nome').fill(`Bia ${c}`);
   await form.getByLabel('Login').fill(`bia${c}`);
   await form.getByLabel('Senha').fill('senha-de-teste');
   await form.getByLabel('Loja').selectOption({ label: store.companyName });
   await form.getByLabel('Perfil').selectOption({ label: `Gerente ${c}` });
-  await form.getByRole('button', { name: 'Salvar usuário' }).click();
+  await form.getByRole('button', { name: 'Salvar login' }).click();
   await expect(page.getByText(`${store.companyName}: Gerente ${c}`)).toBeVisible();
   await page.getByRole('button', { name: `Bia ${c}`, exact: true }).click();
   await page.getByLabel(`Perfil em ${store.companyName}`).selectOption({ label: `Perfil ${c}` });
@@ -240,7 +240,7 @@ test('relatórios, CSV, resumo, caixas e devoluções', async ({ page, erp }) =>
   const b = await erp.product(store, 'Pão', { price: 10, stock: 10, cost: 8 });
   const order = await erp.sale(store, a, 3);
   await erp.sale(store, b, 1);
-  await enter(page, store, '/gestao');
+  await enter(page, store, '/gerencial/gestao');
   await expect(page.getByText('R$ 100,00').first()).toBeVisible();
 
   await page.getByRole('link', { name: 'Relatórios' }).click();
@@ -267,7 +267,7 @@ test('relatórios, CSV, resumo, caixas e devoluções', async ({ page, erp }) =>
     page.getByRole('row', { name: new RegExp(`${a.name} 7 R\\$ 105,00`) }),
   ).toBeVisible();
 
-  await page.goto('/vendas/caixas');
+  await page.goto('/gerencial/vendas/caixas');
   await page.getByRole('link', { name: `Caixa ${session.id}`, exact: true }).click();
   await expect(page.getByText('O caixa ainda está aberto.')).toBeVisible();
   await page.getByRole('button', { name: 'Fechar janela' }).click();

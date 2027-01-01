@@ -2,7 +2,10 @@ import { defineConfig } from '@playwright/test';
 
 const port = 5198;
 
-/** As telas são servidas pela própria API, como na loja, sobre um PostgreSQL temporário. */
+/**
+ * Cada serviço entrega as próprias telas, como na loja, em /pdv e /gerencial do mesmo endereço, sobre um
+ * PostgreSQL temporário.
+ */
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
@@ -23,11 +26,17 @@ export default defineConfig({
   },
   projects: [
     { name: 'primeiro-acesso', testMatch: 'primeiro-acesso.spec.ts' },
-    { name: 'telas', testIgnore: 'primeiro-acesso.spec.ts', dependencies: ['primeiro-acesso'] },
+    {
+      name: 'telas',
+      testIgnore: ['primeiro-acesso.spec.ts', 'parada.spec.ts'],
+      dependencies: ['primeiro-acesso'],
+    },
+    // Para um serviço de cada vez, então roda sozinho, depois de todos.
+    { name: 'parada', testMatch: 'parada.spec.ts', dependencies: ['telas'] },
   ],
   webServer: {
     command: `node e2e/server.mjs ${port}`,
-    url: `http://127.0.0.1:${port}/api/Company`,
+    url: `http://127.0.0.1:${port}/gerencial/api/Company`,
     timeout: 180_000,
     reuseExistingServer: false,
     gracefulShutdown: { signal: 'SIGTERM', timeout: 10_000 },

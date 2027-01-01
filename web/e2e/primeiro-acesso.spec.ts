@@ -1,6 +1,12 @@
 import { expect, test } from './base';
 
 test('sem nenhuma loja, a entrada cadastra a primeira e mostra os módulos', async ({ page }) => {
+  // O PDV não cadastra nada: sem loja, ele manda ao Gerencial.
+  await page.goto('/pdv/');
+  await expect(page).toHaveURL(/\/pdv\/entrar$/);
+  await expect(page.getByText('Ainda não há loja ou operador cadastrado.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Cadastre no Gerencial' })).toBeVisible();
+
   await page.goto('/');
   await expect(page).toHaveURL(/\/entrar$/);
   await expect(page.getByRole('heading', { name: 'Cadastre a primeira loja' })).toBeVisible();
