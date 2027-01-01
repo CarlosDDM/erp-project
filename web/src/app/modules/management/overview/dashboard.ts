@@ -14,9 +14,10 @@ import { Bar, Bars } from '../../../ui/bars';
 import { Columns } from '../../../ui/columns';
 import { Stat } from '../../../ui/stat';
 import { ReportsService } from '../reports/reports.service';
-import { OpenRegisters } from './open-registers';
+import { OpenRegisters } from '../../../shared/sales/open-registers';
 import { OverviewService } from './overview.service';
-import { todos } from './todo';
+import { todos } from '../../../shared/todo/rules';
+import { TodoQueries } from '../../../shared/todo/todo-queries.service';
 
 const percent = new PercentPipe();
 const longDate = new Intl.DateTimeFormat('pt-BR', {
@@ -170,6 +171,7 @@ const longDate = new Intl.DateTimeFormat('pt-BR', {
 export class Dashboard {
   private readonly reportsService = inject(ReportsService);
   private readonly overviewService = inject(OverviewService);
+  private readonly queries = inject(TodoQueries);
   protected readonly access = inject(Access);
   protected readonly session = inject(Session);
   protected readonly options = [7, 14, 30];
@@ -217,19 +219,19 @@ export class Dashboard {
   private readonly alertStore = computed(() => this.company() ?? this.session.current.companyId);
   private readonly below = load(
     () => this.alertStore(),
-    (id) => this.overviewService.pricesBelowRecommended(id),
+    (id) => this.queries.pricesBelowRecommended(id),
   );
   private readonly empty = load(
     () => this.alertStore(),
-    (id) => this.overviewService.outOfStock(id),
+    (id) => this.queries.outOfStock(id),
   );
   private readonly inbound = load(
     () => this.alertStore(),
-    (id) => this.overviewService.inboundProblems(id),
+    (id) => this.queries.inboundProblems(id),
   );
   private readonly blocked = load(
     () => true,
-    () => this.overviewService.blockedForSale(),
+    () => this.queries.blockedForSale(),
   );
 
   private readonly storeName = computed(

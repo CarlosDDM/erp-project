@@ -24,6 +24,19 @@ export interface AppModule {
    * módulo, e pode usar inject().
    */
   status?: () => Promise<{ default: () => Observable<ModuleStatus | null> }>;
+  /** As linhas do módulo em "Para resolver", na tela inicial. Mesmas condições de `status`. */
+  todos?: () => Promise<{ default: () => Observable<Todo[]> }>;
+  /** Fica no topo da tela inicial, fora dos blocos do dia a dia. */
+  top?: boolean;
+}
+
+/** Uma linha de "Para resolver": o problema e onde resolver. */
+export interface Todo {
+  /** Menor aparece primeiro. */
+  rank: number;
+  title: string;
+  note: string;
+  action?: { label: string; link: string[]; query?: Record<string, string> };
 }
 
 export interface ModuleStatus {

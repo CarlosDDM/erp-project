@@ -1,14 +1,24 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { Access } from '../core/access';
+import { formatMoney } from '../core/format';
+import { load } from '../core/load';
 import { Session } from '../core/session';
+import { OpenRegisters } from '../shared/sales/open-registers';
+import { Stat } from '../ui/stat';
+import { HomeTodos } from './home-todos';
+import { HomeService } from './home.service';
 import { UI } from '../ui';
 import { ModuleTile } from './module-tile';
 import { AvailableModules } from './modules';
 
-/** Tela de módulos: um bloco clicável para cada um que a pessoa pode abrir. */
+/**
+ * Tela inicial: como a loja está hoje, o que há para resolver e um bloco clicável para cada módulo que a
+ * pessoa pode abrir.
+ */
 @Component({
   selector: 'app-launcher',
-  imports: [UI, ModuleTile],
+  imports: [UI, Stat, RouterLink, ModuleTile, HomeTodos, OpenRegisters],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<header>
       <span class="mark"><ui-icon name="store" /></span>
@@ -17,10 +27,66 @@ import { AvailableModules } from './modules';
       <button type="button" (click)="leave()">Trocar operador</button>
     </header>
     <main>
-      <h1>Módulos</h1>
+      <h1>Início</h1>
       @if (modules.list().length) {
+        <div class="top">
+          <ui-load [of]="progress">
+            @if (progress.data(); as p) {
+              @if (p.starting) {
+                <ui-panel title="Primeiros passos" class="steps">
+                  <ol>
+                    <li>
+                      <span [class.done]="p.hasProducts">Cadastre o primeiro produto</span>
+                      @if (p.hasProducts) {
+                        <small class="soft">Feito</small>
+                      } @else if (access.can('catalog')) {
+                        <a routerLink="/catalogo/produtos/novo">Cadastrar produto</a>
+                      }
+                    </li>
+                    <li>
+                      <span [class.done]="p.hasStock">Dê entrada no estoque da loja</span>
+                      @if (p.hasStock) {
+                        <small class="soft">Feito</small>
+                      } @else if (access.can('stock')) {
+                        <a routerLink="/estoque/compras/nova">Registrar compra</a>
+                      }
+                    </li>
+                    <li>
+                      <span>Venda no PDV</span>
+                      <small class="soft">Abra o endereço do PDV no caixa</small>
+                    </li>
+                  </ol>
+                </ui-panel>
+              } @else if (showsSales()) {
+                <ui-panel box class="sold">
+                  <ui-load [of]="sold">
+                    @if (sold.data(); as s) {
+                      <ui-stat
+                        big
+                        label="Vendido hoje"
+                        [value]="s.count ? money(s.revenue) : 'Nada ainda'"
+                        [note]="s.count === 1 ? '1 venda' : s.count ? s.count + ' vendas' : ''"
+                      />
+                    }
+                  </ui-load>
+                  @if (access.can('sales')) {
+                    <a routerLink="/vendas">Ver vendas</a>
+                  }
+                </ui-panel>
+                <ui-panel title="Caixas abertos">
+                  <app-open-registers [companyId]="session.current.companyId" [limit]="4" />
+                  @if (access.can('sales')) {
+                    <a routerLink="/vendas/caixas">Ver caixas</a>
+                  }
+                </ui-panel>
+              }
+            }
+          </ui-load>
+          <app-home-todos [modules]="modules.list()" />
+        </div>
+        <h2>Módulos</h2>
         <nav aria-label="Módulos">
-          @for (m of modules.list(); track m.id) {
+          @for (m of tiles(); track m.id) {
             <app-module-tile [module]="m" />
           }
         </nav>
@@ -75,17 +141,68 @@ import { AvailableModules } from './modules';
       cursor: pointer;
     }
     main {
-      width: min(1160px, 100%);
+      width: min(1760px, 100%);
       margin: 0 auto;
-      padding: 40px 24px;
+      padding: 24px 32px 40px;
     }
     h1 {
-      margin-bottom: 20px;
+      margin-bottom: 16px;
+    }
+    h2 {
+      margin: 28px 0 12px;
+    }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 16px;
+    }
+    /* O bloco dos números não é uma caixa: os painéis dele entram direto na fileira. */
+    .top > ui-load {
+      display: contents;
+    }
+    .sold {
+      flex: 1 1 240px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .top ui-panel[title] {
+      flex: 1 1 280px;
+    }
+    .top ui-panel.steps {
+      flex: 1 1 420px;
+    }
+    app-home-todos {
+      flex: 4 1 420px;
+    }
+    .top a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      font-weight: 500;
+    }
+    ol {
+      margin: 0;
+      padding-left: 20px;
+    }
+    ol li {
+      padding: 4px 0;
+    }
+    ol li span {
+      display: block;
+      font-weight: 500;
+    }
+    .done {
+      color: var(--soft);
+      text-decoration: line-through;
     }
     nav {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+      gap: 12px;
     }
     @media (max-width: 600px) {
       header {
@@ -99,7 +216,7 @@ import { AvailableModules } from './modules';
         margin-left: auto;
       }
       main {
-        padding: 20px 16px;
+        padding: 16px 12px 32px;
       }
       nav {
         gap: 10px;
@@ -111,6 +228,21 @@ export class Launcher {
   private readonly router = inject(Router);
   protected readonly session = inject(Session);
   protected readonly modules = inject(AvailableModules);
+  protected readonly access = inject(Access);
+  private readonly home = inject(HomeService);
+  protected readonly money = formatMoney;
+  protected readonly tiles = computed(() => this.modules.list().filter((m) => !m.top));
+  protected readonly showsSales = computed(
+    () => this.access.can('sales') || this.access.can('management'),
+  );
+  protected readonly progress = load(
+    () => (this.modules.list().length ? this.session.companyId() : undefined),
+    (companyId) => this.home.progress(companyId),
+  );
+  protected readonly sold = load(
+    () => (this.showsSales() ? this.session.companyId() : undefined),
+    (companyId) => this.home.soldToday(companyId),
+  );
   protected leave(): void {
     this.session.leave();
     void this.router.navigateByUrl('/entrar');

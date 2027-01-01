@@ -23,7 +23,7 @@ export const moduleRoute = (module: AppModule): Route => ({
 
 export const routes: Routes = [
   { path: 'entrar', component: Enter, title: 'Entrar' },
-  { path: 'inicio', canMatch: [entered], component: Launcher, title: 'Módulos' },
+  { path: 'inicio', canMatch: [entered], component: Launcher, title: 'Início' },
   ...MODULES.map(moduleRoute),
   { path: '**', redirectTo: 'inicio' },
 ];

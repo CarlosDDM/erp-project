@@ -12,4 +12,5 @@ export const catalogModule: AppModule = {
   ],
   load: () => import('./catalog.routes'),
   status: () => import('./module-status.service'),
+  todos: () => import('./module-todos.service'),
 };

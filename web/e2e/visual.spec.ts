@@ -147,3 +147,40 @@ test('a tela de módulos avisa só o que pede ação', async ({ page, erp }) => 
     'Lojas, logins e perfis',
   );
 });
+
+test('a tela inicial orienta quem começa e depois mostra o dia e o que há para resolver', async ({
+  page,
+  erp,
+}) => {
+  const store = await erp.store();
+  await enter(page, store, '/inicio');
+  await expect(page.getByRole('heading', { name: 'Primeiros passos' })).toBeVisible();
+  await expect(page.getByText('Vendido hoje')).toHaveCount(0);
+
+  const item = await erp.product(store, 'AA Painel', { price: 5, stock: 2, cost: 4 });
+  await erp.openRegister(store);
+  await erp.sale(store, item, 2);
+  await page.reload();
+  await expect(page.locator('ui-stat').filter({ hasText: 'Vendido hoje' })).toContainText(
+    'R$ 10,00',
+  );
+  await expect(page.locator('app-open-registers')).toContainText(store.userName);
+  const todo = page.locator('app-home-todos');
+  await expect(todo).toContainText(`${item.name} sem saldo`);
+  await expect(page.getByRole('heading', { name: 'Primeiros passos' })).toHaveCount(0);
+});
+
+test('um módulo que falha não esconde os avisos dos outros', async ({ page, erp }) => {
+  const store = await erp.store();
+  const item = await erp.product(store, 'AA Isolado', { price: 5, stock: 1, cost: 2 });
+  await erp.openRegister(store);
+  await erp.sale(store, item, 1);
+  await page.route('**/api/Pricing*', (route) => route.abort());
+  await enter(page, store, '/inicio');
+  const todo = page.locator('app-home-todos');
+  await expect(todo).toContainText(`${item.name} sem saldo`);
+  await expect(todo.getByRole('alert')).toContainText('Não foi possível conferir: Gestão.');
+  await page.unroute('**/api/Pricing*');
+  await todo.getByRole('button', { name: 'Tentar de novo' }).click();
+  await expect(todo.getByRole('alert')).toHaveCount(0);
+});

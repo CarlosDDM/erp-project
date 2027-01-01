@@ -14,4 +14,5 @@ export const managementModule: AppModule = {
   ],
   load: () => import('./management.routes'),
   status: () => import('./module-status.service'),
+  todos: () => import('./module-todos.service'),
 };

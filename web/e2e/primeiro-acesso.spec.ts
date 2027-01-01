@@ -21,6 +21,10 @@ test('sem nenhuma loja, a entrada cadastra a primeira e mostra os módulos', asy
 
   await expect(page).toHaveURL(/\/inicio$/);
   await expect(page.getByRole('heading', { name: 'Módulos' })).toBeVisible();
+  // Banco vazio: orienta os primeiros passos em vez de mostrar números zerados.
+  await expect(page.getByRole('heading', { name: 'Primeiros passos' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Cadastrar produto' })).toBeVisible();
+  await expect(page.getByText('R$ 0,00')).toHaveCount(0);
   await page.reload();
   await expect(page.getByText('Dona da Loja')).toBeVisible();
 });

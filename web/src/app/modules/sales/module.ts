@@ -13,4 +13,5 @@ export const salesModule: AppModule = {
   ],
   load: () => import('./sales.routes'),
   status: () => import('./module-status.service'),
+  todos: () => import('./module-todos.service'),
 };

@@ -39,10 +39,11 @@ import { Icon } from '../ui/icon';
       display: grid;
     }
     a {
-      display: flex;
-      flex-direction: column;
-      min-height: 190px;
-      padding: 22px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
+      column-gap: 12px;
+      padding: 14px 16px;
       border: 1px solid var(--line);
       border-radius: 10px;
       background: var(--surface);
@@ -53,39 +54,40 @@ import { Icon } from '../ui/icon';
       color: var(--ink);
     }
     .head {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+      display: contents;
     }
     .mark {
+      grid-row: span 3;
       display: grid;
       place-items: center;
-      width: 44px;
-      height: 44px;
+      width: 40px;
+      height: 40px;
       border-radius: 8px;
       background: var(--tint);
       color: var(--action);
-      font-size: 18px;
+      font-size: 17px;
     }
     strong {
-      font-size: 22px;
+      font-size: 18px;
       font-weight: 600;
     }
     .what {
-      margin-top: 12px;
       color: var(--soft);
+      font-size: 14px;
     }
     .status {
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
-      gap: 8px;
-      min-height: 35px;
-      margin-top: auto;
-      padding-top: 14px;
+      align-self: end;
+      gap: 6px;
       font-weight: 500;
     }
+    .status:not(:empty) {
+      margin-top: 8px;
+    }
     b {
-      font-size: 24px;
+      font-size: 20px;
       font-weight: 600;
     }
     .bad {
@@ -93,22 +95,6 @@ import { Icon } from '../ui/icon';
     }
     .good {
       color: var(--green);
-    }
-    @media (max-width: 600px) {
-      a {
-        min-height: 0;
-        padding: 16px;
-      }
-      .what {
-        margin-top: 8px;
-      }
-      .status {
-        min-height: 0;
-        padding-top: 8px;
-      }
-      .status:empty {
-        display: none;
-      }
     }
   `,
 })

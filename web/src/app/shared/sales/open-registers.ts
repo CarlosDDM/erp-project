@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { FORMATS } from '../../../core/format';
-import { load } from '../../../core/load';
-import { UI } from '../../../ui';
-import { OverviewService } from './overview.service';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { FORMATS } from '../../core/format';
+import { load } from '../../core/load';
+import { UI } from '../../ui';
+import { OpenRegistersService } from './open-registers.service';
 
 /** Quem está com o caixa aberto agora. */
 @Component({
@@ -10,10 +10,10 @@ import { OverviewService } from './overview.service';
   imports: [UI, FORMATS],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ui-load [of]="sessions">
-    @if (sessions.data()?.items; as list) {
-      @if (list.length) {
+    @if (sessions.data()?.items; as all) {
+      @if (all.length) {
         <ul>
-          @for (s of list; track s.id) {
+          @for (s of shown(); track s.id) {
             <li>
               <span
                 ><b>{{ s.userName }}</b
@@ -22,6 +22,9 @@ import { OverviewService } from './overview.service';
             </li>
           }
         </ul>
+        @if (all.length > shown().length) {
+          <p class="soft">e mais {{ all.length - shown().length }}</p>
+        }
       } @else {
         <p class="soft">Nenhum caixa aberto agora.</p>
       }
@@ -32,9 +35,14 @@ import { OverviewService } from './overview.service';
 })
 export class OpenRegisters {
   readonly companyId = input<number | null>(null);
-  private readonly overviewService = inject(OverviewService);
+  /** Quantos nomes mostrar; os demais só são contados. */
+  readonly limit = input(Number.MAX_SAFE_INTEGER);
+  private readonly registers = inject(OpenRegistersService);
   protected readonly sessions = load(
     () => ({ id: this.companyId() }),
-    ({ id }) => this.overviewService.openRegisters(id),
+    ({ id }) => this.registers.list(id),
+  );
+  protected readonly shown = computed(() =>
+    (this.sessions.data()?.items ?? []).slice(0, this.limit()),
   );
 }

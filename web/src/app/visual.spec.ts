@@ -4,7 +4,7 @@ import { ApiError } from './core/api/api';
 import { blockBadge } from './modules/catalog/block-badge';
 import { badgeOf } from './modules/integrations/labels';
 import { shortcuts } from './modules/integrations/shortcuts';
-import { todos } from './modules/management/overview/todo';
+import { todos } from './shared/todo/rules';
 import { noteSuggestions } from './modules/pdv/components/quick-pay';
 import { departmentColor, departmentIndex } from './shared/catalog/departments';
 import { differenceText } from './shared/sales/closing-table';

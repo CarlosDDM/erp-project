@@ -12,4 +12,5 @@ export const integrationsModule: AppModule = {
   ],
   load: () => import('./integrations.routes'),
   status: () => import('./module-status.service'),
+  todos: () => import('./module-todos.service'),
 };
