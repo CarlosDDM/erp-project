@@ -15,6 +15,9 @@ export interface Item {
   barcode: string;
 }
 
+/** O PDV é outro site. O Gerencial é o endereço padrão (baseURL) dos testes. */
+export const PDV = 'http://127.0.0.1:5199';
+
 let sequence = 0;
 /** Cada teste cria a própria loja e os próprios produtos, para rodarem juntos sem se atrapalhar. */
 const unique = (): string => `${Date.now() % 1e9}${process.pid % 1000}${sequence++}`;
@@ -46,7 +49,7 @@ export class Erp {
     // Vender e abrir o caixa são do PDV; o resto os testes pedem ao Gerencial.
     const sale =
       method !== 'get' && /^(order$|order\/\d+\/(items|checkout)|cashsession\/)/.test(path);
-    const response = await this.request[method](`/${sale ? 'pdv' : 'gerencial'}/api/${path}`, {
+    const response = await this.request[method](`${sale ? PDV : ''}/api/${path}`, {
       data,
     });
     expect(
@@ -160,9 +163,7 @@ export const test = base.extend<{ erp: Erp; clean: void; evidence: void }>({
           errors.push(m.text());
       });
       page.on('response', (r) => {
-        // A pergunta "o outro serviço está no ar?" responde 503 quando não está.
-        if (r.status() >= 500 && !r.url().endsWith('/api/status'))
-          errors.push(`${r.status()} ${r.url()}`);
+        if (r.status() >= 500) errors.push(`${r.status()} ${r.url()}`);
       });
       await use();
       expect(errors).toEqual([]);

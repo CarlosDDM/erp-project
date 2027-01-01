@@ -18,26 +18,26 @@ Decisão: cada usuário terá uma permissão e verá só os módulos liberados p
 
 ## Serviços
 
-São dois, no mesmo site: o PDV (`/pdv`) e o Gerencial (`/gerencial`), este com os demais módulos. O PDV não tem rota de custo, lucro, relatório nem cadastro.
+São dois sites, cada um com o seu endereço: o PDV e o Gerencial, este com os demais módulos. O PDV não tem rota de custo, lucro, relatório nem cadastro.
 
 ## Módulos
 
 | Módulo | Endereço | Conteúdo |
 |---|---|---|
-| PDV | `/pdv` | Venda e caixa do operador |
-| Vendas | `/gerencial/vendas` | Vendas, devoluções e caixas |
-| Catálogo | `/gerencial/catalogo` | Produtos, fotos, categorias, bloqueios e preço atual, sem custo nem margem |
-| Estoque | `/gerencial/estoque` | Saldos, compras, transferências e fornecedores |
-| Gestão | `/gerencial/gestao` | Preços, custos, markup, lucro e relatórios |
-| Cadastros | `/gerencial/cadastros` | Lojas, logins e perfis |
-| Integrações | `/gerencial/integracoes` | Pedidos recebidos de fora e canais (chaves e segredos) |
+| PDV | site próprio | Venda e caixa do operador |
+| Vendas | `/vendas` | Vendas, devoluções e caixas |
+| Catálogo | `/catalogo` | Produtos, fotos, categorias, bloqueios e preço atual, sem custo nem margem |
+| Estoque | `/estoque` | Saldos, compras, transferências e fornecedores |
+| Gestão | `/gestao` | Preços, custos, markup, lucro e relatórios |
+| Cadastros | `/cadastros` | Lojas, logins e perfis |
+| Integrações | `/integracoes` | Pedidos recebidos de fora e canais (chaves e segredos) |
 
 Cada módulo é aberto pela tela de módulos e o menu dele não leva a outro. Atalhos pontuais (por exemplo "Mudar preço" no Resumo) só aparecem para quem tem o módulo de destino.
 
 ## Integrações
 
-- A entrada dos outros serviços (`/gerencial/api/integracao/`) já é protegida: exige a chave do canal ou, no WooCommerce, a assinatura do corpo.
-- A administração (`/gerencial/api/SalesChannel` e `/gerencial/api/InboundOrder`) não tem login, como o resto do sistema. Quem alcança essas rotas cria canal, troca chave e vê dados de compradores: não as deixe acessíveis pela internet (veja `docs/integracoes.md`).
+- A entrada dos outros serviços (`/api/integracao/`) já é protegida: exige a chave do canal ou, no WooCommerce, a assinatura do corpo.
+- A administração (`/api/SalesChannel` e `/api/InboundOrder`) não tem login, como o resto do sistema. Quem alcança essas rotas cria canal, troca chave e vê dados de compradores: não as deixe acessíveis pela internet (veja `docs/integracoes.md`).
 - Quando houver login, este módulo pede permissão própria: ver pedidos e mexer em canais podem ficar com pessoas diferentes.
 
 ## Proposta de perfis, ainda não confirmada

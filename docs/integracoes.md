@@ -6,7 +6,7 @@ O serviço Gerencial recebe pedidos de fora do PDV, guarda cada um antes de conf
 
 **Fora da entrada das integrações, o sistema não tem login.** Quem alcança o Gerencial ou o PDV cria canal, troca chave, cancela venda, ajusta estoque e lê dados de compradores, sem senha.
 
-Da internet, deixe acessível **só** o caminho `/gerencial/api/integracao/`. Ele exige a chave do canal ou, no WooCommerce, a assinatura do aviso. Todo o resto (`/gerencial/...` e `/pdv/...`) deve responder apenas à rede da loja.
+Da internet, deixe acessível **só** o caminho `/api/integracao/` do Gerencial. Ele exige a chave do canal ou, no WooCommerce, a assinatura do aviso. Todo o resto do Gerencial, e o PDV inteiro, devem responder apenas à rede da loja.
 
 ### Como restringir no IIS
 
@@ -16,10 +16,11 @@ Uma forma é o módulo **URL Rewrite** com uma regra global, que não é apagada
 <rewrite>
   <globalRules>
     <rule name="ERP: de fora, só a integração" stopProcessing="true">
-      <match url="^(gerencial|pdv)(/.*)?$" />
+      <match url=".*" />
       <conditions logicalGrouping="MatchAll">
+        <add input="{APP_POOL_ID}" pattern="^ERP-(Gerencial|PDV)$" />
         <add input="{REMOTE_ADDR}" pattern="^(127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|::1$)" negate="true" />
-        <add input="{URL}" pattern="^/gerencial/api/integracao/" negate="true" />
+        <add input="{URL}" pattern="^/api/integracao/" negate="true" />
       </conditions>
       <action type="CustomResponse" statusCode="403" statusReason="Forbidden" statusDescription="Forbidden" />
     </rule>
@@ -27,9 +28,9 @@ Uma forma é o módulo **URL Rewrite** com uma regra global, que não é apagada
 </rewrite>
 ```
 
-Ajuste os endereços para a rede da loja. Se houver um proxy ou roteador que troque o endereço de quem chama por um da rede interna, a regra não protege nada: nesse caso, faça o filtro no proxy, encaminhando de fora só `/gerencial/api/integracao/`.
+Ajuste os endereços para a rede da loja. Se houver um proxy ou roteador que troque o endereço de quem chama por um da rede interna, a regra não protege nada: nesse caso, faça o filtro no proxy, encaminhando de fora só `/api/integracao/`, e só para o site do Gerencial.
 
-**Esta regra não foi testada em um IIS.** Depois de configurar, confira de fora da rede (pelo 4G do celular, por exemplo): `https://seu-dominio/gerencial/api/SalesChannel` deve responder 403, e `https://seu-dominio/gerencial/api/integracao/v1/produtos` deve responder 401.
+**Esta regra não foi testada em um IIS.** Depois de configurar, confira de fora da rede (pelo 4G do celular, por exemplo): `https://seu-dominio/api/SalesChannel` deve responder 403, e `https://seu-dominio/api/integracao/v1/produtos` deve responder 401.
 
 ## Preparar o servidor
 
@@ -83,7 +84,7 @@ Em **Integrações, Canais**, cada origem tem nome, tipo (loja virtual ou força
 
 ## Entrada dos outros serviços
 
-Base: `https://seu-dominio/gerencial/api/integracao/v1`. Toda chamada leva `X-Api-Key: <chave do canal>` e só enxerga o que é daquele canal e da loja dele. Nomes e textos em JSON, UTF-8, dinheiro com ponto e até 2 casas.
+Base: `https://seu-dominio/api/integracao/v1`. Toda chamada leva `X-Api-Key: <chave do canal>` e só enxerga o que é daquele canal e da loja dele. Nomes e textos em JSON, UTF-8, dinheiro com ponto e até 2 casas.
 
 | Método e caminho | Para quê |
 |---|---|
@@ -95,7 +96,7 @@ Base: `https://seu-dominio/gerencial/api/integracao/v1`. Toda chamada leva `X-Ap
 ### Enviar um pedido
 
 ```http
-POST /gerencial/api/integracao/v1/pedidos
+POST /api/integracao/v1/pedidos
 X-Api-Key: erp_0123456789abcdef0123456789abcdef_...
 Content-Type: application/json
 

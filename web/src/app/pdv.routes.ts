@@ -1,4 +1,4 @@
-// As rotas da aplicação do PDV, servida em /pdv. A do Gerencial está em app.routes.ts.
+// As rotas da aplicação do PDV, que tem site próprio. A do Gerencial está em app.routes.ts.
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
 import { Access } from './core/access';

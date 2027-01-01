@@ -1,10 +1,11 @@
 import { defineConfig } from '@playwright/test';
 
+// O Gerencial fica nesta porta e o PDV na seguinte (veja e2e/base.ts).
 const port = 5198;
 
 /**
- * Cada serviço entrega as próprias telas, como na loja, em /pdv e /gerencial do mesmo endereço, sobre um
- * PostgreSQL temporário.
+ * Cada serviço entrega as próprias telas, como na loja, cada um no seu endereço, sobre um PostgreSQL
+ * temporário.
  */
 export default defineConfig({
   testDir: 'e2e',
@@ -36,7 +37,7 @@ export default defineConfig({
   ],
   webServer: {
     command: `node e2e/server.mjs ${port}`,
-    url: `http://127.0.0.1:${port}/gerencial/api/Company`,
+    url: `http://127.0.0.1:${port}/api/Company`,
     timeout: 180_000,
     reuseExistingServer: false,
     gracefulShutdown: { signal: 'SIGTERM', timeout: 10_000 },

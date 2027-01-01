@@ -1,7 +1,7 @@
 # Gere as imagens na raiz do repositório. Cada serviço leva a própria API e as próprias telas:
 #   docker build -f src/Erp.Api/Dockerfile --target gerencial -t erp-gerencial .
 #   docker build -f src/Erp.Api/Dockerfile --target pdv -t erp-pdv .
-# As telas esperam os endereços /gerencial e /pdv no mesmo site: ponha um proxy na frente das duas.
+# Cada imagem é um site próprio, com as telas na raiz: publique cada uma na sua porta ou no seu domínio.
 # Veja https://aka.ms/customizecontainer para a depuração em contêiner pelo Visual Studio.
 
 # Esta fase é usada durante a execução no VS no modo rápido (Padrão para a configuração de Depuração)

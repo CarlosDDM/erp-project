@@ -1,5 +1,5 @@
 import type { Page, Request } from '@playwright/test';
-import { Erp, Item, Store, enter, expect, test, toast } from './base';
+import { Erp, Item, PDV, Store, enter, expect, test, toast } from './base';
 
 // O servidor que demora ou que não responde: a tela desiste, confere o que ficou gravado e não repete nada
 // sozinha. O relógio da tela é adiantado para o limite de tempo vencer na hora.
@@ -47,7 +47,7 @@ async function ready(page: Page, erp: Erp): Promise<{ store: Store; item: Item }
   await erp.openRegister(store);
   const item = await erp.product(store, 'Café', { price: 10, stock: 20 });
   await page.clock.install();
-  await enter(page, store, '/pdv');
+  await enter(page, store, `${PDV}/`);
   await expect(field(page)).toBeFocused();
   return { store, item };
 }
@@ -203,7 +203,7 @@ test('venda nova gravada sem resposta é encontrada, sem criar outra', async ({ 
 test('abertura do caixa gravada sem resposta abre a tela de venda', async ({ page, erp }) => {
   const store = await erp.store();
   await page.clock.install();
-  await enter(page, store, '/pdv');
+  await enter(page, store, `${PDV}/`);
   const server = await hang(page, /\/api\/CashSession\/open$/, 'POST', 'lost');
   await page.getByRole('button', { name: /^Abrir caixa com/ }).click();
   await server.arrived();
@@ -297,7 +297,7 @@ test('consulta sem resposta desiste e permite tentar de novo', async ({ page, er
   const store = await erp.store();
   await page.clock.install();
   const server = await hang(page, CURRENT, 'GET', 'slow');
-  await enter(page, store, '/pdv');
+  await enter(page, store, `${PDV}/`);
   await server.arrived();
   await page.clock.fastForward(LIMIT);
 
@@ -323,7 +323,9 @@ test('fechamento que não chega avisa e deixa fechar de novo', async ({ page, er
   await toast(page, /O caixa não foi fechado/);
   // O caixa aberto não se lê por esta rota: a contagem continua cega.
   const { id } = await erp.send('get', `cashsession/current?userId=${store.userId}`);
-  const early = await page.request.get(`/pdv/api/CashSession/${id}/closing?userId=${store.userId}`);
+  const early = await page.request.get(
+    `${PDV}/api/CashSession/${id}/closing?userId=${store.userId}`,
+  );
   expect(early.status()).toBe(404);
   await server.release();
   await confirm();

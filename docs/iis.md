@@ -1,15 +1,15 @@
 # Publicar no IIS
 
-O sistema são duas aplicações no mesmo site, cada uma com o seu pool. Parar, atualizar ou quebrar uma não afeta a outra.
+O sistema são dois **sites**, cada um com o seu pool e a sua porta (ou o seu domínio). Parar, atualizar ou quebrar um não afeta o outro.
 
-| Aplicação  | Endereço     | Projeto           | Pool           |
-| ---------- | ------------ | ----------------- | -------------- |
-| Gerencial  | `/gerencial` | `src/Erp.Api`     | ERP-Gerencial  |
-| PDV        | `/pdv`       | `src/Erp.Pdv.Api` | ERP-PDV        |
+| Site      | Porta de exemplo | Projeto           | Pool          |
+| --------- | ---------------- | ----------------- | ------------- |
+| Gerencial | 80               | `src/Erp.Api`     | ERP-Gerencial |
+| PDV       | 8081             | `src/Erp.Pdv.Api` | ERP-PDV       |
 
-Os nomes `gerencial` e `pdv` são obrigatórios: as telas foram geradas para esses endereços.
+Cada um é publicado na raiz do próprio site: não os coloque como aplicações dentro de outro, porque as telas procuram os arquivos e a API a partir de `/`. As portas são de exemplo: use as que quiser, ou o mesmo número com um domínio para cada um.
 
-Este guia ainda não foi executado em um IIS. A publicação e o funcionamento dos dois publicados em `/pdv` e `/gerencial` foram conferidos com o servidor do próprio .NET.
+Este guia ainda não foi executado em um IIS. A publicação e o funcionamento de cada um no seu endereço foram conferidos com o servidor do próprio .NET.
 
 ## 1. Preparar o servidor (uma vez)
 
@@ -45,17 +45,21 @@ psql -h SERVIDOR -U USUARIO -d BANCO -f migracao.sql
 
 Faça uma cópia do banco antes.
 
-## 4. Criar os pools e as aplicações (uma vez)
+## 4. Criar os pools e os sites (uma vez)
 
 No Gerenciador do IIS:
 
 1. Em **Pools de Aplicativos**, crie `ERP-PDV` e `ERP-Gerencial`, os dois com **Versão do CLR .NET: Sem Código Gerenciado**. Não use o mesmo pool para os dois.
 2. Copie `publicar/pdv` e `publicar/gerencial` para o servidor, por exemplo em `C:\erp\pdv` e `C:\erp\gerencial`.
-3. No site (pode ser o `Default Web Site`), clique com o botão direito e escolha **Adicionar Aplicativo**: alias `pdv`, pool `ERP-PDV`, pasta `C:\erp\pdv`. Repita com `gerencial`.
+3. Em **Sites**, escolha **Adicionar Site**: nome `ERP Gerencial`, pool `ERP-Gerencial`, pasta `C:\erp\gerencial`, porta 80. Repita para `ERP PDV`, pool `ERP-PDV`, pasta `C:\erp\pdv`, porta 8081. Se a porta 80 já é do `Default Web Site`, pare-o ou use outra.
 4. Dê leitura nas pastas a `IIS AppPool\ERP-PDV` e `IIS AppPool\ERP-Gerencial`, cada um na sua.
-5. Configure o HTTPS no site.
+5. Libere as portas no Firewall do Windows para a rede da loja e configure o HTTPS em cada site.
 
-Confira: `https://servidor/pdv/api/status` e `https://servidor/gerencial/api/status` respondem `Healthy`. Depois abra `https://servidor/gerencial/`.
+Confira: `http://servidor/api/status` e `http://servidor:8081/api/status` respondem `Healthy`. Depois abra `http://servidor/` no escritório e `http://servidor:8081/` nos caixas.
+
+### Quem já publicou em /gerencial e /pdv
+
+A versão nova não funciona dentro de um caminho. Remova as duas aplicações do site antigo e crie os dois sites acima, com os mesmos pools. Antes, feche no PDV as vendas em andamento e resolva o que estiver pedindo "Conferir de novo": o que o navegador guarda não passa de um endereço para outro, e cada caixa escolhe loja e operador de novo. Nos canais, copie o **Endereço de entrega do webhook** novo para o WooCommerce.
 
 ## 5. Integrações: o que o Gerencial precisa a mais
 
@@ -63,7 +67,7 @@ O Gerencial processa em segundo plano os pedidos que chegam dos canais. O IIS, p
 
 1. Ative a função **Inicialização de Aplicativos** (Application Initialization) do IIS.
 2. No pool `ERP-Gerencial`, em **Configurações Avançadas**: **Modo de Início** = `AlwaysRunning` e **Tempo Ocioso Limite (minutos)** = `0`.
-3. Na aplicação `gerencial`, em **Configurações Avançadas**: **Pré-carregamento Habilitado** = `True`.
+3. No site `ERP Gerencial`, em **Gerenciar Site, Configurações Avançadas**: **Pré-carregamento Habilitado** = `True`.
 
 Crie a pasta das chaves que cifram os segredos dos webhooks, fora das pastas de publicação, só para o pool e os administradores:
 
@@ -74,7 +78,7 @@ icacls C:\ProgramData\Erp\chaves-integracao /inheritance:r /grant "IIS AppPool\E
 
 Inclua essa pasta na cópia de segurança, junto com o banco. Para usar outra, defina `Integrations__KeysPath`. Detalhes em `docs/integracoes.md`.
 
-**Antes de expor o servidor à internet**, leia em `docs/integracoes.md` como liberar de fora só `/gerencial/api/integracao/`. As demais rotas não têm login.
+**Antes de expor o servidor à internet**, leia em `docs/integracoes.md` como liberar de fora só `/api/integracao/` do Gerencial. As demais rotas não têm login.
 
 ## 6. Atualizar só um
 
@@ -94,5 +98,5 @@ Os dois usam o mesmo banco e as mesmas regras. Se a versão nova tem migration, 
 ## Quando algo não abre
 
 - **500.19 ou 500.31**: falta o Hosting Bundle, ou ele foi instalado antes do IIS (reinstale).
-- **503**: o pool está parado. É o que a tela de um serviço vê quando o outro está parado, e ela avisa.
+- **503**: o pool está parado.
 - **500.30**: o serviço não subiu. Veja o Visualizador de Eventos, em Logs do Windows, Aplicativo; para mais detalhe, ligue `stdoutLogEnabled` no `web.config` e desligue depois.

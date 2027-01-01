@@ -1,6 +1,6 @@
 import type { APIRequestContext } from '@playwright/test';
 import type { Client } from 'pg';
-import { enter, expect, test, toast } from './base';
+import { PDV, enter, expect, test, toast } from './base';
 import { Outside, channel, database, order, sign, wooOrder } from './canais';
 
 // Estes testes param um serviço de verdade, então rodam um de cada vez.
@@ -23,9 +23,9 @@ test('com o Gerencial parado o PDV abre, entra e conclui uma venda', async ({
   const store = await erp.store();
   const item = await erp.product(store, 'AA Autonomo', { price: 7, stock: 5 });
   await service(request, 'gerencial', 'parar');
-  expect((await request.get('/gerencial/inicio')).status()).toBe(503);
+  expect((await request.get('/inicio')).status()).toBe(503);
 
-  await page.goto('/pdv/');
+  await page.goto(`${PDV}/`);
   await page.getByLabel('Loja').selectOption({ label: store.companyName });
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.getByTestId('abertura').fill('5000');
@@ -41,19 +41,16 @@ test('com o Gerencial parado o PDV abre, entra e conclui uma venda', async ({
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Caixa livre' })).toBeVisible();
 
-  await page.getByRole('link', { name: 'Sair do PDV' }).click();
-  const warning = page.getByRole('dialog', { name: 'O Gerencial está fora do ar' });
-  await expect(warning).toContainText('O PDV continua vendendo normalmente.');
-  await expect(page).toHaveURL(/\/pdv\/$/);
+  // Sair do PDV fica no próprio PDV: nada ali depende do Gerencial.
+  await page.getByRole('button', { name: 'Sair do PDV' }).click();
+  await expect(page).toHaveURL(`${PDV}/entrar`);
+  await expect(page.getByLabel('Loja')).toBeVisible();
 
   await service(request, 'gerencial', 'iniciar');
   expect(await erp.stock(store, item)).toBe(4);
-  await warning.getByRole('button', { name: 'Tentar de novo' }).click();
-  await expect(page).toHaveURL(/\/gerencial\/inicio$/);
-  await expect(page.getByRole('heading', { name: 'Módulos' })).toBeVisible();
 });
 
-test('com o PDV parado o Gerencial funciona e avisa ao tentar abri-lo', async ({
+test('com o PDV parado o Gerencial funciona, e o PDV volta sozinho', async ({
   page,
   erp,
   request,
@@ -61,15 +58,9 @@ test('com o PDV parado o Gerencial funciona e avisa ao tentar abri-lo', async ({
   const store = await erp.store();
   const item = await erp.product(store, 'AA Retaguarda', { price: 3 });
   await service(request, 'pdv', 'parar');
-  expect((await request.get('/pdv/')).status()).toBe(503);
+  expect((await request.get(`${PDV}/`)).status()).toBe(503);
 
-  await enter(page, store, '/gerencial/inicio');
-  await page.getByRole('link', { name: 'PDV', exact: true }).click();
-  const warning = page.getByRole('dialog', { name: 'O PDV está fora do ar' });
-  await expect(warning).toContainText('O Gerencial continua funcionando.');
-  await warning.getByRole('button', { name: 'Voltar' }).click();
-  await expect(page).toHaveURL(/\/gerencial\/inicio$/);
-
+  await enter(page, store, '/inicio');
   await page.getByRole('link', { name: 'Estoque', exact: true }).click();
   await page.getByRole('button', { name: 'Ajustar estoque' }).click();
   await page.getByRole('combobox', { name: 'Produto do ajuste' }).fill(item.name);
@@ -81,8 +72,7 @@ test('com o PDV parado o Gerencial funciona e avisa ao tentar abri-lo', async ({
   expect(await erp.stock(store, item)).toBe(6);
 
   await service(request, 'pdv', 'iniciar');
-  await page.goto('/gerencial/inicio');
-  await page.getByRole('link', { name: 'PDV', exact: true }).click();
+  await page.goto(`${PDV}/`);
   await expect(page.getByRole('heading', { name: 'Abrir o caixa' })).toBeVisible();
 });
 

@@ -1,29 +1,28 @@
-import { enter, expect, test } from './base';
+import { PDV, enter, expect, test } from './base';
 
 const paths = [
-  '/gerencial/inicio',
-  '/gerencial/vendas',
-  '/gerencial/vendas/devolucoes',
-  '/gerencial/vendas/caixas',
-  '/gerencial/catalogo/produtos',
-  '/gerencial/catalogo/produtos/novo',
-  '/gerencial/catalogo/categorias',
-
-  '/gerencial/estoque',
-  '/gerencial/estoque/compras',
-  '/gerencial/estoque/compras/nova',
-  '/gerencial/estoque/transferencias',
-  '/gerencial/estoque/fornecedores',
-  '/gerencial/gestao',
-  '/gerencial/gestao/precos',
-  '/gerencial/gestao/markup',
-  '/gerencial/gestao/relatorios',
-  '/gerencial/cadastros/lojas',
-  '/gerencial/cadastros/usuarios',
-  '/gerencial/cadastros/perfis',
-  '/pdv',
-  '/pdv/vendas',
-  '/pdv/fechar',
+  '/inicio',
+  '/vendas',
+  '/vendas/devolucoes',
+  '/vendas/caixas',
+  '/catalogo/produtos',
+  '/catalogo/produtos/novo',
+  '/catalogo/categorias',
+  '/estoque',
+  '/estoque/compras',
+  '/estoque/compras/nova',
+  '/estoque/transferencias',
+  '/estoque/fornecedores',
+  '/gestao',
+  '/gestao/precos',
+  '/gestao/markup',
+  '/gestao/relatorios',
+  '/cadastros/lojas',
+  '/cadastros/usuarios',
+  '/cadastros/perfis',
+  `${PDV}/`,
+  `${PDV}/vendas`,
+  `${PDV}/fechar`,
 ];
 
 for (const [name, width, height] of [
@@ -35,7 +34,7 @@ for (const [name, width, height] of [
     const store = await erp.store();
     await erp.openRegister(store);
     await page.setViewportSize({ width, height });
-    await enter(page, store, '/gerencial/entrar');
+    await enter(page, store, '/entrar');
 
     for (const path of paths) {
       await page.goto(path);
@@ -61,7 +60,7 @@ for (const [name, width, height] of [
 
 test('o menu do celular abre e leva à tela escolhida', async ({ page, erp }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await enter(page, await erp.store(), '/gerencial/estoque');
+  await enter(page, await erp.store(), '/estoque');
   await page.getByRole('button', { name: 'Menu' }).click();
   await page.getByRole('link', { name: 'Compras' }).click();
   await expect(page.getByRole('heading', { name: 'Compras' })).toBeVisible();
@@ -82,7 +81,7 @@ test('gravar enquanto a lista ainda carrega não deixa a tela desatualizada', as
     await new Promise((resolve) => setTimeout(resolve, 2500));
     await route.fulfill({ response: old }).catch(() => {});
   });
-  await enter(page, store, '/gerencial/catalogo/categorias');
+  await enter(page, store, '/catalogo/categorias');
   await page.getByRole('button', { name: 'Novo departamento' }).click();
   await page.getByLabel('Nome').fill(`Padaria ${store.code}`);
   await page.getByRole('button', { name: 'Salvar' }).click();
@@ -97,13 +96,13 @@ test('a tela de módulos leva a cada um, e endereço inventado volta para ela', 
   erp,
 }) => {
   const store = await erp.store();
-  await page.goto('/gerencial/gestao');
+  await page.goto('/gestao');
   await expect(page).toHaveURL(/\/entrar$/);
   await page.getByLabel('Loja').selectOption({ label: store.companyName });
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page).toHaveURL(/\/inicio$/);
   const tiles = page.getByRole('navigation', { name: 'Módulos' });
-  await expect(tiles.getByRole('link')).toHaveCount(7);
+  await expect(tiles.getByRole('link')).toHaveCount(6);
 
   for (const [name, heading] of [
     ['Vendas', 'Vendas'],
@@ -119,7 +118,7 @@ test('a tela de módulos leva a cada um, e endereço inventado volta para ela', 
     await expect(page.locator('aside').getByRole('link', { name: /PDV/ })).toHaveCount(0);
     await page.getByRole('link', { name: 'Todos os módulos' }).click();
   }
-  await page.goto('/gerencial/financeiro/segredo');
+  await page.goto('/financeiro/segredo');
   await expect(page).toHaveURL(/\/inicio$/);
 });
 
@@ -128,7 +127,7 @@ test('cada módulo é baixado só quando é aberto', async ({ page, erp }) => {
   page.on('response', async (r) => {
     if (r.url().endsWith('.js')) files.add(r.url());
   });
-  await enter(page, await erp.store(), '/gerencial/inicio');
+  await enter(page, await erp.store(), '/inicio');
   await expect(page.getByRole('heading', { name: 'Módulos' })).toBeVisible();
   await page.waitForLoadState('networkidle');
   const before = files.size;

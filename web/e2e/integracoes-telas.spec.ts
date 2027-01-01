@@ -8,7 +8,7 @@ test('cria o canal, mostra a chave uma vez e guarda o segredo do webhook', async
 }) => {
   const store = await erp.store(),
     name = `Site ${store.code}`;
-  await enter(page, store, '/gerencial/inicio');
+  await enter(page, store, '/inicio');
   await page.getByRole('link', { name: 'Integrações' }).click();
   await page.getByRole('link', { name: 'Canais', exact: true }).click();
   await page.getByRole('button', { name: 'Novo canal' }).click();
@@ -24,7 +24,7 @@ test('cria o canal, mostra a chave uma vez e guarda o segredo do webhook', async
   await page.getByRole('button', { name, exact: true }).click();
   const edit = page.getByRole('dialog', { name });
   await expect(edit.getByRole('textbox', { name: 'Endereço de entrega do webhook' })).toHaveValue(
-    new RegExp(`/gerencial/api/integracao/woocommerce/${key.split('_')[1]}$`),
+    new RegExp(`/api/integracao/woocommerce/${key.split('_')[1]}$`),
   );
   await edit.getByRole('button', { name: 'Gerar um segredo' }).click();
   const secret = await edit.getByLabel('Segredo do webhook').inputValue();
@@ -54,11 +54,11 @@ test('pedido com erro: aviso no módulo e no resumo, atalho, correção e nova t
   await site.webhook('order.created', wooOrder(9001, item.barcode, { quantity: 3 }));
   await site.processed('9001');
 
-  await enter(page, store, '/gerencial/inicio');
+  await enter(page, store, '/inicio');
   await expect(page.getByRole('link', { name: 'Integrações' })).toHaveAccessibleDescription(
     /1\s*pedido com erro/,
   );
-  await page.goto('/gerencial/gestao');
+  await page.goto('/gestao');
   await expect(page.getByText('1 pedido com erro')).toBeVisible();
   await page.getByRole('link', { name: 'Ver pedidos' }).click();
 
@@ -116,7 +116,7 @@ test('força de vendas: aprova um pedido, recusa outro e devolve sem caixa', asy
     await seller.processed(number);
   }
 
-  await enter(page, store, '/gerencial/integracoes');
+  await enter(page, store, '/integracoes');
   await page.getByRole('link', { name: 'Pedido 71' }).click();
   const dialog = page.getByRole('dialog', { name: 'Pedido recebido' });
   await expect(dialog.getByRole('alert')).toContainText('o preço atual dá R$ 20,00');
@@ -133,7 +133,7 @@ test('força de vendas: aprova um pedido, recusa outro e devolve sem caixa', asy
   expect(await erp.stock(store, item)).toBe(8);
 
   const saleId = (await seller.status('71')).saleId!;
-  await page.goto(`/gerencial/vendas?venda=${saleId}`);
+  await page.goto(`/vendas?venda=${saleId}`);
   const sale = page.getByRole('dialog', { name: `Venda ${saleId}` });
   await sale.getByRole('button', { name: 'Devolver itens' }).click();
   await sale
@@ -161,7 +161,7 @@ test('no celular a lista e o pedido cabem sem rolar para o lado', async ({
   const site = new Outside(request, await channel(erp, store));
   await site.send(order('55', item.barcode, 4));
   await site.processed('55');
-  await enter(page, store, '/gerencial/integracoes?problemas=1');
+  await enter(page, store, '/integracoes?problemas=1');
   const wide = () =>
     page.evaluate(
       () => document.documentElement.scrollWidth > document.documentElement.clientWidth,

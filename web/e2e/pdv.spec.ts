@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { Store, enter, expect, test, toast } from './base';
+import { PDV, Store, enter, expect, test, toast } from './base';
 
 const field = (page: Page) => page.getByRole('combobox', { name: 'Produto' });
 const total = (page: Page) => page.locator('app-ticket').getByTestId('total');
@@ -15,7 +15,7 @@ test('um dia de caixa: abre, vende, recebe com troco, faz sangria e fecha com di
   const store = await erp.store();
   const cola = await erp.product(store, 'Cola', { price: 9.9, stock: 20, cost: 5 });
   const queijo = await erp.product(store, 'Queijo', { price: 45, stock: 10, cost: 28, type: 'Kg' });
-  await enter(page, store, '/pdv');
+  await enter(page, store, `${PDV}/`);
 
   await page.getByTestId('abertura').fill('10000');
   await page.getByRole('button', { name: 'Abrir caixa com R$ 100,00' }).click();
@@ -93,7 +93,7 @@ test('um dia de caixa: abre, vende, recebe com troco, faz sangria e fecha com di
 async function ready(page: Page, erp: import('./base').Erp): Promise<Store> {
   const store = await erp.store();
   await erp.openRegister(store);
-  await enter(page, store, '/pdv');
+  await enter(page, store, `${PDV}/`);
   await expect(field(page)).toBeFocused();
   return store;
 }
@@ -190,25 +190,54 @@ test('devolve um item com reembolso e cancela outra venda', async ({ page, erp }
 
 test('a entrada troca de operador e o PDV exige um escolhido', async ({ page, erp }) => {
   const store = await erp.store();
-  await page.goto('/pdv');
+  await page.goto(`${PDV}/`);
   await expect(page).toHaveURL(/\/entrar$/);
   await page.getByLabel('Loja').selectOption({ label: store.companyName });
   await expect(page.getByLabel('Operador')).toContainText(store.userName);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page.getByRole('heading', { name: 'Abrir o caixa' })).toBeVisible();
-  await page.getByRole('link', { name: 'Sair do PDV' }).click();
-  await expect(page).toHaveURL(/\/gerencial\/inicio$/);
-  await page.getByRole('link', { name: 'PDV', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Abrir o caixa' })).toBeVisible();
-  await page.getByRole('link', { name: 'Sair do PDV' }).click();
-  await page.getByRole('button', { name: 'Trocar operador' }).click();
-  await expect(page).toHaveURL(/\/entrar$/);
+  // Sair volta à entrada do próprio PDV, e o operador precisa ser escolhido de novo.
+  await page.getByRole('button', { name: 'Sair do PDV' }).click();
+  await expect(page).toHaveURL(`${PDV}/entrar`);
+  await page.goto(`${PDV}/`);
+  await expect(page).toHaveURL(`${PDV}/entrar`);
+});
+
+test('trocar de operador no meio da venda não perde a venda de ninguém', async ({ page, erp }) => {
+  const first = await erp.store();
+  const second = await erp.send('post', 'user', {
+    name: `Segundo ${first.code}`,
+    login: `seg${first.code}`,
+    password: 'senha-de-teste',
+    companies: [{ companyId: first.companyId, roleId: first.roleId }],
+  });
+  await erp.openRegister(first);
+  await erp.openRegister({ ...first, userId: second.id });
+  const item = await erp.product(first, 'Feijão', { price: 8, stock: 10 });
+
+  const choose = async (name: string) => {
+    await page.getByLabel('Loja').selectOption({ label: first.companyName });
+    await page.getByLabel('Operador').selectOption({ label: name });
+    await page.getByRole('button', { name: 'Entrar' }).click();
+  };
+  await page.goto(`${PDV}/`);
+  await choose(first.userName);
+  await scan(page, item.barcode);
+  await expect(total(page)).toHaveText('R$ 8,00');
+
+  await page.getByRole('button', { name: 'Sair do PDV' }).click();
+  await choose(`Segundo ${first.code}`);
+  await expect(page.getByRole('heading', { name: 'Caixa livre' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sair do PDV' }).click();
+  await choose(first.userName);
+  await expect(total(page)).toHaveText('R$ 8,00');
 });
 
 test('mostra erro e permite tentar de novo quando a rede cai', async ({ page, erp }) => {
   const store = await erp.store();
   await page.route('**/api/CashSession/current*', (route) => route.abort());
-  await enter(page, store, '/pdv');
+  await enter(page, store, `${PDV}/`);
   await expect(page.getByRole('alert')).toContainText('Sem conexão com o servidor');
   await page.unroute('**/api/CashSession/current*');
   await page.getByRole('button', { name: 'Tentar de novo' }).click();
@@ -223,7 +252,7 @@ test('vende tocando nos produtos da prateleira, por departamento', async ({ page
   const semPreco = await erp.product(store, 'Novidade');
   for (const item of [pao, semPreco])
     await erp.send('put', `product/${item.id}/category`, { categoryId: department.id });
-  await enter(page, store, '/pdv');
+  await enter(page, store, `${PDV}/`);
 
   await page.getByRole('button', { name: `Padaria ${store.code}`, exact: true }).click();
   const shelf = page.locator('app-shelf');

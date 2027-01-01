@@ -84,7 +84,7 @@ export class Enter {
     this.session.enter(operator);
     // Quem só usa um módulo vai direto para ele.
     const list = this.modules.list();
-    const only = list.length === 1 && !list[0].app ? list[0].path : 'inicio';
+    const only = list.length === 1 ? list[0].path : 'inicio';
     void this.router.navigateByUrl(`/${only}`);
   }
 

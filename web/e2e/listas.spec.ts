@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { Erp, Store, cnpj, enter, expect, test } from './base';
+import { PDV, Erp, Store, cnpj, enter, expect, test } from './base';
 
 // Nenhuma lista de escolha pode parar no primeiro lote: o registro 101 precisa aparecer.
 test.describe.configure({ timeout: 90_000 });
@@ -28,7 +28,7 @@ test('a entrada do PDV mostra a loja e o operador depois dos 100 primeiros', asy
     erp.send('post', 'company', { name: `zz ${store.code} ${n}`, type: 'Matriz' }),
   );
 
-  await page.goto('/pdv/entrar');
+  await page.goto(`${PDV}/entrar`);
   await expect(
     page.getByLabel('Loja').locator('option', { hasText: `zz ${store.code} 101` }),
   ).toHaveCount(1);
@@ -38,7 +38,7 @@ test('a entrada do PDV mostra a loja e o operador depois dos 100 primeiros', asy
   ).toHaveCount(1);
 
   // A entrada do Gerencial usa as mesmas listas.
-  await page.goto('/gerencial/entrar');
+  await page.goto('/entrar');
   await expect(
     page.getByLabel('Loja').locator('option', { hasText: `zz ${store.code} 101` }),
   ).toHaveCount(1);
@@ -56,7 +56,7 @@ test('acha pelo nome um fornecedor depois dos 100 primeiros', async ({ page, erp
     }),
   );
   const last = `zz ${store.code} 101`;
-  await enter(page, store, '/gerencial/estoque/compras/nova');
+  await enter(page, store, '/estoque/compras/nova');
 
   const supplier = page.getByRole('combobox', { name: 'Fornecedor' });
   await supplier.fill(`zz ${store.code}`);
@@ -106,7 +106,7 @@ test('a transferência avisa o bloqueio mesmo com mais de 100 produtos bloqueado
   });
   await blockMany(erp, to, 'StockEntry', item.id);
 
-  await enter(page, from, `/gerencial/estoque/transferencias?transferencia=${transfer.id}`);
+  await enter(page, from, `/estoque/transferencias?transferencia=${transfer.id}`);
   await expect(page.getByRole('dialog').getByRole('alert')).toContainText(item.name);
 });
 
@@ -126,7 +126,7 @@ test('o resumo avisa a venda bloqueada mesmo com mais de 100 produtos bloqueados
     userId: store.userId,
   });
 
-  await enter(page, store, '/gerencial/gestao');
+  await enter(page, store, '/gestao');
   await expect(page.getByText(`${item.name} com venda bloqueada`)).toBeVisible();
 });
 
@@ -141,7 +141,7 @@ test('o PDV conta todas as vendas em espera, mesmo passando de 50', async ({ pag
       items: [{ productId: item.id, quantity: 1 }],
     }),
   );
-  await enter(page, store, '/pdv');
+  await enter(page, store, `${PDV}/`);
   await expect(page.getByRole('button', { name: 'Vendas em espera (101)' })).toBeVisible();
 });
 
@@ -159,7 +159,7 @@ test('a busca de produto diz quando há mais resultados do que os mostrados', as
   const store = await erp.store();
   await erp.openRegister(store);
   await many(13, (n) => erp.product(store, `Biscoito ${store.code} ${n}`, { price: 1 }));
-  await enter(page, store, '/pdv');
+  await enter(page, store, `${PDV}/`);
   await searchHint(page, `Biscoito ${store.code}`);
 });
 
@@ -172,7 +172,7 @@ test('a prateleira diz quando não mostra todos os produtos', async ({ page, erp
     const response = await route.fetch();
     await route.fulfill({ response, json: { ...(await response.json()), totalCount: 250 } });
   });
-  await enter(page, store, '/pdv');
+  await enter(page, store, `${PDV}/`);
   const more = page.getByRole('button', { name: 'Mostrar mais produtos' });
   await more.click();
   await more.click();

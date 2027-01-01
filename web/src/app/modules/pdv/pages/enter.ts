@@ -4,14 +4,13 @@ import { load } from '../../../core/load';
 import { Operator, Session } from '../../../core/session';
 import { EntryCard } from '../../../shared/entry/entry-card';
 import { OperatorForm } from '../../../shared/entry/operator-form';
-import { OtherAppLink } from '../../../shared/other-app-link';
 import { UI } from '../../../ui';
 import { EntryService } from '../services/entry.service';
 
 /** A entrada própria do PDV: funciona com o Gerencial parado. */
 @Component({
   selector: 'app-pdv-enter',
-  imports: [UI, EntryCard, OperatorForm, OtherAppLink],
+  imports: [UI, EntryCard, OperatorForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<app-entry-card>
     <ui-load [of]="options">
@@ -24,8 +23,7 @@ import { EntryService } from '../services/entry.service';
           />
         } @else {
           <p>
-            Ainda não há loja ou operador cadastrado.
-            <a appOtherApp="gerencial">Cadastre no Gerencial</a> e volte aqui.
+            Ainda não há loja ou operador cadastrado. Cadastre no Gerencial e atualize esta tela.
           </p>
         }
       }

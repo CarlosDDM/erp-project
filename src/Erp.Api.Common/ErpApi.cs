@@ -38,19 +38,15 @@ public static class ErpApi
     }
 
     /// <param name="app">A aplicação já montada.</param>
-    /// <param name="pathBase">Nome da aplicação no site, como "/pdv". Sem ele no endereço, responde igual.</param>
     /// <param name="documentName">Título da documentação da API, em desenvolvimento.</param>
-    public static void UseErpApi(this WebApplication app, string pathBase, string documentName)
+    public static void UseErpApi(this WebApplication app, string documentName)
     {
         app.UseExceptionHandler();
-
-        // No IIS o caminho já vem separado; aqui é para rodar fora dele. Precisa vir antes do roteamento.
-        app.UsePathBase(pathBase);
 
         if (app.Environment.IsDevelopment())
         {
             app.MapOpenApi();
-            // Endereço relativo, para funcionar com e sem o nome da aplicação na frente.
+            // Endereço relativo, para funcionar também atrás de um proxy que acrescente um caminho.
             app.UseSwaggerUI(opt => opt.SwaggerEndpoint("../openapi/v1.json", documentName));
         }
 
@@ -64,7 +60,7 @@ public static class ErpApi
 
         app.MapControllers();
 
-        // Diz só que o serviço está no ar: as telas de um perguntam antes de levar ao outro.
+        // Diz só que o serviço está no ar, para conferir uma publicação ou um monitoramento.
         app.MapHealthChecks("/api/status");
 
         // Um endereço errado da API continua 404; qualquer outro é uma tela do Angular e recebe o index.html.

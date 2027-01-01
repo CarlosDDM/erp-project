@@ -2,22 +2,23 @@
 
 Angular 22. Duas aplicações, uma para cada serviço, que compartilham o código de `core`, `ui` e `shared`:
 
-- **PDV**, em `/pdv`: venda e caixa do operador, com entrada própria.
-- **Gerencial**, em `/gerencial`: a tela de módulos e Vendas, Catálogo, Estoque, Gestão, Cadastros e Integrações.
+- **PDV**: venda e caixa do operador, com entrada própria.
+- **Gerencial**: a tela de módulos e Vendas, Catálogo, Estoque, Gestão, Cadastros e Integrações.
 
-Cada uma é entregue pelo seu serviço (`src/Erp.Pdv.Api` e `src/Erp.Api`), e um funciona com o outro parado.
+Cada uma é entregue pelo seu serviço (`src/Erp.Pdv.Api` e `src/Erp.Api`), na raiz do próprio endereço, e um funciona com o outro parado. Nenhuma tela leva à outra.
 
 ## Desenvolver
 
 Um terminal para cada comando, na raiz do repositório, com o banco atualizado:
 
-| Comando                                | Porta | O que sobe                  |
-| -------------------------------------- | ----- | --------------------------- |
-| `dotnet run --project src/Erp.Api`     | 5121  | API do Gerencial            |
-| `dotnet run --project src/Erp.Pdv.Api` | 5122  | API do PDV                  |
-| `npm start` (nesta pasta)              | 4200  | As duas telas (PDV em 4201) |
+| Comando                                | Porta | O que sobe        |
+| -------------------------------------- | ----- | ----------------- |
+| `dotnet run --project src/Erp.Api`     | 5121  | API do Gerencial  |
+| `dotnet run --project src/Erp.Pdv.Api` | 5122  | API do PDV        |
+| `npm start` (nesta pasta)              | 4200  | Tela do Gerencial |
+|                                        | 4201  | Tela do PDV       |
 
-Na primeira vez, `npm install`. Abra `http://localhost:4200/gerencial/` ou `http://localhost:4200/pdv/`: o que é do PDV, a porta 4200 passa ao servidor dele. Outras portas: `WEB_PORT`, `PDV_WEB_PORT`, `GERENCIAL_API_PORT` e `PDV_API_PORT`.
+Na primeira vez, `npm install`. Abra `http://localhost:4200` (Gerencial) ou `http://localhost:4201` (PDV); cada tela passa as chamadas de `/api` para a API dela. Outras portas: `WEB_PORT`, `PDV_WEB_PORT`, `GERENCIAL_API_PORT` e `PDV_API_PORT`.
 
 As duas APIs leem o mesmo `src/Erp.Api/appsettings.json`.
 
@@ -38,9 +39,9 @@ pedidos que ficaram sem resposta. A próxima execução apaga a pasta: copie ant
 
 ## Navegação
 
-- `/gerencial/inicio` é a tela de módulos: um bloco por módulo permitido, com um aviso só quando há o que fazer. Quem tem um módulo só vai direto para ele ao entrar.
+- `/inicio` (no Gerencial) é a tela de módulos: um bloco por módulo permitido, com um aviso só quando há o que fazer. Quem tem um módulo só vai direto para ele ao entrar.
 - Dentro de um módulo, o menu mostra só as telas dele e "Todos os módulos". No celular abre por botão.
-- O bloco do PDV leva a `/pdv`; "Sair do PDV" volta aos módulos. Antes de passar de um serviço ao outro a tela confere se ele está no ar, e avisa se não estiver (`shared/other-app-link.ts`).
+- "Sair do PDV" volta à entrada do próprio PDV. O que o navegador guarda (operador, venda em andamento, lançamento a conferir) é de cada endereço, e a venda é guardada por operador.
 - O registro aberto em janela fica no endereço (`?venda=12`), e o voltar do navegador a fecha.
 
 ## Identidade visual
@@ -70,21 +71,21 @@ Na tela de venda, F4 a F7 não chegam ao navegador. Cartão e Pix pedem uma conf
 
 ## Organização
 
-| Pasta             | Conteúdo                                                                             |
-| ----------------- | ------------------------------------------------------------------------------------ |
-| `src/app/core`    | Acesso à API, operador, formatos e avisos                                            |
-| `src/app/ui`      | Componentes visuais, sem regra de negócio                                            |
-| `src/app/shared`  | Peças e serviços usados nas duas áreas: busca de produto, vendas, devoluções e lojas |
-| `src/app/shell`   | A casca do Gerencial: entrada, tela de módulos e moldura com o menu                  |
+| Pasta             | Conteúdo                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------- |
+| `src/app/core`    | Acesso à API, operador, formatos e avisos                                                   |
+| `src/app/ui`      | Componentes visuais, sem regra de negócio                                                   |
+| `src/app/shared`  | Peças e serviços usados nas duas áreas: busca de produto, vendas, devoluções e lojas        |
+| `src/app/shell`   | A casca do Gerencial: entrada, tela de módulos e moldura com o menu                         |
 | `src/app/modules` | Um por pasta: `pdv`, `sales`, `catalog`, `stock`, `management`, `registry` e `integrations` |
-| `e2e`             | Testes de tela                                                                       |
+| `e2e`             | Testes de tela                                                                              |
 
 O Gerencial começa em `src/main.ts` e `app.routes.ts`; o PDV, em `src/main.pdv.ts` e `pdv.routes.ts`.
 
 ### Regras entre módulos
 
 - Um módulo não usa nada de outro. O que serve a mais de um fica em `shared`.
-- A casca só conhece o `module.ts` de cada módulo: nome, endereço, menu e como carregar. O resto é baixado ao abrir. O PDV, que roda em outro serviço, tem o bloco descrito em `shell/pdv-module.ts`.
+- A casca só conhece o `module.ts` de cada módulo: nome, endereço, menu e como carregar. O resto é baixado ao abrir.
 - Nenhuma aplicação leva o código da outra.
 - Telas e componentes não chamam a API: usam um serviço (`*.service.ts`), que só existe dentro do módulo.
 - Para criar um módulo no Gerencial: uma pasta com `module.ts` e as rotas, uma linha em `shell/modules.ts` e o nome em `core/modules.ts` e `core/access.ts`.

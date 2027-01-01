@@ -1,5 +1,6 @@
 // Sobe um PostgreSQL vazio em uma pasta temporária, aplica as migrations e inicia os dois serviços com as
-// telas, atrás de um endereço só, como as duas aplicações de um site no IIS.
+// telas, cada um no seu endereço, como os dois sites no IIS. O Gerencial fica na porta pedida e o PDV na
+// seguinte.
 import EmbeddedPostgres from 'embedded-postgres';
 import pg from 'pg';
 import { execFileSync, spawn } from 'node:child_process';
@@ -13,11 +14,11 @@ const port = Number(process.argv[2]);
 const dbPort = 54400 + (process.pid % 500);
 const root = resolve(import.meta.dirname, '../..');
 const services = {
-  gerencial: { port: port + 1, project: 'Erp.Api', warmUp: 'Company' },
-  pdv: { port: port + 2, project: 'Erp.Pdv.Api', warmUp: 'Entry' },
+  gerencial: { port: port + 2, project: 'Erp.Api', warmUp: 'Company' },
+  pdv: { port: port + 3, project: 'Erp.Pdv.Api', warmUp: 'Entry' },
   // Uma segunda cópia do Gerencial, como na troca de processo do IIS. Só sobe quando um teste pede.
   gerencial2: {
-    port: port + 3,
+    port: port + 4,
     project: 'Erp.Api',
     screens: 'gerencial',
     warmUp: 'Company',
@@ -147,54 +148,55 @@ async function halt(name) {
   await gone;
 }
 
-// Faz o papel do IIS: /pdv vai para um serviço, /gerencial para o outro, e um serviço parado responde 503.
-const front = createServer(async (req, res) => {
-  if (req.url === '/__teste/log')
-    return res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' }).end(report());
-  // Para os testes olharem e travarem o banco temporário.
-  if (req.url === '/__teste/banco')
-    return res
-      .writeHead(200, { 'content-type': 'application/json' })
-      .end(JSON.stringify(connection));
-  const control = /^\/__teste\/(gerencial2|gerencial|pdv)\/(parar|iniciar)$/.exec(req.url);
-  if (control) {
-    await (control[2] === 'parar' ? halt : start)(control[1]);
-    return res.writeHead(204).end();
-  }
-  const name = /^\/(gerencial|pdv)(?=$|[/?])/.exec(req.url)?.[1];
-  if (!name) return res.writeHead(302, { location: '/gerencial/' }).end();
+// Faz o papel do IIS: um endereço para cada site, e um site parado responde 503. As rotas /__teste existem
+// nos dois, para os testes pararem um serviço e lerem a saída dele.
+const site = (name) =>
+  createServer(async (req, res) => {
+    if (req.url === '/__teste/log')
+      return res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' }).end(report());
+    // Para os testes olharem e travarem o banco temporário.
+    if (req.url === '/__teste/banco')
+      return res
+        .writeHead(200, { 'content-type': 'application/json' })
+        .end(JSON.stringify(connection));
+    const control = /^\/__teste\/(gerencial2|gerencial|pdv)\/(parar|iniciar)$/.exec(req.url);
+    if (control) {
+      await (control[2] === 'parar' ? halt : start)(control[1]);
+      return res.writeHead(204).end();
+    }
 
-  waiting.set(res, { what: `${req.method} ${req.url}`, since: Date.now() });
-  res.on('close', () => res.writableFinished && waiting.delete(res));
+    waiting.set(res, { what: `${name} ${req.method} ${req.url}`, since: Date.now() });
+    res.on('close', () => res.writableFinished && waiting.delete(res));
 
-  const upstream = forward(
-    {
-      host: '127.0.0.1',
-      port: services[name].port,
-      path: req.url,
-      method: req.method,
-      headers: req.headers,
-      // Sem reaproveitar conexões: uma guardada para um serviço que foi parado derrubaria a seguinte.
-      agent: false,
-    },
-    (answer) => {
-      // Respondeu o serviço, mesmo que a tela já tenha desistido.
-      waiting.delete(res);
-      res.writeHead(answer.statusCode, answer.headers);
-      answer.pipe(res);
-    },
-  );
-  // Parado no meio de uma resposta, o cabeçalho já foi e só resta cortar.
-  upstream.on('error', () =>
-    res.headersSent ? res.destroy() : res.writeHead(503).end('Service Unavailable'),
-  );
-  req.pipe(upstream);
-});
+    const upstream = forward(
+      {
+        host: '127.0.0.1',
+        port: services[name].port,
+        path: req.url,
+        method: req.method,
+        headers: req.headers,
+        // Sem reaproveitar conexões: uma guardada para um serviço que foi parado derrubaria a seguinte.
+        agent: false,
+      },
+      (answer) => {
+        // Respondeu o serviço, mesmo que a tela já tenha desistido.
+        waiting.delete(res);
+        res.writeHead(answer.statusCode, answer.headers);
+        answer.pipe(res);
+      },
+    );
+    // Parado no meio de uma resposta, o cabeçalho já foi e só resta cortar.
+    upstream.on('error', () =>
+      res.headersSent ? res.destroy() : res.writeHead(503).end('Service Unavailable'),
+    );
+    req.pipe(upstream);
+  });
+const sites = [site('gerencial'), site('pdv')];
 
 const stop = async () => {
   if (stopping) return;
   stopping = true;
-  front.close();
+  for (const s of sites) s.close();
   await Promise.all(Object.keys(services).map(halt));
   await database.stop().catch(() => {});
   rmSync(temp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
@@ -207,4 +209,4 @@ await Promise.all(
     .filter((name) => !services[name].optional)
     .map(start),
 );
-front.listen(port, '127.0.0.1');
+sites.forEach((s, i) => s.listen(port + i, '127.0.0.1'));

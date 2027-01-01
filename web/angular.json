@@ -26,7 +26,6 @@
               }
             ],
             "styles": ["src/styles.css"],
-            "baseHref": "/gerencial/",
             "outputPath": "dist/gerencial"
           },
           "configurations": {
@@ -53,7 +52,6 @@
             "gerencial": {},
             "pdv": {
               "browser": "src/main.pdv.ts",
-              "baseHref": "/pdv/",
               "outputPath": "dist/pdv"
             }
           },

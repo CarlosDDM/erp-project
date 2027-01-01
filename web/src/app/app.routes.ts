@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Route, Routes } from '@angular/router';
-// As rotas do Gerencial, servido em /gerencial. As do PDV estão em pdv.routes.ts.
+// As rotas do Gerencial. As do PDV, que é outro site, estão em pdv.routes.ts.
 import { Access } from './core/access';
 import type { AppModule } from './core/modules';
 import { entered } from './core/entered';
@@ -24,6 +24,6 @@ export const moduleRoute = (module: AppModule): Route => ({
 export const routes: Routes = [
   { path: 'entrar', component: Enter, title: 'Entrar' },
   { path: 'inicio', canMatch: [entered], component: Launcher, title: 'Módulos' },
-  ...MODULES.filter((m) => m.load).map(moduleRoute),
+  ...MODULES.map(moduleRoute),
   { path: '**', redirectTo: 'inicio' },
 ];

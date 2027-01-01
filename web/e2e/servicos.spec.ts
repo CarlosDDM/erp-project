@@ -1,5 +1,5 @@
 import type { APIResponse } from '@playwright/test';
-import { enter, expect, test } from './base';
+import { PDV, enter, expect, test } from './base';
 
 test('cada serviço só responde às suas rotas', async ({ request }) => {
   const onlyManagement = [
@@ -18,12 +18,12 @@ test('cada serviço só responde às suas rotas', async ({ request }) => {
     'product/1',
   ];
   for (const path of onlyManagement) {
-    const answer = await request.get(`/pdv/api/${path}`);
+    const answer = await request.get(`${PDV}/api/${path}`);
     expect(answer.status(), `PDV: ${path}`).toBe(404);
     expect(((await answer.json()) as { message: string }).message).toBe('Endereço não encontrado.');
   }
   for (const path of ['company', 'user', 'role', 'product', 'category', 'sellingprice'])
-    expect((await request.post(`/pdv/api/${path}`, { data: {} })).status(), path).toBe(404);
+    expect((await request.post(`${PDV}/api/${path}`, { data: {} })).status(), path).toBe(404);
 
   const onlyRegister = [
     'order',
@@ -35,8 +35,8 @@ test('cada serviço só responde às suas rotas', async ({ request }) => {
     'cashsession/1/close',
   ];
   for (const path of onlyRegister)
-    expect((await request.post(`/gerencial/api/${path}`, { data: {} })).status(), path).toBe(404);
-  expect((await request.get('/gerencial/api/entry')).status()).toBe(404);
+    expect((await request.post(`/api/${path}`, { data: {} })).status(), path).toBe(404);
+  expect((await request.get('/api/entry')).status()).toBe(404);
 });
 
 test('o PDV não recebe custo, markup nem dados de cadastro', async ({ request, erp }) => {
@@ -50,10 +50,10 @@ test('o PDV não recebe custo, markup nem dados de cadastro', async ({ request, 
 
   const read = async (path: string) => JSON.stringify(await (await request.get(path)).json());
   const pdv = [
-    await read(`/pdv/api/product?companyId=${store.companyId}&search=${item.barcode}`),
-    await read(`/pdv/api/product/barcode/${item.barcode}?companyId=${store.companyId}`),
-    await read('/pdv/api/category'),
-    await read('/pdv/api/entry'),
+    await read(`${PDV}/api/product?companyId=${store.companyId}&search=${item.barcode}`),
+    await read(`${PDV}/api/product/barcode/${item.barcode}?companyId=${store.companyId}`),
+    await read(`${PDV}/api/category`),
+    await read(`${PDV}/api/entry`),
   ];
   expect(pdv[0]).toContain('"price":10');
   for (const text of pdv)
@@ -66,16 +66,16 @@ test('recarregar um endereço interno abre a tela, e endereço de API errado é 
 }) => {
   const store = await erp.store();
   await erp.openRegister(store);
-  await enter(page, store, '/gerencial/gestao/precos');
+  await enter(page, store, '/gestao/precos');
   await expect(page.getByRole('heading', { name: 'Preços', level: 1 })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Preços', level: 1 })).toBeVisible();
-  await page.goto('/pdv/fechar');
+  await page.goto(`${PDV}/fechar`);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Fechar o caixa' })).toBeVisible();
-  for (const service of ['pdv', 'gerencial']) {
-    expect((await page.request.get(`/${service}/api/nao-existe`)).status()).toBe(404);
-    expect((await page.request.get(`/${service}/api/status`)).status()).toBe(200);
+  for (const service of [PDV, '']) {
+    expect((await page.request.get(`${service}/api/nao-existe`)).status()).toBe(404);
+    expect((await page.request.get(`${service}/api/status`)).status()).toBe(200);
   }
 });
 
@@ -112,14 +112,14 @@ test('vendas no PDV e ajustes no Gerencial ao mesmo tempo no mesmo saldo', async
   await Promise.all([
     ...orders.map((o) =>
       untilSaved(() =>
-        request.post(`/pdv/api/order/${o.id}/checkout`, {
+        request.post(`${PDV}/api/order/${o.id}/checkout`, {
           data: { payments: [{ method: 'Cash', amount: o.amount }] },
         }),
       ),
     ),
     ...Array.from({ length: 8 }, () =>
       untilSaved(() =>
-        request.post('/gerencial/api/stock/adjustments', {
+        request.post('/api/stock/adjustments', {
           data: {
             companyId: store.companyId,
             productId: item.id,
@@ -131,7 +131,7 @@ test('vendas no PDV e ajustes no Gerencial ao mesmo tempo no mesmo saldo', async
       ),
     ),
     untilSaved(() =>
-      request.post(`/gerencial/api/order/${canceled.id}/cancel`, {
+      request.post(`/api/order/${canceled.id}/cancel`, {
         data: { userId: store.userId, reason: 'Teste' },
       }),
     ),

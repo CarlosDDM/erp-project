@@ -1,11 +1,4 @@
-// O endereço de sempre (4200) atende as duas telas: o que é do PDV é passado ao servidor dele.
-import apis from './proxy.pdv.mjs';
-
+// Em desenvolvimento, as chamadas da tela do Gerencial vão para a API dele.
 export default {
-  ...apis,
-  '/pdv': {
-    target: `http://localhost:${process.env.PDV_WEB_PORT ?? 4201}`,
-    secure: false,
-    ws: true,
-  },
+  '/api': { target: `http://localhost:${process.env.GERENCIAL_API_PORT ?? 5121}`, secure: false },
 };

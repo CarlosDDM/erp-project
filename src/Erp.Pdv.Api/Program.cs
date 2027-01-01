@@ -20,6 +20,6 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-app.UseErpApi("/pdv", "Erp PDV v1");
+app.UseErpApi("Erp PDV v1");
 
 app.Run();

@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -11,43 +10,30 @@ import { RouterLink } from '@angular/router';
 import { from, switchMap } from 'rxjs';
 import { load } from '../core/load';
 import type { AppModule } from '../core/modules';
-import { OtherAppLink } from '../shared/other-app-link';
 import { Icon } from '../ui/icon';
 
 /** Um módulo na tela inicial. O aviso vem do próprio módulo; se falhar, o bloco continua abrindo. */
 @Component({
   selector: 'app-module-tile',
-  imports: [NgTemplateOutlet, RouterLink, Icon, OtherAppLink],
+  imports: [RouterLink, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<ng-template #content
-      ><span class="head"
-        ><span class="mark"><ui-icon [name]="module().icon" /></span
-        ><strong [id]="'nome-' + module().id">{{ module().name }}</strong></span
-      ><span class="what" [id]="'texto-' + module().id">{{ module().description }}</span
-      ><span [id]="'aviso-' + module().id" [class]="'status ' + (status.data()?.tone ?? '')">
-        @if (status.data(); as s) {
-          @if (s.count) {
-            <b>{{ s.count }}</b>
-          }
-          <span>{{ s.label }}</span>
+  template: `<a
+    [routerLink]="'/' + module().path"
+    [attr.aria-labelledby]="'nome-' + module().id"
+    [attr.aria-describedby]="'texto-' + module().id + ' aviso-' + module().id"
+    ><span class="head"
+      ><span class="mark"><ui-icon [name]="module().icon" /></span
+      ><strong [id]="'nome-' + module().id">{{ module().name }}</strong></span
+    ><span class="what" [id]="'texto-' + module().id">{{ module().description }}</span
+    ><span [id]="'aviso-' + module().id" [class]="'status ' + (status.data()?.tone ?? '')">
+      @if (status.data(); as s) {
+        @if (s.count) {
+          <b>{{ s.count }}</b>
         }
-      </span></ng-template
-    >
-    @if (module().app; as app) {
-      <a
-        [appOtherApp]="app"
-        [attr.aria-labelledby]="'nome-' + module().id"
-        [attr.aria-describedby]="'texto-' + module().id + ' aviso-' + module().id"
-        ><ng-container *ngTemplateOutlet="content"
-      /></a>
-    } @else {
-      <a
-        [routerLink]="'/' + module().path"
-        [attr.aria-labelledby]="'nome-' + module().id"
-        [attr.aria-describedby]="'texto-' + module().id + ' aviso-' + module().id"
-        ><ng-container *ngTemplateOutlet="content"
-      /></a>
-    }`,
+        <span>{{ s.label }}</span>
+      }
+    </span></a
+  >`,
   styles: `
     :host {
       display: grid;

@@ -12,6 +12,7 @@ export type Order = Schema['OrderResponse'];
 export type OrderItem = Schema['OrderItemResponse'];
 type Payments = BodyOf<'post', '/api/Order/{id}/checkout'>['payments'];
 
+/** As chaves levam o operador: trocar de pessoa no meio do dia não descarta a venda de quem saiu. */
 const KEY = 'erp.venda';
 /** A venda com um pagamento enviado: se a tela recarregar e ela estiver paga, mostra o troco. */
 const PAYING = 'erp.venda.recebendo';
@@ -64,7 +65,7 @@ export class SaleStore {
 
   constructor() {
     // Recarregar a página não pode perder a venda em andamento.
-    const saved = Number(localStorage.getItem(KEY));
+    const saved = Number(localStorage.getItem(this.key(KEY)));
     if (saved) void this.enqueue(() => this.doubt.verify(() => this.restore(saved)));
   }
 
@@ -114,7 +115,7 @@ export class SaleStore {
     return this.enqueue(async () => {
       const current = this.order();
       if (!current) return;
-      localStorage.setItem(PAYING, String(current.id));
+      localStorage.setItem(this.key(PAYING), String(current.id));
 
       try {
         this.finish(
@@ -125,7 +126,7 @@ export class SaleStore {
         );
       } catch (error) {
         if (!doubtful(error)) {
-          localStorage.removeItem(PAYING);
+          localStorage.removeItem(this.key(PAYING));
           throw error;
         }
         await this.doubt.verify(async () => {
@@ -189,8 +190,8 @@ export class SaleStore {
   clear(): void {
     this.order.set(null);
     this.last.set(null);
-    localStorage.removeItem(KEY);
-    localStorage.removeItem(PAYING);
+    localStorage.removeItem(this.key(KEY));
+    localStorage.removeItem(this.key(PAYING));
     this.pending.reload();
   }
 
@@ -266,7 +267,7 @@ export class SaleStore {
     const order = await firstValueFrom(this.saleService.find(id));
 
     if (order.status === 'Pending') this.show(order);
-    else if (order.status === 'Approved' && Number(localStorage.getItem(PAYING)) === id)
+    else if (order.status === 'Approved' && Number(localStorage.getItem(this.key(PAYING))) === id)
       this.finish(order);
     else this.clear();
 
@@ -285,18 +286,26 @@ export class SaleStore {
       const mine = order.companyId === companyId && order.userId === userId;
 
       if (mine && order.status === 'Pending') this.show(order);
-      else if (mine && order.status === 'Approved' && Number(localStorage.getItem(PAYING)) === id)
+      else if (
+        mine &&
+        order.status === 'Approved' &&
+        Number(localStorage.getItem(this.key(PAYING))) === id
+      )
         this.finish(order);
-      else localStorage.removeItem(KEY);
+      else localStorage.removeItem(this.key(KEY));
     } catch (error) {
-      if (error instanceof ApiError && error.status === 404) localStorage.removeItem(KEY);
+      if (error instanceof ApiError && error.status === 404) localStorage.removeItem(this.key(KEY));
       else throw error;
     }
   }
 
+  private key(name: string): string {
+    return `${name}.${this.session.current.userId}`;
+  }
+
   private show(order: Order): void {
     this.order.set(order);
-    localStorage.setItem(KEY, String(order.id));
+    localStorage.setItem(this.key(KEY), String(order.id));
   }
 
   private enqueue(action: Check, checking = false): Promise<boolean> {

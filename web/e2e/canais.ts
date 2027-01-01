@@ -51,18 +51,18 @@ export class Outside {
   private headers = () => ({ 'X-Api-Key': this.channel.key });
 
   send(order: object) {
-    return this.request.post('/gerencial/api/integracao/v1/pedidos', {
+    return this.request.post('/api/integracao/v1/pedidos', {
       headers: this.headers(),
       data: order,
     });
   }
 
   get(path: string) {
-    return this.request.get(`/gerencial/api/integracao/v1/${path}`, { headers: this.headers() });
+    return this.request.get(`/api/integracao/v1/${path}`, { headers: this.headers() });
   }
 
   cancel(number: string) {
-    return this.request.post(`/gerencial/api/integracao/v1/pedidos/${number}/cancelar`, {
+    return this.request.post(`/api/integracao/v1/pedidos/${number}/cancelar`, {
       headers: this.headers(),
       data: { reason: 'Cliente desistiu' },
     });
@@ -85,7 +85,7 @@ export class Outside {
 
   /** Um aviso do WooCommerce, assinado como ele assina: sobre os bytes do corpo. */
   webhook(topic: string, body: string, signature = sign(body)) {
-    return this.request.post(`/gerencial/api/integracao/woocommerce/${this.channel.publicId}`, {
+    return this.request.post(`/api/integracao/woocommerce/${this.channel.publicId}`, {
       headers: {
         'Content-Type': 'application/json',
         'X-WC-Webhook-Topic': topic,

@@ -7,11 +7,9 @@ import { managementModule } from '../modules/management/module';
 import { registryModule } from '../modules/registry/module';
 import { salesModule } from '../modules/sales/module';
 import { stockModule } from '../modules/stock/module';
-import { pdvModule } from './pdv-module';
 
 /** Módulos instalados, na ordem em que aparecem. Para tirar um do sistema, basta removê-lo daqui. */
 export const MODULES: AppModule[] = [
-  pdvModule,
   salesModule,
   catalogModule,
   stockModule,

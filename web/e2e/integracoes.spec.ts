@@ -1,5 +1,5 @@
 // A entrada de pedidos de fora, direto nas rotas: os serviços sobre um PostgreSQL de verdade.
-import { Erp, Store, expect, test } from './base';
+import { PDV, Erp, Store, expect, test } from './base';
 import { Outside, channel, order, sign, wooOrder } from './canais';
 
 const sales = async (erp: Erp, store: Store) =>
@@ -53,7 +53,7 @@ test('venda do PDV e pedido do canal disputando o mesmo saldo', async ({ request
   const site = new Outside(request, await channel(erp, store));
   const numbers = Array.from({ length: 6 }, (_, i) => `${300 + i}`);
   const counter = async () => {
-    const created = await request.post('/pdv/api/order', {
+    const created = await request.post(`${PDV}/api/order`, {
       data: {
         companyId: store.companyId,
         userId: store.userId,
@@ -62,7 +62,7 @@ test('venda do PDV e pedido do canal disputando o mesmo saldo', async ({ request
     });
     if (!created.ok()) return 0;
     const { id, amount } = await created.json();
-    const paid = await request.post(`/pdv/api/order/${id}/checkout`, {
+    const paid = await request.post(`${PDV}/api/order/${id}/checkout`, {
       data: { payments: [{ method: 'Cash', amount }] },
     });
     return paid.ok() ? 1 : 0;
@@ -93,7 +93,7 @@ test('a chave: sem ela, errada, trocada ou de canal desligado não entra', async
   await site.send(order('1', item.barcode));
   await site.processed('1');
 
-  expect((await request.get('/gerencial/api/integracao/v1/produtos')).status()).toBe(401);
+  expect((await request.get('/api/integracao/v1/produtos')).status()).toBe(401);
   const forged = new Outside(request, { ...first, key: `${first.key}x` });
   expect((await forged.get('produtos')).status()).toBe(401);
   expect((await forged.send(order('2', item.barcode))).status()).toBe(401);
@@ -119,7 +119,7 @@ test('a chave: sem ela, errada, trocada ou de canal desligado não entra', async
   expect((await renewed.send(order('3', item.barcode))).status()).toBe(401);
 
   // A lista de canais não devolve chave nem segredo.
-  const list = await (await request.get('/gerencial/api/saleschannel')).text();
+  const list = await (await request.get('/api/saleschannel')).text();
   expect(list).not.toContain(rotated.apiKey);
   expect(list).not.toContain('segredo-de-teste');
 });
@@ -153,7 +153,7 @@ test('a consulta de produtos devolve só o que mudou, também o desbloqueado e o
   expect(await changed(mark)).toMatchObject({ blocked: false });
 
   const later = new Date().toISOString();
-  expect((await request.delete(`/gerencial/api/product/${item.id}`)).ok()).toBeTruthy();
+  expect((await request.delete(`/api/product/${item.id}`)).ok()).toBeTruthy();
   expect(await changed(later)).toMatchObject({ deleted: true });
 });
 
@@ -164,7 +164,7 @@ test('WooCommerce: teste de ativação, assinatura e pedido com aspas e acentos'
   const store = await erp.store();
   const item = await erp.product(store, 'Cafe', { price: 10, stock: 10 });
   const site = new Outside(request, await channel(erp, store));
-  const url = `/gerencial/api/integracao/woocommerce/${site.channel.publicId}`;
+  const url = `/api/integracao/woocommerce/${site.channel.publicId}`;
 
   const ping = await request.post(url, { form: { webhook_id: '12' } });
   expect(ping.status()).toBe(200);
@@ -327,15 +327,15 @@ test('corpo grande demais e JSON quebrado são recusados; o PDV não tem a entra
   const site = new Outside(request, await channel(erp, store));
   const huge = { ...order('1', '789'), reference: 'x'.repeat(300 * 1024) };
   expect((await site.send(huge)).status()).toBe(413);
-  const broken = await request.post('/gerencial/api/integracao/v1/pedidos', {
+  const broken = await request.post('/api/integracao/v1/pedidos', {
     headers: { 'X-Api-Key': site.channel.key, 'Content-Type': 'application/json' },
     data: '{"number":',
   });
   expect(broken.status()).toBe(400);
 
   for (const path of ['integracao/v1/produtos', 'saleschannel', 'inboundorder'])
-    expect((await request.get(`/pdv/api/${path}`)).status(), path).toBe(404);
-  const hook = await request.post(`/pdv/api/integracao/woocommerce/${site.channel.publicId}`, {
+    expect((await request.get(`${PDV}/api/${path}`)).status(), path).toBe(404);
+  const hook = await request.post(`${PDV}/api/integracao/woocommerce/${site.channel.publicId}`, {
     data: '{}',
   });
   expect(hook.status()).toBeGreaterThanOrEqual(404);

@@ -1,4 +1,4 @@
-// npm start: as telas do Gerencial (4200) e do PDV (4201), as duas abertas em http://localhost:4200.
+// npm start: a tela do Gerencial em http://localhost:4200 e a do PDV em http://localhost:4201.
 // Portas diferentes: WEB_PORT, PDV_WEB_PORT, GERENCIAL_API_PORT e PDV_API_PORT.
 import { spawn } from 'node:child_process';
 

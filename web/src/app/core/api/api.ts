@@ -142,7 +142,7 @@ export class Api {
   }
 
   private send<T>(method: Method, url: string, body?: unknown, query?: object): Observable<T> {
-    // Sem a barra do começo, o endereço vale a partir do <base href>: /pdv/api ou /gerencial/api.
+    // Sem a barra do começo, o endereço vale a partir do <base href> da tela.
     const limit =
       body instanceof FormData
         ? this.timeouts.upload

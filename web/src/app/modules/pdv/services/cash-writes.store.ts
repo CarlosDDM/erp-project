@@ -22,6 +22,7 @@ interface Movement {
   waiting: boolean;
 }
 
+/** Por operador: quem entra depois não vê nem apaga o que o outro ainda precisa conferir. */
 const KEY = 'erp.caixa.movimento';
 
 const WORDS = {
@@ -47,7 +48,7 @@ export class CashWrites {
   readonly unconfirmed = this.doubt.unconfirmed.asReadonly();
 
   constructor() {
-    const movement = stored();
+    const movement = this.stored();
     if (movement?.waiting) this.doubt.unconfirmed.set(() => this.checkMovement(movement));
   }
 
@@ -100,7 +101,7 @@ export class CashWrites {
       if (session?.id !== sessionId) throw notSaved('Esse caixa não está mais aberto.');
 
       // Uma tentativa anterior igual pode ter entrado atrasada: nesse caso não vai de novo.
-      const earlier = stored();
+      const earlier = this.stored();
       const again =
         earlier?.kind === kind &&
         earlier.sessionId === sessionId &&
@@ -109,7 +110,7 @@ export class CashWrites {
           ? earlier
           : null;
       if (again && entered(session, again)) {
-        forget();
+        this.forget();
         this.toasts.ok(`${WORDS[kind].that} já tinha sido ${WORDS[kind].end}.`);
         return;
       }
@@ -122,7 +123,7 @@ export class CashWrites {
         known: again?.known ?? session.movements.map((m) => m.id),
         waiting: true,
       };
-      remember(movement);
+      this.remember(movement);
       const body = {
         userId: this.session.current.userId,
         amount,
@@ -137,7 +138,7 @@ export class CashWrites {
         this.registered(kind);
       } catch (error) {
         if (!doubtful(error)) {
-          forget();
+          this.forget();
           throw error;
         }
         await this.doubt.verify(() => this.checkMovement(movement, error));
@@ -153,7 +154,7 @@ export class CashWrites {
   private async checkMovement(movement: Movement, failure?: ApiError): Promise<void> {
     const session = await this.current();
     if (session?.id !== movement.sessionId) {
-      forget();
+      this.forget();
       throw notSaved(
         'O caixa desse lançamento não está mais aberto. Confira no Gerencial se ele entrou.',
       );
@@ -161,15 +162,31 @@ export class CashWrites {
     if (entered(session, movement)) return this.registered(movement.kind);
 
     // Fica anotado, sem travar: se a gravação chegar atrasada, a próxima tentativa percebe.
-    remember({ ...movement, waiting: false });
+    this.remember({ ...movement, waiting: false });
     const words = WORDS[movement.kind];
     throw failure?.status === 409
       ? failure
       : notSaved(`${words.the} não foi ${words.end}: ${TIMED_OUT}. Registre de novo.`);
   }
 
+  private key(): string {
+    return `${KEY}.${this.session.current.userId}`;
+  }
+
+  private stored(): Movement | null {
+    return JSON.parse(localStorage.getItem(this.key()) ?? 'null');
+  }
+
+  private remember(movement: Movement): void {
+    localStorage.setItem(this.key(), JSON.stringify(movement));
+  }
+
+  private forget(): void {
+    localStorage.removeItem(this.key());
+  }
+
   private registered(kind: MovementKind): void {
-    forget();
+    this.forget();
     this.toasts.ok(kind === 'supply' ? 'Suprimento registrado.' : 'Sangria registrada.');
   }
 
@@ -209,7 +226,3 @@ const entered = (session: CashSession, movement: Movement): boolean =>
       m.amount === movement.amount &&
       m.reason === movement.reason,
   );
-
-const stored = (): Movement | null => JSON.parse(localStorage.getItem(KEY) ?? 'null');
-const remember = (movement: Movement): void => localStorage.setItem(KEY, JSON.stringify(movement));
-const forget = (): void => localStorage.removeItem(KEY);
