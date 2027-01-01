@@ -13,4 +13,5 @@ export const salesModule: AppModule = {
     { path: 'caixas', label: 'Caixas', icon: 'register' },
   ],
   load: () => import('./sales.routes'),
+  status: () => import('./module-status.service'),
 };

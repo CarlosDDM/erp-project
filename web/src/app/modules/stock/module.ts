@@ -14,4 +14,5 @@ export const stockModule: AppModule = {
     { path: 'fornecedores', label: 'Fornecedores', icon: 'supplier' },
   ],
   load: () => import('./stock.routes'),
+  status: () => import('./module-status.service'),
 };

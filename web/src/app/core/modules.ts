@@ -1,4 +1,5 @@
 import type { Routes } from '@angular/router';
+import type { Observable } from 'rxjs';
 import type { IconName } from './icon-name';
 
 export type ModuleId = 'pdv' | 'sales' | 'catalog' | 'stock' | 'management' | 'registry';
@@ -20,4 +21,14 @@ export interface AppModule {
   /** O módulo desenha o próprio cabeçalho e ocupa a tela toda. */
   ownLayout?: boolean;
   load: () => Promise<{ default: Routes }>;
+  /** Consulta o número da tela inicial. Só roda para quem pode abrir o módulo, e pode usar inject(). */
+  status: () => Promise<{ default: () => Observable<ModuleStatus> }>;
+}
+
+/** Um número que resume o módulo na tela inicial. */
+export interface ModuleStatus {
+  value: string;
+  label: string;
+  /** Pede atenção: aparece em vermelho. */
+  alert?: boolean;
 }

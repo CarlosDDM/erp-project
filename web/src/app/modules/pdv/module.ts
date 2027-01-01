@@ -10,4 +10,5 @@ export const pdvModule: AppModule = {
   links: [],
   ownLayout: true,
   load: () => import('./pdv.routes'),
+  status: () => import('./module-status.service'),
 };

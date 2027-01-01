@@ -4,13 +4,12 @@ import type { Schema } from '../../../core/api/api';
 import { FORMATS } from '../../../core/format';
 import { load } from '../../../core/load';
 import { UI } from '../../../ui';
-import { Stat } from '../../../ui/stat';
 import { ReportFilter, SALES_GROUPS, SalesGroup, salesQuery } from './report-filter';
 import { ReportsService } from './reports.service';
 
 @Component({
   selector: 'app-abc-report',
-  imports: [UI, FORMATS, FormsModule, Stat],
+  imports: [UI, FORMATS, FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ui-panel
     ><ui-filters
@@ -31,13 +30,15 @@ import { ReportsService } from './reports.service';
     <ui-load [of]="report">
       @if (report.data(); as r) {
         @if (r.rows.length) {
-          <div class="stats">
+          <div class="curve">
             @for (c of r.classes; track c.class) {
-              <ui-stat
-                [label]="'Classe ' + c.class"
-                [value]="c.items + (c.items === 1 ? ' item' : ' itens')"
-                [note]="(c.percent ?? 0 | pct) + ' do total'"
-              />
+              @if (c.items) {
+                <div [class]="'k' + c.class" [style.flex-grow]="c.percent || 1">
+                  <strong>{{ c.class }}</strong><span
+                    >{{ c.items }} {{ c.items === 1 ? 'item' : 'itens' }}</span
+                  ><span>{{ c.percent | pct }} do total</span>
+                </div>
+              }
             }
           </div>
           <div class="scroll">
@@ -65,7 +66,9 @@ import { ReportsService } from './reports.service';
                     <td class="num">{{ l.percent | pct }}</td>
                     <td class="num">{{ l.accumulatedPercent | pct }}</td>
                     <td>
-                      <b class="class" [class.a]="l.class === 'A'">{{ l.class ?? 'Sem custo' }}</b>
+                      <b [class]="'class' + (l.class ? ' k' + l.class : '')">{{
+                        l.class ?? 'Sem custo'
+                      }}</b>
                     </td>
                   </tr>
                 }
@@ -77,8 +80,51 @@ import { ReportsService } from './reports.service';
         }
       }</ui-load
   ></ui-panel>`,
-  styles:
-    '.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 24px; margin-bottom: 24px; } .class { display: inline-block; min-width: 30px; padding: 1px 8px; text-align: center; } .a { background: var(--tag); }',
+  styles: `
+    .curve {
+      display: flex;
+      gap: 3px;
+      margin-bottom: 24px;
+    }
+    .curve div {
+      display: grid;
+      flex-basis: 110px;
+      padding: 12px 14px;
+      line-height: 1.3;
+    }
+    .curve strong {
+      font: 700 44px/1 var(--display);
+    }
+    .kA {
+      background: var(--tag);
+    }
+    .kB {
+      background: #c9d3ff;
+    }
+    .kC {
+      background: var(--shelf);
+    }
+    .class {
+      display: inline-block;
+      min-width: 30px;
+      padding: 1px 8px;
+      text-align: center;
+    }
+    @media (max-width: 600px) {
+      .curve {
+        flex-direction: column;
+      }
+      .curve div {
+        grid-template-columns: 44px 1fr auto;
+        align-items: center;
+        flex-basis: auto;
+        padding-block: 8px;
+      }
+      .curve strong {
+        font-size: 30px;
+      }
+    }
+  `,
 })
 export class AbcReport {
   readonly filter = input.required<ReportFilter>();

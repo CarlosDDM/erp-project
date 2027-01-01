@@ -13,4 +13,5 @@ export const registryModule: AppModule = {
     { path: 'perfis', label: 'Perfis', icon: 'role' },
   ],
   load: () => import('./registry.routes'),
+  status: () => import('./module-status.service'),
 };

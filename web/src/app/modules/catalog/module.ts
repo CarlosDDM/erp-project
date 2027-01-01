@@ -12,4 +12,5 @@ export const catalogModule: AppModule = {
     { path: 'categorias', label: 'Categorias', icon: 'category' },
   ],
   load: () => import('./catalog.routes'),
+  status: () => import('./module-status.service'),
 };

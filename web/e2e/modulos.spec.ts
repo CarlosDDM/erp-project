@@ -68,14 +68,14 @@ test('categorias, produto, compra e preço recomendado', async ({ page, erp }) =
   await page.getByRole('button', { name: 'Salvar markup' }).click();
   await expect(
     page.getByRole('row', {
-      name: new RegExp(`Refrigerantes ${c} Categoria – 30,0% herda de Mercearia ${c}`),
+      name: new RegExp(`Refrigerantes ${c} Categoria 30,0% herda de Mercearia ${c} R\\$ 13,00`),
     }),
   ).toBeVisible();
   await page.getByRole('button', { name: `Mudar markup de Refrigerantes ${c}` }).click();
   await page.getByTestId('markup').fill('50');
   await page.getByRole('button', { name: 'Salvar markup' }).click();
   await expect(
-    page.getByRole('row', { name: new RegExp(`Refrigerantes ${c} Categoria 50,0% 50,0%`) }),
+    page.getByRole('row', { name: new RegExp(`Refrigerantes ${c} Categoria 50,0% R\\$ 15,00`) }),
   ).toBeVisible();
 
   // Renomear no Catálogo não pode apagar o markup.
@@ -115,7 +115,7 @@ test('edita e exclui um produto', async ({ page, erp }) => {
   await page.getByRole('button', { name: `Mudar preço de ${item.name} forte` }).click();
   await page.getByTestId('markup').fill('12,5');
   await page.getByRole('button', { name: 'Salvar markup' }).click();
-  await expect(page.getByRole('row', { name: /12,5% Produto R\$ 11,25/ })).toBeVisible();
+  await expect(page.getByRole('row', { name: /R\$ 11,25.*markup 12,5% do produto/ })).toBeVisible();
   await page.goto(`/catalogo/produtos/${item.id}`);
   await expect(page.getByRole('heading', { name: `${item.name} forte` })).toBeVisible();
   await page.getByRole('button', { name: 'Excluir produto' }).click();

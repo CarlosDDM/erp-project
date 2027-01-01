@@ -14,4 +14,5 @@ export const managementModule: AppModule = {
     { path: 'relatorios', label: 'Relatórios', icon: 'report' },
   ],
   load: () => import('./management.routes'),
+  status: () => import('./module-status.service'),
 };
