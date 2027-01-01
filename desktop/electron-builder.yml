@@ -1,0 +1,34 @@
+# Instalador para Windows, por usuário, sem assinatura digital e sem atualização automática.
+appId: erp.pdv
+productName: ERP PDV
+directories:
+  output: dist
+  buildResources: build
+files:
+  - src/**/*
+  - package.json
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: x64
+nsis:
+  oneClick: true
+  perMachine: false
+  language: '1046'
+  installerLanguages: pt_BR
+  shortcutName: ERP PDV
+  uninstallDisplayName: ERP PDV
+  include: build/installer.nsh
+  artifactName: Instalar-ERP-PDV-${version}.${ext}
+electronLanguages:
+  - pt-BR
+  - en-US
+# Recursos do Electron que o programa não usa, desligados no executável.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+  enableEmbeddedAsarIntegrityValidation: true
+  grantFileProtocolExtraPrivileges: false

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Configurações do PDV</title>
+    <link rel="stylesheet" href="local.css" />
+  </head>
+  <body>
+    <main>
+      <h1 id="titulo">Configurações do PDV</h1>
+      <p id="boas-vindas" hidden>Para começar, diga onde está o PDV da loja.</p>
+      <form id="formulario" novalidate>
+        <label for="endereco">Endereço do PDV</label>
+        <input
+          id="endereco"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="http://servidor:8081"
+        />
+        <small>É o mesmo que se digita no navegador do caixa.</small>
+        <small id="aviso-troca" hidden>
+          Antes de trocar o endereço, termine a venda em andamento: ela fica guardada neste
+          computador só para o endereço atual.
+        </small>
+
+        <label for="impressora">Impressora do cupom</label>
+        <select id="impressora"></select>
+
+        <label for="largura">Largura da bobina</label>
+        <select id="largura">
+          <option value="80">80 mm</option>
+          <option value="58">58 mm</option>
+        </select>
+
+        <label class="check"
+          ><input id="telaCheia" type="checkbox" /> Abrir em tela cheia (F11 sai e volta)</label
+        >
+        <label class="check"
+          ><input id="abrirComWindows" type="checkbox" /> Abrir junto com o Windows</label
+        >
+
+        <p id="erro" role="alert" hidden></p>
+        <div class="acoes">
+          <button id="cancelar" type="button" class="segundo" hidden>Cancelar</button>
+          <button id="salvar" type="submit">Salvar</button>
+        </div>
+      </form>
+      <small id="versao"></small>
+    </main>
+    <script src="configuracao.js"></script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "erp-pdv-desktop",
+  "productName": "ERP PDV",
+  "version": "1.0.0",
+  "description": "Programa de caixa do ERP para Windows",
+  "author": "ERP",
+  "private": true,
+  "main": "src/main.js",
+  "packageManager": "npm@11.19.0",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/config.test.mjs && playwright test",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  }
+}

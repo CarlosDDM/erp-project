@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PDV sem conexão</title>
+    <link rel="stylesheet" href="local.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Não foi possível abrir o PDV</h1>
+      <p id="motivo" role="alert"></p>
+      <p>Endereço: <b id="endereco"></b></p>
+      <p>
+        Sem o servidor não dá para vender. O programa tenta de novo sozinho a cada poucos segundos.
+      </p>
+      <div class="acoes">
+        <button id="configurar" type="button" class="segundo">Configurações</button>
+        <button id="tentar" type="button">Tentar de novo</button>
+      </div>
+    </main>
+    <script src="fora-do-ar.js"></script>
+  </body>
+</html>

@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # Saída do passo a passo de docs/iis.md
 publicar/
+
+# Programa instalável do PDV (desktop/)
+desktop/dist/

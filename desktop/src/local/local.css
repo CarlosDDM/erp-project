@@ -1,0 +1,121 @@
+:root {
+  --bg: #f3f5f7;
+  --surface: #fff;
+  --line: #dfe3e8;
+  --control: #8f98a6;
+  --ink: #1b2130;
+  --soft: #566072;
+  --action: #1f3fb0;
+  --red: #b3192f;
+  --red-tint: #fbe9eb;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  display: grid;
+  min-height: 100vh;
+  margin: 0;
+  padding: 16px;
+  place-items: center;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    15px/1.45 'Segoe UI',
+    Arial,
+    sans-serif;
+}
+main {
+  display: grid;
+  width: min(480px, 100%);
+  gap: 12px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+h1 {
+  margin: 0;
+  font-size: 22px;
+}
+p {
+  margin: 0;
+}
+small {
+  color: var(--soft);
+}
+[hidden] {
+  display: none !important;
+}
+form {
+  display: grid;
+  gap: 6px;
+}
+label {
+  margin-top: 8px;
+  font-weight: 600;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-weight: 400;
+}
+input:not([type='checkbox']),
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--control);
+  border-radius: 6px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+}
+button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--action);
+  border-radius: 6px;
+  background: var(--action);
+  color: #fff;
+  font:
+    600 15px 'Segoe UI',
+    Arial,
+    sans-serif;
+  cursor: pointer;
+}
+button.segundo {
+  background: var(--surface);
+  color: var(--action);
+}
+button:disabled {
+  opacity: 0.6;
+}
+:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+}
+.acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+#erro {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--red-tint);
+  color: var(--red);
+}
+#motivo:not(:empty) {
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--red-tint);
+  color: var(--red);
+}
