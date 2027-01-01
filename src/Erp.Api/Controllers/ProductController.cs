@@ -128,7 +128,8 @@ public sealed class ProductController : Controller
             CompanyId = request.CompanyId,
             Search = request.Search,
             CategoryId = request.CategoryId,
-            Blocked = request.Blocked
+            Blocked = request.Blocked,
+            WithoutPrice = request.WithoutPrice
         };
 
         var validationResult = await _findAllValidator.ValidateAsync(query, ct);

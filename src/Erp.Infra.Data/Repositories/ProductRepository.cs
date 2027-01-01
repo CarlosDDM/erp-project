@@ -38,7 +38,8 @@ public sealed class ProductRepository : IProductRepository
     }
 
     public async Task<PagedResult<Product>> SearchAsync(int pageNumber, int pageSize, Company? company, string? search,
-        IReadOnlyCollection<int>? categoryIds, ProductBlockType? blocked = null, CancellationToken ct = default)
+        IReadOnlyCollection<int>? categoryIds, ProductBlockType? blocked = null, bool withoutPrice = false,
+        CancellationToken ct = default)
     {
         var products = company is null ? ProductsWithNetworkPrice() : ProductsWithCompanyPrice(company);
 
@@ -47,6 +48,14 @@ public sealed class ProductRepository : IProductRepository
 
         if (blocked is not null)
             products = products.Where(x => x.Blocks.Any(b => b.Type == blocked));
+
+        if (withoutPrice)
+        {
+            // O mesmo alcance do preço vigente: o da rede, o da loja e o da matriz dela.
+            int? companyId = company?.Id, parentId = company?.ParentCompanyId;
+            products = products.Where(x => !_context.SellingPrices.Any(p => p.ProductId == x.Id
+                && (p.CompanyId == null || p.CompanyId == companyId || (parentId != null && p.CompanyId == parentId))));
+        }
 
         if (!string.IsNullOrWhiteSpace(search))
         {

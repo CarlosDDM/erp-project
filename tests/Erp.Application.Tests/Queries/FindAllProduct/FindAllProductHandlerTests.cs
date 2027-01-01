@@ -59,14 +59,14 @@ public sealed class FindAllProductHandlerTests
     public async Task Handle_ComBuscaECategoria_DeveIncluirOsNiveisAbaixo()
     {
         _categoryRepository.ListAllAsync(Arg.Any<CancellationToken>()).Returns(Pricing.PricingTests.Arvore());
-        _repository.SearchAsync(default, default, default, default, default, default, default)
+        _repository.SearchAsync(default, default, default, default, default, default, default, default)
             .ReturnsForAnyArgs(CriarPagedResultValido([ProductFactory.CriarProductValido()]));
 
         var result = await _handler.Handle(CriarQueryValida() with { Search = "cola", CategoryId = 2 }, CancellationToken.None);
 
         Assert.Single(result.Value!.Items);
         await _repository.Received(1).SearchAsync(1, 10, null, "cola",
-            Arg.Is<IReadOnlyCollection<int>>(ids => ids.Order().SequenceEqual(new[] { 2, 3 })), null, Arg.Any<CancellationToken>());
+            Arg.Is<IReadOnlyCollection<int>>(ids => ids.Order().SequenceEqual(new[] { 2, 3 })), null, false, Arg.Any<CancellationToken>());
     }
 
     [Fact]
@@ -77,13 +77,13 @@ public sealed class FindAllProductHandlerTests
         var blocks = (List<ProductBlock>)typeof(Product)
             .GetField("_blocks", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(product)!;
         blocks.Add(block);
-        _repository.SearchAsync(default, default, default, default, default, default, default)
+        _repository.SearchAsync(default, default, default, default, default, default, default, default)
             .ReturnsForAnyArgs(CriarPagedResultValido([product]));
 
         var result = await _handler.Handle(CriarQueryValida() with { Blocked = ProductBlockType.Sale }, CancellationToken.None);
 
         Assert.Equal(new ProductBlockResponse(ProductBlockType.Sale, 2, "Lote"), Assert.Single(result.Value!.Items.Single().Blocks));
-        await _repository.Received(1).SearchAsync(1, 10, null, null, null, ProductBlockType.Sale, Arg.Any<CancellationToken>());
+        await _repository.Received(1).SearchAsync(1, 10, null, null, null, ProductBlockType.Sale, false, Arg.Any<CancellationToken>());
     }
 
     [Fact]

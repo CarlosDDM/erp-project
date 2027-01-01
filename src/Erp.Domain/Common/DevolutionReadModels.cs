@@ -13,7 +13,8 @@ public sealed record DevolutionSummary(
     string? Reason,
     decimal RefundTotal,
     DateTime CreatedAt,
-    DateTime? UpdatedAt);
+    DateTime? UpdatedAt,
+    bool HasPendingItems = false);
 
 public sealed record DevolutionItemDetail(
     int Id,

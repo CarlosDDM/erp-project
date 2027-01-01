@@ -27,7 +27,7 @@ public sealed class FindAllDevolutionHandler
         // O Npgsql só aceita DateTime em UTC para timestamptz.
         var result = await _repository.ListAllAsync(
             query.Page, query.PageSize, query.OrderId, query.CompanyId,
-            query.From?.UtcDateTime, query.To?.UtcDateTime, ct);
+            query.From?.UtcDateTime, query.To?.UtcDateTime, query.OnlyPending, ct);
 
         var items = result.Items.Select(DevolutionSummaryResponse.From).ToList();
 

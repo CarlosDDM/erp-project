@@ -1526,6 +1526,13 @@
             }
           },
           {
+            "name": "OnlyPending",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "Page",
             "in": "query",
             "schema": {
@@ -2841,6 +2848,14 @@
             "description": "Só os produtos com este bloqueio em alguma loja.",
             "schema": {
               "$ref": "#/components/schemas/ProductBlockType"
+            }
+          },
+          {
+            "name": "WithoutPrice",
+            "in": "query",
+            "description": "Só os produtos sem preço de venda na loja.",
+            "schema": {
+              "type": "boolean"
             }
           },
           {
@@ -8030,7 +8045,8 @@
           "reason",
           "refundTotal",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "hasPendingItems"
         ],
         "type": "object",
         "properties": {
@@ -8076,6 +8092,9 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "hasPendingItems": {
+            "type": "boolean"
           }
         }
       },

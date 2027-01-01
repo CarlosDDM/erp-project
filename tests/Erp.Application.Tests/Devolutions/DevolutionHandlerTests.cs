@@ -347,13 +347,15 @@ public sealed class DevolutionHandlerTests
     public async Task Listar_ComFiltros_DeveConverterDatasParaUtc()
     {
         var from = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.FromHours(-3));
-        _devolutions.ListAllAsync(2, 10, 5, 1, from.UtcDateTime, null, Arg.Any<CancellationToken>())
-            .Returns(new PagedResult<DevolutionSummary>([Detalhe().Devolution], 2, 10, 11));
+        _devolutions.ListAllAsync(2, 10, 5, 1, from.UtcDateTime, null, true, Arg.Any<CancellationToken>())
+            .Returns(new PagedResult<DevolutionSummary>([Detalhe().Devolution with { HasPendingItems = true }], 2, 10, 11));
 
         var result = await new FindAllDevolutionHandler(_devolutions, OrderScenario.Logger<FindAllDevolutionHandler>())
-            .Handle(new FindAllDevolutionQuery { Page = 2, PageSize = 10, OrderId = 5, CompanyId = 1, From = from },
+            .Handle(new FindAllDevolutionQuery { Page = 2, PageSize = 10, OrderId = 5, CompanyId = 1, From = from, OnlyPending = true },
                 CancellationToken.None);
 
-        Assert.Equal(9, Assert.Single(result.Value!.Items).Id);
+        var item = Assert.Single(result.Value!.Items);
+        Assert.Equal(9, item.Id);
+        Assert.True(item.HasPendingItems);
     }
 }

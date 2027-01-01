@@ -17,5 +17,6 @@ public interface IDevolutionRepository
 
     /// <summary>Da mais recente para a mais antiga; as datas devem estar em UTC.</summary>
     Task<PagedResult<DevolutionSummary>> ListAllAsync(int pageNumber, int pageSize, int? orderId = null,
-        int? companyId = null, DateTime? from = null, DateTime? to = null, CancellationToken ct = default);
+        int? companyId = null, DateTime? from = null, DateTime? to = null, bool onlyPending = false,
+        CancellationToken ct = default);
 }

@@ -56,7 +56,8 @@ public sealed class DevolutionRepository : IDevolutionRepository
     }
 
     public async Task<PagedResult<DevolutionSummary>> ListAllAsync(int pageNumber, int pageSize, int? orderId = null,
-        int? companyId = null, DateTime? from = null, DateTime? to = null, CancellationToken ct = default)
+        int? companyId = null, DateTime? from = null, DateTime? to = null, bool onlyPending = false,
+        CancellationToken ct = default)
     {
         var devolutions = _context.Devolutions.AsNoTracking();
 
@@ -72,6 +73,9 @@ public sealed class DevolutionRepository : IDevolutionRepository
         if (to is not null)
             devolutions = devolutions.Where(d => d.CreatedAt <= to);
 
+        if (onlyPending)
+            devolutions = devolutions.Where(d => d.DevolutionItems.Any(i => i.Status == DevolutionItemStatus.Pending));
+
         return await PaginationHelper.CreatePaginationResponseAsync(Summaries(devolutions), pageNumber, pageSize, ct);
     }
 
@@ -85,5 +89,7 @@ public sealed class DevolutionRepository : IDevolutionRepository
             _context.Set<DevolutionItem>()
                 .Where(i => i.DevolutionId == devolution.Id && i.Status == DevolutionItemStatus.Approved)
                 .Sum(i => i.RefundAmount),
-            devolution.CreatedAt, devolution.UpdatedAt);
+            devolution.CreatedAt, devolution.UpdatedAt,
+            _context.Set<DevolutionItem>()
+                .Any(i => i.DevolutionId == devolution.Id && i.Status == DevolutionItemStatus.Pending));
 }

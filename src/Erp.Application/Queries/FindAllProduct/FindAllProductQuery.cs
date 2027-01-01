@@ -18,4 +18,7 @@ public sealed record FindAllProductQuery() : PagedRequest, IRequest<Result<Pagin
 
     /// <summary>Só os produtos com este bloqueio em alguma loja.</summary>
     public ProductBlockType? Blocked { get; init; }
+
+    /// <summary>Só os produtos sem preço de venda na loja.</summary>
+    public bool WithoutPrice { get; init; }
 }

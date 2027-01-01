@@ -27,4 +27,5 @@ public sealed record FindAllDevolutionRequest : PagedRequest
     public int? CompanyId { get; init; }
     public DateTimeOffset? From { get; init; }
     public DateTimeOffset? To { get; init; }
+    public bool OnlyPending { get; init; }
 }

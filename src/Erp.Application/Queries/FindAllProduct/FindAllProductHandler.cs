@@ -58,10 +58,10 @@ public sealed class FindAllProductHandler : IRequestHandler<FindAllProductQuery,
             categoryIds = categories.WithDescendants(categoryId);
         }
 
-        var hasFilter = categoryIds is not null || query.Blocked is not null || !string.IsNullOrWhiteSpace(query.Search);
+        var hasFilter = categoryIds is not null || query.Blocked is not null || query.WithoutPrice || !string.IsNullOrWhiteSpace(query.Search);
 
         var result = hasFilter
-            ? await _repository.SearchAsync(query.Page, query.PageSize, company, query.Search, categoryIds, query.Blocked, ct)
+            ? await _repository.SearchAsync(query.Page, query.PageSize, company, query.Search, categoryIds, query.Blocked, query.WithoutPrice, ct)
             : company is null
                 ? await _repository.ListAllAsync(query.Page, query.PageSize, ct)
                 : await _repository.ListAllAsync(query.Page, query.PageSize, company, ct);

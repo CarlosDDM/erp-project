@@ -54,9 +54,11 @@ public sealed record DevolutionSummaryResponse(
     string? Reason,
     decimal RefundTotal,
     DateTime CreatedAt,
-    DateTime? UpdatedAt)
+    DateTime? UpdatedAt,
+    bool HasPendingItems)
 {
     public static DevolutionSummaryResponse From(DevolutionSummary devolution) => new(devolution.Id, devolution.OrderId,
         devolution.CompanyId, devolution.CompanyName, devolution.UserId, devolution.UserName, devolution.Reason,
-        devolution.RefundTotal, devolution.CreatedAt, devolution.UpdatedAt);
+        devolution.RefundTotal, devolution.CreatedAt, devolution.UpdatedAt,
+        devolution.HasPendingItems);
 }

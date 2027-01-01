@@ -1271,6 +1271,7 @@ export interface paths {
                     CompanyId?: number;
                     From?: string;
                     To?: string;
+                    OnlyPending?: boolean;
                     Page?: number;
                     PageSize?: number;
                 };
@@ -2333,6 +2334,8 @@ export interface paths {
                     CategoryId?: number;
                     /** @description Só os produtos com este bloqueio em alguma loja. */
                     Blocked?: components["schemas"]["ProductBlockType"];
+                    /** @description Só os produtos sem preço de venda na loja. */
+                    WithoutPrice?: boolean;
                     Page?: number;
                     PageSize?: number;
                 };
@@ -6040,6 +6043,7 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: null | string;
+            hasPendingItems: boolean;
         };
         /** @description Formato único dos erros da API. */
         ErrorResponse: {

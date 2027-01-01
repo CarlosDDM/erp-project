@@ -56,7 +56,8 @@ public sealed class DevolutionController : ApiControllerBase
                 OrderId = request.OrderId,
                 CompanyId = request.CompanyId,
                 From = request.From,
-                To = request.To
+                To = request.To,
+                OnlyPending = request.OnlyPending
             },
             ct);
 }
