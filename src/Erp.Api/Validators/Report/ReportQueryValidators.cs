@@ -3,6 +3,7 @@ using Erp.Application.DTOs.Requests;
 using Erp.Application.Queries.Reports.AbcReport;
 using Erp.Application.Queries.Reports.InventoryReport;
 using Erp.Application.Queries.Reports.SalesReport;
+using Erp.Domain.Enums;
 
 namespace Erp.Api.Validators.Report;
 

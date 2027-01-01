@@ -5,6 +5,7 @@ using Erp.Application.DTOs.Responses;
 using Erp.Application.Queries.Reports.AbcReport;
 using Erp.Application.Queries.Reports.InventoryReport;
 using Erp.Application.Queries.Reports.SalesReport;
+using Erp.Domain.Enums;
 
 namespace Erp.Api.Controllers;
 

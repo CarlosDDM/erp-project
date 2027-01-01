@@ -8,6 +8,7 @@ using Erp.Application.Queries.Reports.SalesReport;
 using Erp.Application.Services;
 using Erp.Application.Tests.Pricing;
 using Erp.Domain.Common;
+using Erp.Domain.Enums;
 using Erp.Domain.Interfaces;
 
 namespace Erp.Application.Tests.Reports;

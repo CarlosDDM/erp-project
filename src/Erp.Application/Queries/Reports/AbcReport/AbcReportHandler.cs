@@ -3,6 +3,7 @@ using Erp.Application.DTOs.Requests;
 using Erp.Application.DTOs.Responses;
 using Erp.Application.Queries.Reports.SalesReport;
 using Erp.Domain.Common;
+using Erp.Domain.Enums;
 
 namespace Erp.Application.Queries.Reports.AbcReport;
 
