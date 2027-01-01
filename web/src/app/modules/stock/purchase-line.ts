@@ -37,6 +37,9 @@ export function lineCost(l: Omit<PurchaseItem, 'product'>): { real: number; net:
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<fieldset>
     <legend>{{ item().product.name }}</legend>
+    @if (warning()) {
+      <p class="bad strong" role="alert">{{ warning() }}</p>
+    }
     <div class="line">
       <ui-field label="Quantidade"
         ><ui-number
@@ -75,6 +78,7 @@ export function lineCost(l: Omit<PurchaseItem, 'product'>): { real: number; net:
 export class PurchaseLine {
   readonly item = input.required<PurchaseItem>();
   readonly position = input.required<number>();
+  readonly warning = input<string | null>(null);
   readonly changed = output<Partial<PurchaseItem>>();
   readonly removed = output<void>();
   protected readonly costs = costs;

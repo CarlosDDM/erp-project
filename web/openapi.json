@@ -2829,6 +2829,14 @@
             }
           },
           {
+            "name": "Blocked",
+            "in": "query",
+            "description": "Só os produtos com este bloqueio em alguma loja.",
+            "schema": {
+              "$ref": "#/components/schemas/ProductBlockType"
+            }
+          },
+          {
             "name": "Page",
             "in": "query",
             "schema": {
@@ -3298,6 +3306,102 @@
             "application/*+json": {
               "schema": {
                 "$ref": "#/components/schemas/SetProductMarkupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Product/{id}/blocks/{type}": {
+      "put": {
+        "tags": [
+          "Product"
+        ],
+        "summary": "Grava o estado completo de um tipo de bloqueio; pode ser repetido sem efeito.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ProductBlockType"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetProductBlockRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetProductBlockRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetProductBlockRequest"
               }
             }
           },
@@ -8940,6 +9044,40 @@
         },
         "description": "Markup e margem atuais usam o custo líquido. Sem custo ou sem markup definido, o preço recomendado é nulo.\r\nTargetMarkupSource: Simulation, Product, Category, Section ou Department."
       },
+      "ProductBlockResponse": {
+        "required": [
+          "type",
+          "companyId",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/ProductBlockType"
+          },
+          "companyId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "Sem loja, o bloqueio vale para todas."
+      },
+      "ProductBlockType": {
+        "enum": [
+          "Sale",
+          "StockEntry"
+        ],
+        "description": "O que o bloqueio impede. Um não implica o outro."
+      },
       "ProductResponse": {
         "required": [
           "id",
@@ -8950,7 +9088,8 @@
           "imageUrl",
           "currentPrice",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "blocks"
         ],
         "type": "object",
         "properties": {
@@ -9002,6 +9141,12 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductBlockResponse"
+            }
           },
           "categoryId": {
             "type": [
@@ -9468,6 +9613,41 @@
             "$ref": "#/components/schemas/AddressRequest"
           }
         }
+      },
+      "SetProductBlockRequest": {
+        "required": [
+          "allCompanies",
+          "companyIds",
+          "reason",
+          "userId"
+        ],
+        "type": "object",
+        "properties": {
+          "allCompanies": {
+            "type": "boolean"
+          },
+          "companyIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Estado completo de um tipo de bloqueio: AllCompanies, ou as lojas em CompanyIds, ou nenhum dos dois para liberar."
       },
       "SetProductCategoryRequest": {
         "required": [

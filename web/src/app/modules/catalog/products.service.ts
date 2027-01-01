@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Api, BodyOf, QueryOf } from '../../core/api/api';
+import { Api, BodyOf, QueryOf, Schema } from '../../core/api/api';
 
 /** Cadastro de produtos. */
 @Injectable()
@@ -24,6 +24,14 @@ export class ProductsService {
 
   setCategory(id: number, body: BodyOf<'put', '/api/Product/{id}/category'>) {
     return this.api.put('/api/Product/{id}/category', { path: { id }, body });
+  }
+
+  setBlock(
+    id: number,
+    type: Schema['ProductBlockType'],
+    body: BodyOf<'put', '/api/Product/{id}/blocks/{type}'>,
+  ) {
+    return this.api.put('/api/Product/{id}/blocks/{type}', { path: { id, type }, body });
   }
 
   remove(id: number) {

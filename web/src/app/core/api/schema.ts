@@ -2330,6 +2330,8 @@ export interface paths {
                     Search?: string;
                     /** @description Departamento, seção ou categoria, com os níveis abaixo. */
                     CategoryId?: number;
+                    /** @description Só os produtos com este bloqueio em alguma loja. */
+                    Blocked?: components["schemas"]["ProductBlockType"];
                     Page?: number;
                     PageSize?: number;
                 };
@@ -2799,6 +2801,87 @@ export interface paths {
                     "application/json": components["schemas"]["SetProductMarkupRequest"];
                     "text/json": components["schemas"]["SetProductMarkupRequest"];
                     "application/*+json": components["schemas"]["SetProductMarkupRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Product/{id}/blocks/{type}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Grava o estado completo de um tipo de bloqueio; pode ser repetido sem efeito. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                    type: components["schemas"]["ProductBlockType"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SetProductBlockRequest"];
+                    "text/json": components["schemas"]["SetProductBlockRequest"];
+                    "application/*+json": components["schemas"]["SetProductBlockRequest"];
                 };
             };
             responses: {
@@ -6277,6 +6360,18 @@ export interface components {
             /** Format: double */
             recommendedMarginPercent: null | number;
         };
+        /** @description Sem loja, o bloqueio vale para todas. */
+        ProductBlockResponse: {
+            type: components["schemas"]["ProductBlockType"];
+            /** Format: int32 */
+            companyId: null | number;
+            reason: null | string;
+        };
+        /**
+         * @description O que o bloqueio impede. Um não implica o outro.
+         * @enum {unknown}
+         */
+        ProductBlockType: "Sale" | "StockEntry";
         ProductResponse: {
             /** Format: int32 */
             id: number;
@@ -6290,6 +6385,7 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: null | string;
+            blocks: components["schemas"]["ProductBlockResponse"][];
             /** Format: int32 */
             categoryId?: null | number;
         };
@@ -6447,6 +6543,14 @@ export interface components {
             stateRegistration: null | string;
             taxRegime: components["schemas"]["TaxRegime"];
             address: components["schemas"]["AddressRequest"];
+        };
+        /** @description Estado completo de um tipo de bloqueio: AllCompanies, ou as lojas em CompanyIds, ou nenhum dos dois para liberar. */
+        SetProductBlockRequest: {
+            allCompanies: boolean;
+            companyIds: null | number[];
+            reason: null | string;
+            /** Format: int32 */
+            userId: number;
         };
         /** @description Aceita departamento, seção ou categoria; nulo deixa o produto sem classificação. */
         SetProductCategoryRequest: {

@@ -8,13 +8,17 @@ import { ProductThumb } from '../../../ui/product-thumb';
   selector: 'button[appShelfProduct]',
   imports: [FORMATS, ProductThumb],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // Continua clicável e focável: ao escolher, o caixa vê o motivo.
+  host: { '[attr.aria-disabled]': 'blocked() || null' },
   template: `<ui-product-thumb [name]="product().name" [image]="product().imageUrl" /><span
       class="name"
       >{{ product().name }}</span
     >
     <span class="rail"
-      ><b [class.none]="!product().currentPrice">
-        @if (product().currentPrice; as price) {
+      ><b [class.none]="!product().currentPrice" [class.off]="blocked()">
+        @if (blocked()) {
+          Venda bloqueada
+        } @else if (product().currentPrice; as price) {
           {{ price.price | money }}
           @if (product().type !== 'Unit') {
             <small>/{{ product().type === 'Kg' ? 'kg' : 'L' }}</small>
@@ -37,11 +41,14 @@ import { ProductThumb } from '../../../ui/product-thumb';
       text-align: center;
       cursor: pointer;
     }
-    :host(:disabled) {
+    :host(:disabled),
+    :host([aria-disabled='true']) {
       cursor: not-allowed;
     }
     :host(:disabled) ui-product-thumb,
-    :host(:disabled) .name {
+    :host(:disabled) .name,
+    :host([aria-disabled='true']) ui-product-thumb,
+    :host([aria-disabled='true']) .name {
       opacity: 0.45;
     }
     ui-product-thumb {
@@ -87,8 +94,14 @@ import { ProductThumb } from '../../../ui/product-thumb';
       background: var(--steel);
       font-size: 16px;
     }
+    b.off {
+      background: var(--red);
+      color: #fff;
+      font-size: 16px;
+    }
   `,
 })
 export class ShelfProduct {
   readonly product = input.required<Schema['ProductResponse']>();
+  readonly blocked = input(false);
 }

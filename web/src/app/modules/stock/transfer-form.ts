@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { Session } from '../../core/session';
 import { createTask } from '../../core/task';
+import { blockFor, blockMessage } from '../../shared/catalog/blocks';
 import { PickedProduct, Product, ProductSearch } from '../../shared/catalog/product-search';
 import { CompanySelect } from '../../shared/stores/company-select';
 import { UI } from '../../ui';
@@ -31,6 +32,7 @@ interface Line {
       ><app-product-search
         label="Produto da transferência"
         [showPrice]="false"
+        [note]="entryNote()"
         (picked)="add($event)"
     /></ui-field>
     @if (lines().length) {
@@ -38,7 +40,12 @@ interface Line {
         <tbody>
           @for (l of lines(); track l.product.id) {
             <tr>
-              <td>{{ l.product.name }}</td>
+              <td>
+                {{ l.product.name }}
+                @if (warningOf(l); as text) {
+                  <div class="bad strong" role="alert">{{ text }}</div>
+                }
+              </td>
               <td class="q">
                 <ui-number
                   [label]="'Quantidade de ' + l.product.name"
@@ -80,8 +87,17 @@ export class TransferForm {
       this.to() &&
       this.from() !== this.to() &&
       this.lines().length > 0 &&
-      this.lines().every((l) => (l.quantity ?? 0) > 0),
+      this.lines().every((l) => (l.quantity ?? 0) > 0 && !this.warningOf(l)),
   );
+  protected readonly entryNote = computed(() => {
+    const to = this.to();
+    return (product: Product) => (blockFor(product, 'StockEntry', to) ? 'Entrada bloqueada' : null);
+  });
+
+  protected warningOf(line: Line): string | null {
+    const block = blockFor(line.product, 'StockEntry', this.to());
+    return block ? blockMessage(line.product, block, 'na loja de destino') : null;
+  }
 
   protected add({ product, quantity }: PickedProduct): void {
     this.lines.update((list) =>

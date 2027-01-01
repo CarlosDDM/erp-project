@@ -4,7 +4,8 @@ import { Router, RouterLink } from '@angular/router';
 import { FORMATS } from '../../core/format';
 import { Session } from '../../core/session';
 import { createTask } from '../../core/task';
-import { PickedProduct, ProductSearch } from '../../shared/catalog/product-search';
+import { blockFor, blockMessage } from '../../shared/catalog/blocks';
+import { PickedProduct, Product, ProductSearch } from '../../shared/catalog/product-search';
 import { CompanySelect } from '../../shared/stores/company-select';
 import { Lookups } from '../../shared/stores/lookups';
 import { UI } from '../../ui';
@@ -36,12 +37,17 @@ import { PurchasesService } from './purchases.service';
           >
         </div>
         <ui-field label="Adicionar produto"
-          ><app-product-search label="Produto da compra" [showPrice]="false" (picked)="add($event)"
+          ><app-product-search
+            label="Produto da compra"
+            [showPrice]="false"
+            [note]="entryNote()"
+            (picked)="add($event)"
         /></ui-field>
         @for (l of lines(); track l.product.id) {
           <app-purchase-line
             [item]="l"
             [position]="$index"
+            [warning]="warningOf(l)"
             (changed)="edit(l, $event)"
             (removed)="drop(l)"
           />
@@ -78,9 +84,23 @@ export class PurchaseForm {
       this.supplier() &&
       this.lines().length > 0 &&
       this.lines().every(
-        (l) => (l.quantity ?? 0) > 0 && (l.unitPrice ?? 0) > 0 && lineCost(l).net > 0,
+        (l) =>
+          !this.warningOf(l) &&
+          (l.quantity ?? 0) > 0 &&
+          (l.unitPrice ?? 0) > 0 &&
+          lineCost(l).net > 0,
       ),
   );
+  protected readonly entryNote = computed(() => {
+    const company = this.company();
+    return (product: Product) =>
+      blockFor(product, 'StockEntry', company) ? 'Entrada bloqueada' : null;
+  });
+
+  protected warningOf(line: PurchaseItem): string | null {
+    const block = blockFor(line.product, 'StockEntry', this.company());
+    return block ? `${blockMessage(line.product, block)} Remova o item para registrar.` : null;
+  }
 
   protected add({ product, quantity }: PickedProduct): void {
     this.lines.update((list) =>

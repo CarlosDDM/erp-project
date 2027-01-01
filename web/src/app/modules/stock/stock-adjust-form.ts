@@ -9,6 +9,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { Session } from '../../core/session';
 import { createTask } from '../../core/task';
+import { blockFor, blockMessage } from '../../shared/catalog/blocks';
 import { Product, ProductSearch } from '../../shared/catalog/product-search';
 import { UI } from '../../ui';
 import { StockService } from './stock.service';
@@ -29,6 +30,7 @@ import { StockService } from './stock.service';
         ><app-product-search
           label="Produto do ajuste"
           [showPrice]="false"
+          [note]="entryNote"
           (picked)="product.set($event.product)"
       /></ui-field>
     }
@@ -39,6 +41,9 @@ import { StockService } from './stock.service';
         ><input type="radio" name="dir" [value]="-1" [(ngModel)]="direction" /> Saída</label
       >
     </div>
+    @if (warning()) {
+      <p class="bad strong" role="alert">{{ warning() }}</p>
+    }
     <div class="grid">
       <ui-field label="Quantidade"
         ><ui-number testId="ajuste-quantidade" [(value)]="quantity"
@@ -63,9 +68,21 @@ export class StockAdjustForm {
   protected readonly quantity = signal<number | null>(null);
   protected readonly cost = signal<number | null>(null);
   protected readonly reason = signal('');
+  protected readonly warning = computed(() => {
+    const product = this.product();
+    const block = product && blockFor(product, 'StockEntry', this.session.companyId());
+    if (!block || this.direction() < 0) return null;
+    return `${blockMessage(product, block)} Para dar baixa, escolha Saída.`;
+  });
   protected readonly valid = computed(
-    () => this.product() !== null && (this.quantity() ?? 0) > 0 && this.reason().trim() !== '',
+    () =>
+      this.product() !== null &&
+      !this.warning() &&
+      (this.quantity() ?? 0) > 0 &&
+      this.reason().trim() !== '',
   );
+  protected readonly entryNote = (product: Product): string | null =>
+    blockFor(product, 'StockEntry', this.session.companyId()) ? 'Entrada bloqueada' : null;
 
   protected async save(): Promise<void> {
     const { companyId, userId } = this.session.current;

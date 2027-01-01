@@ -185,6 +185,16 @@ tbody tr:hover td {
 .strong {
   font-weight: 600;
 }
+/* Selo de bloqueio: vermelho e sempre com o texto. */
+.blocked {
+  display: inline-block;
+  padding: 0 8px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  color: var(--red);
+  font-size: 14px;
+  font-weight: 600;
+}
 
 @media (prefers-reduced-motion: reduce) {
   * {

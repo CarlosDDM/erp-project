@@ -62,7 +62,9 @@ export function parseEntry(text: string): { quantity: number | null; term: strin
                 <small>{{ p.brand }}</small>
               }
             </span>
-            @if (showPrice()) {
+            @if (note()(p); as text) {
+              <span class="blocked">{{ text }}</span>
+            } @else if (showPrice()) {
               <b>{{ p.currentPrice ? (p.currentPrice.price | money) : 'sem preço' }}</b>
             }
           </li>
@@ -115,6 +117,8 @@ export class ProductSearch {
   readonly label = input('Buscar produto');
   readonly placeholder = input('Nome, marca ou código de barras');
   readonly showPrice = input(true);
+  /** Aviso de um resultado, como "Venda bloqueada"; aparece no lugar do preço. */
+  readonly note = input<(product: Product) => string | null>(() => null);
   readonly picked = output<PickedProduct>();
 
   private readonly productLookupService = inject(ProductLookupService);

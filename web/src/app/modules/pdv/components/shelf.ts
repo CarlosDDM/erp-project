@@ -10,6 +10,7 @@ import {
 import type { Schema } from '../../../core/api/api';
 import { load } from '../../../core/load';
 import { Session } from '../../../core/session';
+import { blockFor } from '../../../shared/catalog/blocks';
 import { UI } from '../../../ui';
 import { ShelfService } from '../services/shelf.service';
 import { ShelfProduct } from './shelf-product';
@@ -50,7 +51,8 @@ const STEP = 40;
                 appShelfProduct
                 type="button"
                 [product]="p"
-                [disabled]="!p.currentPrice"
+                [disabled]="!p.currentPrice && !isBlocked(p)"
+                [blocked]="isBlocked(p)"
                 (click)="picked.emit(p)"
               ></button>
             }
@@ -127,6 +129,14 @@ export class Shelf {
   private readonly shelfService = inject(ShelfService);
   private readonly session = inject(Session);
   protected readonly step = STEP;
+
+  reload(): void {
+    this.products.reload();
+  }
+
+  protected isBlocked(product: Schema['ProductResponse']): boolean {
+    return blockFor(product, 'Sale', this.session.companyId()) !== undefined;
+  }
   protected readonly department = signal<number | null>(null);
   protected readonly size = linkedSignal(() => {
     this.department();

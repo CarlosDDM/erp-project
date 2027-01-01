@@ -9,6 +9,8 @@ import {
 } from '@angular/core';
 import { FORMATS } from '../../../core/format';
 import { Session } from '../../../core/session';
+import { Toasts } from '../../../core/toasts';
+import { blockFor, blockMessage } from '../../../shared/catalog/blocks';
 import { PickedProduct, Product, ProductSearch } from '../../../shared/catalog/product-search';
 import { UI } from '../../../ui';
 import { Confirm } from '../../../ui/confirm';
@@ -45,6 +47,7 @@ import { Order, OrderItem, SaleStore } from '../services/sale.store';
           [companyId]="session.current.companyId"
           label="Produto"
           placeholder="Leia o código, digite o nome ou 3*código"
+          [note]="saleNote"
           (picked)="picked($event)"
         /><kbd title="Volta para este campo">F2</kbd>
       </div>
@@ -85,7 +88,10 @@ import { Order, OrderItem, SaleStore } from '../services/sale.store';
       /></ui-dialog>
     }
     @if (paying() && sale.order(); as o) {
-      <ui-dialog title="Receber" [width]="480" (closed)="paying.set(false); focus()"
+      <ui-dialog
+        title="Receber"
+        [width]="480"
+        (closed)="paying.set(false); shelf()?.reload(); focus()"
         ><app-payment [order]="o" (paid)="finished($event)"
       /></ui-dialog>
     }
@@ -198,6 +204,8 @@ export class Sale {
   private readonly confirm = inject(Confirm);
   private readonly injector = inject(Injector);
   private readonly search = viewChild(ProductSearch);
+  protected readonly shelf = viewChild(Shelf);
+  private readonly toasts = inject(Toasts);
 
   /** No celular só cabe um lado por vez. */
   protected readonly view = signal<'shelf' | 'ticket'>('shelf');
@@ -230,16 +238,29 @@ export class Sale {
     action();
   }
 
+  protected readonly saleNote = (product: Product): string | null =>
+    blockFor(product, 'Sale', this.session.companyId()) ? 'Venda bloqueada' : null;
+
   protected picked({ product, quantity }: PickedProduct): void {
+    const block = blockFor(product, 'Sale', this.session.current.companyId);
+    if (block) {
+      this.toasts.error(blockMessage(product, block));
+      return this.focus();
+    }
     if (product.type !== 'Unit' && quantity === null) return this.weighing.set(product);
-    void this.sale.add(product.id, quantity ?? 1);
+    void this.add(product.id, quantity ?? 1);
     this.focus();
   }
 
   protected weigh(product: Product, quantity: number): void {
     this.weighing.set(null);
-    void this.sale.add(product.id, quantity);
+    void this.add(product.id, quantity);
     this.focus();
+  }
+
+  /** Uma recusa pode ser um bloqueio que a prateleira ainda não conhece. */
+  private async add(productId: number, quantity: number): Promise<void> {
+    if (!(await this.sale.add(productId, quantity))) this.shelf()?.reload();
   }
 
   protected async change(
