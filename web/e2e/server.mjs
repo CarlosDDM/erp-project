@@ -15,19 +15,28 @@ const root = resolve(import.meta.dirname, '../..');
 const services = {
   gerencial: { port: port + 1, project: 'Erp.Api', warmUp: 'Company' },
   pdv: { port: port + 2, project: 'Erp.Pdv.Api', warmUp: 'Entry' },
+  // Uma segunda cópia do Gerencial, como na troca de processo do IIS. Só sobe quando um teste pede.
+  gerencial2: {
+    port: port + 3,
+    project: 'Erp.Api',
+    screens: 'gerencial',
+    warmUp: 'Company',
+    optional: true,
+  },
 };
 const screens = (name) => join(root, 'web/dist', name, 'browser');
 const temp = mkdtempSync(join(tmpdir(), 'erp-e2e-'));
 const run = (...args) =>
   execFileSync('dotnet', args, { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
 
-for (const name of Object.keys(services))
+for (const name of ['gerencial', 'pdv'])
   if (!existsSync(join(screens(name), 'index.html')))
     throw new Error('Gere as telas antes: npm run build');
 
 run('tool', 'restore');
 // Release, para não disputar os arquivos com uma API aberta em desenvolvimento.
-for (const { project } of Object.values(services)) run('build', `src/${project}`, '-c', 'Release');
+for (const project of new Set(Object.values(services).map((s) => s.project)))
+  run('build', `src/${project}`, '-c', 'Release');
 const script = join(temp, 'banco.sql');
 run(
   'ef',
@@ -71,7 +80,7 @@ await client.end();
 
 let stopping = false;
 /** Fim da saída de cada serviço e os pedidos sem resposta: a evidência quando um teste falha. */
-const output = { gerencial: '', pdv: '' };
+const output = { gerencial: '', pdv: '', gerencial2: '' };
 const waiting = new Map();
 const keep = (name) => (chunk) => (output[name] = (output[name] + chunk).slice(-200_000));
 const report = () =>
@@ -96,7 +105,9 @@ async function start(name) {
       ASPNETCORE_ENVIRONMENT: 'Production',
       Logging__Console__FormatterOptions__ColorBehavior: 'Disabled',
       ASPNETCORE_URLS: `http://127.0.0.1:${service.port}`,
-      ASPNETCORE_WEBROOT: screens(name),
+      ASPNETCORE_WEBROOT: screens(service.screens ?? name),
+      // Nada fora da pasta temporária.
+      Integrations__KeysPath: join(temp, 'chaves'),
       ConnectionStrings__DefaultConnection: `Host=127.0.0.1;Port=${dbPort};Database=erp;Username=postgres;Password=e2e;SSL Mode=Disable`,
       AWS__S3__ServiceURL: 'http://127.0.0.1:1',
       AWS__S3__AccessKey: 'x',
@@ -140,7 +151,10 @@ async function halt(name) {
 const front = createServer(async (req, res) => {
   if (req.url === '/__teste/log')
     return res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' }).end(report());
-  const control = /^\/__teste\/(gerencial|pdv)\/(parar|iniciar)$/.exec(req.url);
+  // Para os testes olharem e travarem o banco temporário.
+  if (req.url === '/__teste/banco')
+    return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(connection));
+  const control = /^\/__teste\/(gerencial2|gerencial|pdv)\/(parar|iniciar)$/.exec(req.url);
   if (control) {
     await (control[2] === 'parar' ? halt : start)(control[1]);
     return res.writeHead(204).end();
@@ -186,5 +200,9 @@ const stop = async () => {
 };
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, stop);
 
-await Promise.all(Object.keys(services).map(start));
+await Promise.all(
+  Object.keys(services)
+    .filter((name) => !services[name].optional)
+    .map(start),
+);
 front.listen(port, '127.0.0.1');

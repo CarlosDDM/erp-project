@@ -13,5 +13,6 @@ builder.Services.AddOpenApi();
 var app = builder.Build();
 
 app.UseErpApi("/gerencial", "Erp Gerencial v1");
+app.MapWooCommerceWebhook();
 
 app.Run();
