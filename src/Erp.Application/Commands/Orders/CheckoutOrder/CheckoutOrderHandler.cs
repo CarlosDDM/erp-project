@@ -106,19 +106,10 @@ public sealed class CheckoutOrderHandler : IRequestHandler<CheckoutOrderCommand,
         if (registered.IsFailure)
             return Fail(registered);
 
-        var changes = order.OrderItems
-            .Select(i => new StockChange(order.CompanyId, i.ProductId, order.UserId, StockMovementType.Sale, -i.Quantity)
-            {
-                Order = order
-            })
-            .ToList();
+        var sold = await _stockLedger.SellStockAsync(order, ct);
 
-        var applied = await _stockLedger.ApplyAsync(changes, ct);
-
-        if (applied.IsFailure)
-            return Fail(applied);
-
-        order.RegisterCosts(await _stockLedger.FindStocksAsync(order.CompanyId, order.OrderItems.Select(i => i.ProductId), ct));
+        if (sold.IsFailure)
+            return Fail(sold);
 
         var saved = await _unitOfWork.SaveChangesAsync(ct);
 

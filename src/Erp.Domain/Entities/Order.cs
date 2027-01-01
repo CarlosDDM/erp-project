@@ -24,6 +24,12 @@ public sealed class Order
     /// <summary>Caixa em que a venda foi finalizada; nulo em pedidos pendentes e em vendas antigas.</summary>
     public int? CashSessionId { get; private set; }
 
+    /// <summary>Canal de fora do PDV por onde a venda entrou; nulo é venda do PDV.</summary>
+    public int? ChannelId { get; private set; }
+
+    /// <summary>Pedido recebido do canal que gerou esta venda. O banco só aceita uma venda para cada um.</summary>
+    public int? InboundOrderId { get; private set; }
+
     private readonly List<OrderItem> _orderItems = [];
     private readonly List<OrderPayment> _orderPayments = [];
     private readonly List<Devolution> _devolutions = [];
@@ -51,6 +57,23 @@ public sealed class Order
             return Result<Order>.Fail("Informe um operador válido.");
 
         return Result<Order>.Ok(new Order(companyId, userId));
+    }
+
+    /// <summary>Venda de um canal: não passa por caixa nem entra na conferência de nenhum.</summary>
+    public static Result<Order> CreateForChannel(int companyId, int userId, int channelId, int inboundOrderId)
+    {
+        if (channelId <= 0 || inboundOrderId <= 0)
+            return Result<Order>.Fail("Informe o canal e o pedido recebido.");
+
+        var created = Create(companyId, userId);
+
+        if (created.IsSuccess)
+        {
+            created.Value!.ChannelId = channelId;
+            created.Value.InboundOrderId = inboundOrderId;
+        }
+
+        return created;
     }
 
     /// <summary>

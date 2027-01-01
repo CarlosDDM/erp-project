@@ -57,7 +57,8 @@ public sealed class CancelOrderHandler : IRequestHandler<CancelOrderCommand, Res
         if (user.IsFailure)
             return Fail(user);
 
-        if (wasSold)
+        // A venda de um canal nunca passou por caixa: o dinheiro é devolvido no próprio canal.
+        if (wasSold && order.ChannelId is null)
         {
             // O estorno sai do caixa de quem está cancelando, que pode não ser o da venda.
             var session = await _cashSessionRepository.FindOpenInCompanyAsync(command.UserId, order.CompanyId, ct);
@@ -70,20 +71,14 @@ public sealed class CancelOrderHandler : IRequestHandler<CancelOrderCommand, Res
 
             if (refunded.IsFailure)
                 return Fail(refunded);
+        }
 
-            var changes = order.OrderItems
-                .Select(i => new StockChange(order.CompanyId, i.ProductId, command.UserId,
-                    StockMovementType.SaleCancellation, i.Quantity)
-                {
-                    Order = order,
-                    Reason = command.Reason
-                })
-                .ToList();
+        if (wasSold)
+        {
+            var returned = await _stockLedger.ReturnStockAsync(order, command.UserId, command.Reason, ct);
 
-            var applied = await _stockLedger.ApplyAsync(changes, ct);
-
-            if (applied.IsFailure)
-                return Fail(applied);
+            if (returned.IsFailure)
+                return Fail(returned);
         }
 
         var saved = await _unitOfWork.SaveChangesAsync(ct);

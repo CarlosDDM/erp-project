@@ -93,6 +93,9 @@ public sealed class CashSession
         if (order.Status != OrderStatus.Approved || order.CashSessionId is not null)
             return Result.Fail("Apenas uma venda recém-finalizada pode ser registrada no caixa.", ErrorType.Conflict);
 
+        if (order.ChannelId is not null)
+            return Result.Fail("A venda de um canal não passa pelo caixa.", ErrorType.Conflict);
+
         if (order.CompanyId != this.CompanyId || order.UserId != this.UserId)
             return Result.Fail("O caixa deve ser do usuário e da empresa do pedido.", ErrorType.Conflict);
 

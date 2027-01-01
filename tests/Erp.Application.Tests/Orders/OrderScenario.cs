@@ -89,6 +89,17 @@ internal sealed class OrderScenario
         return order;
     }
 
+    /// <summary>Venda 5 do canal 7, já paga por Pix e sem caixa.</summary>
+    public Order VendaDeCanal()
+    {
+        var order = Order.CreateForChannel(1, 1, channelId: 7, inboundOrderId: 70).Value!;
+        typeof(Order).GetProperty(nameof(Order.Id))!.SetValue(order, 5);
+        order.AddItem(1, 2m, 10m, 0m);
+        order.Checkout([new(OrderPaymentMethod.Pix, 20m)]);
+        Orders.FindForUpdateAsync(5, Arg.Any<CancellationToken>()).Returns(order);
+        return order;
+    }
+
     public static OrderDetail Detalhe() => new(
         new OrderSummary(5, 1, "Matriz", 1, "Carlos", 20m, OrderStatus.Approved, DateTime.UtcNow, null, null, null, null),
         [new OrderItemDetail(1, 1, "Produto 1", Barcode, 2m, 10m, 0m)],

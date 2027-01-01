@@ -65,7 +65,11 @@ public sealed class ApproveDevolutionHandler : IRequestHandler<ApproveDevolution
         // Apenas os itens aprovados nesta chamada; os aprovados antes já foram reembolsados.
         var refund = approved.Value!.Sum(i => i.RefundAmount);
 
-        if (refund > 0)
+        // Na venda de um canal o reembolso pode ter sido feito lá: sem forma informada, nenhum caixa muda.
+        var refundedInChannel = command.RefundMethod is null
+            && await _repository.IsChannelSaleAsync(devolution.OrderId, ct);
+
+        if (refund > 0 && !refundedInChannel)
         {
             if (command.RefundMethod is not OrderPaymentMethod method)
                 return Fail(Result.Fail("Informe a forma de reembolso."));

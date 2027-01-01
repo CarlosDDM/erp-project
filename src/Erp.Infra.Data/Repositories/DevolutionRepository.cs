@@ -92,4 +92,7 @@ public sealed class DevolutionRepository : IDevolutionRepository
             devolution.CreatedAt, devolution.UpdatedAt,
             _context.Set<DevolutionItem>()
                 .Any(i => i.DevolutionId == devolution.Id && i.Status == DevolutionItemStatus.Pending));
+
+    public Task<bool> IsChannelSaleAsync(int orderId, CancellationToken ct = default)
+        => _context.Orders.AnyAsync(o => o.Id == orderId && o.ChannelId != null, ct);
 }

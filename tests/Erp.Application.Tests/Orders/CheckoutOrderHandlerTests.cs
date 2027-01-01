@@ -143,6 +143,21 @@ public sealed class CheckoutOrderHandlerTests
     }
 
     [Fact]
+    public async Task Cancelar_VendaDeCanal_DeveDevolverEstoqueSemCaixaNenhum()
+    {
+        var order = _scenario.VendaDeCanal();
+        _scenario.SemCaixa(1);
+
+        var result = await Cancelar();
+
+        Assert.True(result.IsSuccess, result.Error);
+        Assert.Equal(OrderStatus.Canceled, order.Status);
+        Assert.Equal(12m, Saldo());
+        Assert.Empty(_scenario.Caixa.Movements);
+        await Salvou();
+    }
+
+    [Fact]
     public async Task Cancelar_DinheiroInsuficienteNoCaixa_DeveRetornarConflict()
     {
         _scenario.PedidoGravado().Checkout([new(OrderPaymentMethod.Cash, 20m)]);

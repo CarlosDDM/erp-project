@@ -51,6 +51,18 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.HasIndex(o => o.CashSessionId)
             .HasDatabaseName("IX_Orders_CashSessionId");
 
+        builder.Property(o => o.ChannelId);
+
+        builder.Property(o => o.InboundOrderId);
+
+        builder.HasIndex(o => o.ChannelId)
+            .HasDatabaseName("IX_Orders_ChannelId");
+
+        // A garantia no banco de que um pedido recebido nunca vira duas vendas.
+        builder.HasIndex(o => o.InboundOrderId)
+            .IsUnique()
+            .HasDatabaseName("IX_Orders_InboundOrderId");
+
         builder.HasIndex(o => o.UserId)
             .HasDatabaseName("IX_Orders_UserId");
 

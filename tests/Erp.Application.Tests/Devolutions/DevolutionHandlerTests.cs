@@ -160,6 +160,41 @@ public sealed class DevolutionHandlerTests
     }
 
     [Fact]
+    public async Task Aprovar_VendaDeCanalSemForma_DeveReembolsarNoCanalSemCaixa()
+    {
+        var devolution = DevolucaoGravada();
+        _devolutions.IsChannelSaleAsync(5, Arg.Any<CancellationToken>()).Returns(true);
+        _scenario.SemCaixa(1);
+
+        var result = await Aprovar(refundMethod: null);
+
+        Assert.True(result.IsSuccess, result.Error);
+        Assert.Equal(DevolutionItemStatus.Approved, devolution.DevolutionItems.Single().Status);
+        Assert.Equal(11m, Saldo());
+        Assert.Empty(_scenario.Caixa.Movements);
+    }
+
+    [Fact]
+    public async Task Aprovar_VendaDeCanalComForma_DeveSairDoCaixaInformado()
+    {
+        DevolucaoGravada();
+        _devolutions.IsChannelSaleAsync(5, Arg.Any<CancellationToken>()).Returns(true);
+
+        var result = await Aprovar();
+
+        Assert.True(result.IsSuccess, result.Error);
+        Assert.Single(_scenario.Caixa.Movements);
+    }
+
+    [Fact]
+    public async Task Aprovar_VendaDoPdvSemForma_DeveContinuarExigindo()
+    {
+        DevolucaoGravada();
+
+        await DeveFalhar(await Aprovar(refundMethod: null), ErrorType.Validation);
+    }
+
+    [Fact]
     public async Task Aprovar_ItemQueVoltaAoEstoque_DeveDarEntradaLigadaADevolucao()
     {
         var devolution = DevolucaoGravada();

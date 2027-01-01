@@ -1,7 +1,9 @@
 using Erp.Application.DTOs.Requests;
 using Erp.Application.DTOs.Responses;
+using Erp.Application.Interfaces;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
+using Erp.Domain.Enums;
 using Erp.Domain.Interfaces;
 using ProductEntity = Erp.Domain.Entities.Product;
 
@@ -91,6 +93,41 @@ internal static class OrderRules
         }
 
         return Result.Ok();
+    }
+
+    /// <summary>Baixa o estoque da venda finalizada e guarda o custo de cada item. Não grava.</summary>
+    public static async Task<Result> SellStockAsync(this IStockLedger ledger, Order order, CancellationToken ct)
+    {
+        var changes = order.OrderItems
+            .Select(i => new StockChange(order.CompanyId, i.ProductId, order.UserId, StockMovementType.Sale, -i.Quantity)
+            {
+                Order = order
+            })
+            .ToList();
+
+        var applied = await ledger.ApplyAsync(changes, ct);
+
+        if (applied.IsFailure)
+            return applied;
+
+        order.RegisterCosts(await ledger.FindStocksAsync(order.CompanyId, order.OrderItems.Select(i => i.ProductId), ct));
+        return Result.Ok();
+    }
+
+    /// <summary>Devolve ao estoque os itens de uma venda paga que foi cancelada. Não grava.</summary>
+    public static Task<Result> ReturnStockAsync(this IStockLedger ledger, Order order, int userId, string reason,
+        CancellationToken ct)
+    {
+        var changes = order.OrderItems
+            .Select(i => new StockChange(order.CompanyId, i.ProductId, userId, StockMovementType.SaleCancellation,
+                i.Quantity)
+            {
+                Order = order,
+                Reason = reason
+            })
+            .ToList();
+
+        return ledger.ApplyAsync(changes, ct);
     }
 
     /// <summary>Relê o pedido já gravado, com nomes de empresa, usuário e produtos.</summary>

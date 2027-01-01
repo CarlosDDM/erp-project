@@ -19,4 +19,7 @@ public interface IDevolutionRepository
     Task<PagedResult<DevolutionSummary>> ListAllAsync(int pageNumber, int pageSize, int? orderId = null,
         int? companyId = null, DateTime? from = null, DateTime? to = null, bool onlyPending = false,
         CancellationToken ct = default);
+
+    /// <summary>Diz se a venda veio de um canal, sem passar por caixa.</summary>
+    Task<bool> IsChannelSaleAsync(int orderId, CancellationToken ct = default);
 }

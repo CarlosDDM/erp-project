@@ -16,7 +16,7 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101174906_AddProductBlocks";
+    public override string LastMigrationId => "20270101203520_AddOrderOrigin";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -406,11 +406,17 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.Property<int?>("CashSessionId")
                     .HasColumnType("integer");
 
+                b.Property<int?>("ChannelId")
+                    .HasColumnType("integer");
+
                 b.Property<int>("CompanyId")
                     .HasColumnType("integer");
 
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("timestamp with time zone");
+
+                b.Property<int?>("InboundOrderId")
+                    .HasColumnType("integer");
 
                 b.Property<DateTime?>("PaidAt")
                     .HasColumnType("timestamp with time zone");
@@ -436,6 +442,13 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("CashSessionId")
                     .HasDatabaseName("IX_Orders_CashSessionId");
+
+                b.HasIndex("ChannelId")
+                    .HasDatabaseName("IX_Orders_ChannelId");
+
+                b.HasIndex("InboundOrderId")
+                    .IsUnique()
+                    .HasDatabaseName("IX_Orders_InboundOrderId");
 
                 b.HasIndex("UserId")
                     .HasDatabaseName("IX_Orders_UserId");
