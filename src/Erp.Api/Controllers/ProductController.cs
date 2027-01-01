@@ -116,7 +116,14 @@ public sealed class ProductController : Controller
     [ProducesResponseType<PaginationResponse<ProductResponse>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAllProducts([FromQuery] FindAllProductRequest request, CancellationToken ct = default)
     {
-        var query = new FindAllProductQuery { Page = request.Page, PageSize = request.PageSize, CompanyId = request.CompanyId };
+        var query = new FindAllProductQuery
+        {
+            Page = request.Page,
+            PageSize = request.PageSize,
+            CompanyId = request.CompanyId,
+            Search = request.Search,
+            CategoryId = request.CategoryId
+        };
 
         var validationResult = await _findAllValidator.ValidateAsync(query, ct);
 

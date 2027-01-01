@@ -7,9 +7,12 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Contorna um defeito do .NET 11.0.0 e 11.0.1 que pode perder uma variável depois de um await
+         (dotnet/runtime#137356). Custa uma inicialização mais lenta. Remova a partir do 11.0.2. -->
+    <TieredCompilationQuickJit>false</TieredCompilationQuickJit>
     <UserSecretsId>18342ee0-d49a-4bc6-8e56-c5f77e390f1e</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
-    <DockerfileContext>..</DockerfileContext>
+    <DockerfileContext>..\..</DockerfileContext>
   </PropertyGroup>
 
   <ItemGroup>

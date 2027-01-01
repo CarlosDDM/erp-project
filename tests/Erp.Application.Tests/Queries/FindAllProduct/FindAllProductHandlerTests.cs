@@ -15,11 +15,12 @@ public sealed class FindAllProductHandlerTests
     private readonly ILogger<FindAllProductHandler> _logger = Substitute.For<ILogger<FindAllProductHandler>>();
     private readonly IStorageService _storage = Substitute.For<IStorageService>();
     private readonly ICompanyRepository _companyRepository = Substitute.For<ICompanyRepository>();
+    private readonly ICategoryRepository _categoryRepository = Substitute.For<ICategoryRepository>();
     private readonly FindAllProductHandler _handler;
 
     public FindAllProductHandlerTests()
     {
-        _handler = new FindAllProductHandler(_repository, _logger, _storage, _companyRepository);
+        _handler = new FindAllProductHandler(_repository, _logger, _storage, _companyRepository, _categoryRepository);
     }
 
     private static FindAllProductQuery CriarQueryValida(
@@ -33,6 +34,30 @@ public sealed class FindAllProductHandlerTests
         int pageSize = 10,
         int? totalCount = null)
         => new(items, page, pageSize, totalCount ?? items.Count);
+
+    [Fact]
+    public async Task Handle_ComBuscaECategoria_DeveIncluirOsNiveisAbaixo()
+    {
+        _categoryRepository.ListAllAsync(Arg.Any<CancellationToken>()).Returns(Pricing.PricingTests.Arvore());
+        _repository.SearchAsync(default, default, default, default, default, default)
+            .ReturnsForAnyArgs(CriarPagedResultValido([ProductFactory.CriarProductValido()]));
+
+        var result = await _handler.Handle(CriarQueryValida() with { Search = "cola", CategoryId = 2 }, CancellationToken.None);
+
+        Assert.Single(result.Value!.Items);
+        await _repository.Received(1).SearchAsync(1, 10, null, "cola",
+            Arg.Is<IReadOnlyCollection<int>>(ids => ids.Order().SequenceEqual(new[] { 2, 3 })), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task Handle_CategoriaInexistente_DeveRetornarNotFound()
+    {
+        _categoryRepository.ListAllAsync(Arg.Any<CancellationToken>()).Returns([]);
+
+        var result = await _handler.Handle(CriarQueryValida() with { CategoryId = 9 }, CancellationToken.None);
+
+        Assert.Equal(ErrorType.NotFound, result.ErrorType);
+    }
 
     [Fact]
     public async Task Handle_ComListaVazia_DeveRetornarPaginacaoVaziaERepassarParametros()

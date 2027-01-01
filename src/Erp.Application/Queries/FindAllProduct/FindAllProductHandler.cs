@@ -1,7 +1,9 @@
 ﻿using MediatR;
 using Microsoft.Extensions.Logging;
+using Erp.Application.Commands.Categories;
 using Erp.Application.DTOs.Responses;
 using Erp.Application.Interfaces;
+using Erp.Application.Services;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Interfaces;
@@ -14,13 +16,17 @@ public sealed class FindAllProductHandler : IRequestHandler<FindAllProductQuery,
     private readonly ILogger<FindAllProductHandler> _logger;
     private readonly IStorageService _storage;
     private readonly ICompanyRepository _companyRepository;
-    public FindAllProductHandler(IProductRepository repository, ILogger<FindAllProductHandler> logger, IStorageService storage, ICompanyRepository companyRepository)
+    private readonly ICategoryRepository _categoryRepository;
+
+    public FindAllProductHandler(IProductRepository repository, ILogger<FindAllProductHandler> logger, IStorageService storage, ICompanyRepository companyRepository, ICategoryRepository categoryRepository)
     {
         _repository = repository;
         _logger = logger;
         _storage = storage;
         _companyRepository = companyRepository;
+        _categoryRepository = categoryRepository;
     }
+
     public async Task<Result<PaginationResponse<ProductResponse>>> Handle(FindAllProductQuery query, CancellationToken ct)
     {
         _logger.LogInformation("Buscando todos os produtos. Página: {PageNumber}, Tamanho da página: {PageSize}", query.Page, query.PageSize);
@@ -37,9 +43,25 @@ public sealed class FindAllProductHandler : IRequestHandler<FindAllProductQuery,
             company = companyResult.Value;
         }
 
-        var result = company is null
-            ? await _repository.ListAllAsync(query.Page, query.PageSize, ct)
-            : await _repository.ListAllAsync(query.Page, query.PageSize, company, ct);
+        IReadOnlyCollection<int>? categoryIds = null;
+
+        if (query.CategoryId is int categoryId)
+        {
+            var categories = new CategoryIndex(await _categoryRepository.ListAllAsync(ct));
+
+            if (!categories.Contains(categoryId))
+                return Result<PaginationResponse<ProductResponse>>.Fail(CategoryRules.NotFound(categoryId).Error, ErrorType.NotFound);
+
+            categoryIds = categories.WithDescendants(categoryId);
+        }
+
+        var hasFilter = categoryIds is not null || !string.IsNullOrWhiteSpace(query.Search);
+
+        var result = hasFilter
+            ? await _repository.SearchAsync(query.Page, query.PageSize, company, query.Search, categoryIds, ct)
+            : company is null
+                ? await _repository.ListAllAsync(query.Page, query.PageSize, ct)
+                : await _repository.ListAllAsync(query.Page, query.PageSize, company, ct);
 
         _logger.LogInformation("Produtos listados. Total: {TotalCount}, Página: {PageNumber}, Tamanho da página: {PageSize}", result.TotalCount, result.Page, result.PageSize);
         var productResponses = result.Items.Select(p =>

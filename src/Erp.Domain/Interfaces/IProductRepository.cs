@@ -9,6 +9,9 @@ public interface IProductRepository
     Task<Product> AddAsync(Product product, CancellationToken ct = default);
     Task<PagedResult<Product>> ListAllAsync(int pageNumber, int pageSize, CancellationToken ct = default);
     Task<PagedResult<Product>> ListAllAsync(int pageNumber, int pageSize, Company company, CancellationToken ct = default);
+    /// <summary>Filtros nulos não restringem; sem empresa, o preço é o da rede.</summary>
+    Task<PagedResult<Product>> SearchAsync(int pageNumber, int pageSize, Company? company, string? search,
+        IReadOnlyCollection<int>? categoryIds, CancellationToken ct = default);
     Task<Product?> FirstOrDefaultAsync(int id, CancellationToken ct = default);
     Task<Product?> FirstOrDefaultAsync(int id, Company company, CancellationToken ct = default);
     /// <summary>Rastreado e sem preços; gravar com IUnitOfWork.</summary>

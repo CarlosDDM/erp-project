@@ -1,5 +1,5 @@
-# Gere a imagem a partir da raiz do repositório, usando src como contexto:
-#   docker build -f src/Erp.Api/Dockerfile -t erp-api src
+# Gere a imagem na raiz do repositório. Ela leva a API e as telas:
+#   docker build -f src/Erp.Api/Dockerfile -t erp .
 # Veja https://aka.ms/customizecontainer para a depuração em contêiner pelo Visual Studio.
 
 # Esta fase é usada durante a execução no VS no modo rápido (Padrão para a configuração de Depuração)
@@ -10,18 +10,26 @@ EXPOSE 8080
 EXPOSE 8081
 
 
+# Esta fase gera as telas em Angular
+FROM node:24-alpine AS web
+WORKDIR /web
+COPY ["web/package.json", "web/package-lock.json", "./"]
+RUN npm ci --no-audit --no-fund
+COPY web .
+RUN npm run build
+
 # Esta fase é usada para compilar o projeto de serviço
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 # Só os projetos primeiro, para reaproveitar o cache do restore enquanto as dependências não mudarem.
-COPY ["Erp.Api/Erp.Api.csproj", "Erp.Api/"]
-COPY ["Erp.Application/Erp.Application.csproj", "Erp.Application/"]
-COPY ["Erp.Domain/Erp.Domain.csproj", "Erp.Domain/"]
-COPY ["Erp.Infra.Data/Erp.Infra.Data.csproj", "Erp.Infra.Data/"]
-COPY ["Erp.Infra.Ioc/Erp.Infra.Ioc.csproj", "Erp.Infra.Ioc/"]
+COPY ["src/Erp.Api/Erp.Api.csproj", "Erp.Api/"]
+COPY ["src/Erp.Application/Erp.Application.csproj", "Erp.Application/"]
+COPY ["src/Erp.Domain/Erp.Domain.csproj", "Erp.Domain/"]
+COPY ["src/Erp.Infra.Data/Erp.Infra.Data.csproj", "Erp.Infra.Data/"]
+COPY ["src/Erp.Infra.Ioc/Erp.Infra.Ioc.csproj", "Erp.Infra.Ioc/"]
 RUN dotnet restore "Erp.Api/Erp.Api.csproj"
-COPY . .
+COPY src .
 WORKDIR "/src/Erp.Api"
 RUN dotnet build "Erp.Api.csproj" -c $BUILD_CONFIGURATION --no-restore
 
@@ -34,4 +42,5 @@ RUN dotnet publish "Erp.Api.csproj" -c $BUILD_CONFIGURATION --no-restore -o /app
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+COPY --from=web /web/dist/web/browser ./wwwroot
 ENTRYPOINT ["dotnet", "Erp.Api.dll"]

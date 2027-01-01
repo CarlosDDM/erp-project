@@ -36,6 +36,26 @@ public sealed class ProductRepository : IProductRepository
         return await ListPageAsync(ProductsWithCompanyPrice(company), pageNumber, pageSize, ct);
     }
 
+    public async Task<PagedResult<Product>> SearchAsync(int pageNumber, int pageSize, Company? company, string? search,
+        IReadOnlyCollection<int>? categoryIds, CancellationToken ct = default)
+    {
+        var products = company is null ? ProductsWithNetworkPrice() : ProductsWithCompanyPrice(company);
+
+        if (categoryIds is not null)
+            products = products.Where(x => x.CategoryId != null && categoryIds.Contains(x.CategoryId.Value));
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var term = search.Trim().ToLowerInvariant();
+
+            products = products.Where(x => x.Name.ToLower().Contains(term)
+                || (x.Brand != null && x.Brand.ToLower().Contains(term))
+                || x.Barcode == term);
+        }
+
+        return await ListPageAsync(products, pageNumber, pageSize, ct);
+    }
+
     public async Task<List<Product>> ListByIdsAsync(IReadOnlyCollection<int> ids, CancellationToken ct = default)
     {
         return await _context.Products

@@ -45,8 +45,19 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// As telas ficam em wwwroot depois de publicadas; no desenvolvimento quem as serve é o Angular.
+app.UseStaticFiles();
+
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Um endereço errado da API continua 404; qualquer outro é uma tela do Angular e recebe o index.html.
+app.MapFallback("api/{**path}", () => Results.NotFound(new ErrorResponse(StatusCodes.Status404NotFound, "Endereço não encontrado.")));
+app.MapFallbackToFile("index.html", new StaticFileOptions
+{
+    // Sem isto o navegador poderia manter a versão antiga das telas depois de uma atualização.
+    OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "no-cache"
+});
 
 app.Run();
