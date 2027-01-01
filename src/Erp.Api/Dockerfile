@@ -1,5 +1,7 @@
-# Gere a imagem na raiz do repositório. Ela leva a API e as telas:
-#   docker build -f src/Erp.Api/Dockerfile -t erp .
+# Gere as imagens na raiz do repositório. Cada serviço leva a própria API e as próprias telas:
+#   docker build -f src/Erp.Api/Dockerfile --target gerencial -t erp-gerencial .
+#   docker build -f src/Erp.Api/Dockerfile --target pdv -t erp-pdv .
+# As telas esperam os endereços /gerencial e /pdv no mesmo site: ponha um proxy na frente das duas.
 # Veja https://aka.ms/customizecontainer para a depuração em contêiner pelo Visual Studio.
 
 # Esta fase é usada durante a execução no VS no modo rápido (Padrão para a configuração de Depuração)
@@ -10,7 +12,7 @@ EXPOSE 8080
 EXPOSE 8081
 
 
-# Esta fase gera as telas em Angular
+# Esta fase gera as telas em Angular, as duas
 FROM node:24-alpine AS web
 WORKDIR /web
 COPY ["web/package.json", "web/package-lock.json", "./"]
@@ -18,29 +20,39 @@ RUN npm ci --no-audit --no-fund
 COPY web .
 RUN npm run build
 
-# Esta fase é usada para compilar o projeto de serviço
+# Esta fase é usada para compilar os projetos de serviço
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
 # Só os projetos primeiro, para reaproveitar o cache do restore enquanto as dependências não mudarem.
 COPY ["src/Erp.Api/Erp.Api.csproj", "Erp.Api/"]
+COPY ["src/Erp.Pdv.Api/Erp.Pdv.Api.csproj", "Erp.Pdv.Api/"]
+COPY ["src/Erp.Api.Common/Erp.Api.Common.csproj", "Erp.Api.Common/"]
 COPY ["src/Erp.Application/Erp.Application.csproj", "Erp.Application/"]
 COPY ["src/Erp.Domain/Erp.Domain.csproj", "Erp.Domain/"]
 COPY ["src/Erp.Infra.Data/Erp.Infra.Data.csproj", "Erp.Infra.Data/"]
 COPY ["src/Erp.Infra.Ioc/Erp.Infra.Ioc.csproj", "Erp.Infra.Ioc/"]
-RUN dotnet restore "Erp.Api/Erp.Api.csproj"
+RUN dotnet restore "Erp.Api/Erp.Api.csproj" && dotnet restore "Erp.Pdv.Api/Erp.Pdv.Api.csproj"
 COPY src .
-WORKDIR "/src/Erp.Api"
-RUN dotnet build "Erp.Api.csproj" -c $BUILD_CONFIGURATION --no-restore
 
-# Esta fase é usada para publicar o projeto de serviço a ser copiado para a fase final
+# Estas fases publicam os serviços a serem copiados para as fases finais
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "Erp.Api.csproj" -c $BUILD_CONFIGURATION --no-restore -o /app/publish /p:UseAppHost=false
+RUN dotnet publish "Erp.Api/Erp.Api.csproj" -c $BUILD_CONFIGURATION --no-restore -o /app/publish /p:UseAppHost=false
 
-# Esta fase é usada na produção ou quando executada no VS no modo normal (padrão quando não está usando a configuração de Depuração)
-FROM base AS final
+FROM build AS publish-pdv
+ARG BUILD_CONFIGURATION=Release
+RUN dotnet publish "Erp.Pdv.Api/Erp.Pdv.Api.csproj" -c $BUILD_CONFIGURATION --no-restore -o /app/publish /p:UseAppHost=false
+
+FROM base AS pdv
+WORKDIR /app
+COPY --from=publish-pdv /app/publish .
+COPY --from=web /web/dist/pdv/browser ./wwwroot
+ENTRYPOINT ["dotnet", "Erp.Pdv.Api.dll"]
+
+# A última fase é a usada sem --target, na produção ou quando executada no VS no modo normal
+FROM base AS gerencial
 WORKDIR /app
 COPY --from=publish /app/publish .
-COPY --from=web /web/dist/web/browser ./wwwroot
+COPY --from=web /web/dist/gerencial/browser ./wwwroot
 ENTRYPOINT ["dotnet", "Erp.Api.dll"]

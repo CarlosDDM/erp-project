@@ -6,7 +6,7 @@ Decisão: cada usuário terá uma permissão e verá só os módulos liberados p
 
 - **Telas: prontas.** `web/src/app/core/access.ts` é o único ponto que decide quais módulos a pessoa abre. O módulo sem permissão some da tela de módulos, o endereço digitado não abre, o código dele não é baixado e o aviso dele não é consultado.
 - **Regra real: falta.** Ainda não há login, então hoje todo operador vê tudo.
-- **API: falta.** Ela aceita qualquer chamada, de qualquer pessoa.
+- **APIs: falta.** As duas aceitam qualquer chamada, de qualquer pessoa. Separar o PDV do Gerencial limita o que cada endereço faz, mas não identifica quem chama.
 
 ## Regras para quando fizermos o login
 
@@ -16,16 +16,20 @@ Decisão: cada usuário terá uma permissão e verá só os módulos liberados p
 4. Custo e lucro não saem da API para quem não pode vê-los, mesmo dentro de um módulo liberado.
 5. Registro de outra loja responde 404, como se não existisse.
 
+## Serviços
+
+São dois, no mesmo site: o PDV (`/pdv`) e o Gerencial (`/gerencial`), este com os demais módulos. O PDV não tem rota de custo, lucro, relatório nem cadastro.
+
 ## Módulos
 
 | Módulo | Endereço | Conteúdo |
 |---|---|---|
 | PDV | `/pdv` | Venda e caixa do operador |
-| Vendas | `/vendas` | Vendas, devoluções e caixas |
-| Catálogo | `/catalogo` | Produtos, fotos, categorias, bloqueios e preço atual, sem custo nem margem |
-| Estoque | `/estoque` | Saldos, compras, transferências e fornecedores |
-| Gestão | `/gestao` | Preços, custos, markup, lucro e relatórios |
-| Cadastros | `/cadastros` | Lojas, usuários e perfis |
+| Vendas | `/gerencial/vendas` | Vendas, devoluções e caixas |
+| Catálogo | `/gerencial/catalogo` | Produtos, fotos, categorias, bloqueios e preço atual, sem custo nem margem |
+| Estoque | `/gerencial/estoque` | Saldos, compras, transferências e fornecedores |
+| Gestão | `/gerencial/gestao` | Preços, custos, markup, lucro e relatórios |
+| Cadastros | `/gerencial/cadastros` | Lojas, logins e perfis |
 
 Cada módulo é aberto pela tela de módulos e o menu dele não leva a outro. Atalhos pontuais (por exemplo "Mudar preço" no Resumo) só aparecem para quem tem o módulo de destino.
 
