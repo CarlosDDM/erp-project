@@ -40,15 +40,15 @@ public sealed class CashSessionHandlerTests
                 _scenario.Base.UnitOfWork, OrderScenario.Logger<OpenCashSessionHandler>())
             .Handle(new OpenCashSessionCommand(companyId, userId, amount), CancellationToken.None);
 
-    private Task<Result<CashSessionResponse>> Suprir(int id = 3, int userId = 1, decimal amount = 10m)
+    private Task<Result<CashSessionResponse>> Suprir(int id = 3, int userId = 1, decimal amount = 10m, int? expected = null)
         => new SupplyCashSessionHandler(Repository, _scenario.Base.Users, _scenario.Base.UnitOfWork,
                 OrderScenario.Logger<SupplyCashSessionHandler>())
-            .Handle(new SupplyCashSessionCommand(id, userId, amount, "Troco"), CancellationToken.None);
+            .Handle(new SupplyCashSessionCommand(id, userId, amount, "Troco", expected), CancellationToken.None);
 
-    private Task<Result<CashSessionResponse>> Sangrar(int id = 3, int userId = 1, decimal amount = 10m)
+    private Task<Result<CashSessionResponse>> Sangrar(int id = 3, int userId = 1, decimal amount = 10m, int? expected = null)
         => new WithdrawCashSessionHandler(Repository, _scenario.Base.Users, _scenario.Base.UnitOfWork,
                 OrderScenario.Logger<WithdrawCashSessionHandler>())
-            .Handle(new WithdrawCashSessionCommand(id, userId, amount, "Cofre"), CancellationToken.None);
+            .Handle(new WithdrawCashSessionCommand(id, userId, amount, "Cofre", expected), CancellationToken.None);
 
     private Task<Result<CashSessionResponse>> Fechar(int id = 3, int userId = 1, decimal cash = 100m)
         => new CloseCashSessionHandler(Repository, _scenario.Base.Users, _scenario.Base.UnitOfWork,
@@ -112,6 +112,21 @@ public sealed class CashSessionHandlerTests
 
         Assert.Equal([CashMovementType.Supply, CashMovementType.Withdrawal], Caixa.Movements.Select(m => m.Type));
         await _scenario.Base.UnitOfWork.Received(2).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task SuprimentoESangria_RepetidosDepoisDeGravados_DevemSerRecusados()
+    {
+        Assert.True((await Suprir(expected: 0)).IsSuccess);
+
+        // A mesma gravação, que demorou e chegou de novo, ainda conta zero movimentações.
+        var repetido = await Suprir(expected: 0);
+        var sangria = await Sangrar(expected: 0);
+
+        Assert.Equal(ErrorType.Conflict, repetido.ErrorType);
+        Assert.Equal(ErrorType.Conflict, sangria.ErrorType);
+        Assert.Single(Caixa.Movements);
+        Assert.True((await Sangrar(expected: 1)).IsSuccess);
     }
 
     [Fact]

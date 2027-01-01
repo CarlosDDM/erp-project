@@ -1,19 +1,11 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { Schema } from '../../../core/api/api';
-import { SaleService } from '../services/sale.service';
+import { SaleStore } from '../services/sale.store';
 import { FORMATS } from '../../../core/format';
-import { createTask } from '../../../core/task';
 import { PAYMENT_METHODS, PaymentMethod } from '../../../shared/sales/payment-methods';
 import { UI } from '../../../ui';
 import { TotalTag } from './total-tag';
+import { Unconfirmed } from './unconfirmed';
 
 export interface PaymentLine {
   method: PaymentMethod;
@@ -30,7 +22,7 @@ export function settle(total: number, lines: PaymentLine[]): { left: number; cha
 
 @Component({
   selector: 'app-payment',
-  imports: [UI, FORMATS, TotalTag],
+  imports: [UI, FORMATS, TotalTag, Unconfirmed],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div class="stack">
     <app-total-tag
@@ -72,12 +64,15 @@ export function settle(total: number, lines: PaymentLine[]): { left: number; cha
         </div>
       </form>
     }
+    @if (sale.unconfirmed()) {
+      <app-unconfirmed [busy]="sale.busy()" (check)="sale.recheck()" />
+    }
     <button
       uiButton
       type="button"
       data-testid="concluir"
-      [busy]="task.busy()"
-      [disabled]="balance().left > 0"
+      [busy]="sale.busy()"
+      [disabled]="balance().left > 0 || !!sale.unconfirmed()"
       (click)="finish()"
     >
       Concluir venda
@@ -128,9 +123,7 @@ export function settle(total: number, lines: PaymentLine[]): { left: number; cha
 })
 export class Payment {
   readonly order = input.required<Schema['OrderResponse']>();
-  readonly paid = output<Schema['OrderResponse']>();
-  private readonly saleService = inject(SaleService);
-  protected readonly task = createTask();
+  protected readonly sale = inject(SaleStore);
   protected readonly methods = PAYMENT_METHODS;
   protected readonly method = signal<PaymentMethod>('Cash');
   protected readonly lines = signal<PaymentLine[]>([]);
@@ -164,9 +157,7 @@ export class Payment {
     this.lines.update((list) => list.filter((_, i) => i !== index));
   }
 
-  protected async finish(): Promise<void> {
-    await this.task.run(async () =>
-      this.paid.emit(await this.saleService.checkout(this.order().id, { payments: this.lines() })),
-    );
+  protected finish(): void {
+    void this.sale.pay(this.lines());
   }
 }

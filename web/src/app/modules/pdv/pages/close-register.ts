@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Schema } from '../../../core/api/api';
-import { CashRegisterService } from '../services/cash-register.service';
+import { Unconfirmed } from '../components/unconfirmed';
+import { CashWrites } from '../services/cash-writes.store';
 import { FORMATS } from '../../../core/format';
 import { Session } from '../../../core/session';
-import { createTask } from '../../../core/task';
 import { ClosingTable, differenceText } from '../../../shared/sales/closing-table';
 import { PAYMENT_METHODS, PaymentMethod } from '../../../shared/sales/payment-methods';
 import { UI } from '../../../ui';
@@ -15,7 +15,7 @@ import { Register } from '../services/register.store';
 /** Fechamento cego: o operador conta primeiro e só depois vê o esperado. */
 @Component({
   selector: 'app-close-register',
-  imports: [UI, FORMATS, FormsModule, ClosingTable],
+  imports: [UI, FORMATS, FormsModule, ClosingTable, Unconfirmed],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ui-panel box>
     @if (closed(); as s) {
@@ -43,7 +43,14 @@ import { Register } from '../services/register.store';
         <ui-field label="Observação (opcional)"
           ><input name="note" maxlength="500" [(ngModel)]="note"
         /></ui-field>
-        <div class="row"><button uiButton [busy]="task.busy()">Fechar caixa</button></div>
+        @if (cash.unconfirmed()) {
+          <app-unconfirmed [busy]="cash.busy()" (check)="cash.recheck()" />
+        }
+        <div class="row">
+          <button uiButton [busy]="cash.busy()" [disabled]="!!cash.unconfirmed()">
+            Fechar caixa
+          </button>
+        </div>
       </form>
     }
   </ui-panel>`,
@@ -63,12 +70,11 @@ import { Register } from '../services/register.store';
   `,
 })
 export class CloseRegister {
-  private readonly cashRegisterService = inject(CashRegisterService);
+  protected readonly cash = inject(CashWrites);
   private readonly session = inject(Session);
   private readonly router = inject(Router);
   private readonly confirm = inject(Confirm);
   protected readonly register = inject(Register);
-  protected readonly task = createTask();
   protected readonly methods = PAYMENT_METHODS;
   protected readonly counted = signal<Partial<Record<PaymentMethod, number | null>>>({});
   protected readonly note = signal('');
@@ -89,15 +95,11 @@ export class CloseRegister {
     )
       return;
     const counted = this.methods.map((method) => ({ method, amount: this.counted()[method] ?? 0 }));
-    await this.task.run(async () => {
-      this.closed.set(
-        await this.cashRegisterService.close(id, {
-          userId: this.session.current.userId,
-          counted,
-          note: this.note().trim() || null,
-        }),
-      );
-    });
+    await this.cash.close(
+      id,
+      { userId: this.session.current.userId, counted, note: this.note().trim() || null },
+      (session) => this.closed.set(session),
+    );
   }
 
   protected again(): void {

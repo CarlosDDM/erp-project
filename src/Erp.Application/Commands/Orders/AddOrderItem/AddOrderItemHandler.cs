@@ -45,6 +45,11 @@ public sealed class AddOrderItemHandler : IRequestHandler<AddOrderItemCommand, R
         if (company.IsFailure)
             return Fail(company);
 
+        if (command.Item is { ExpectedQuantity: decimal expected, ProductId: int productId }
+            && (order.OrderItems.FirstOrDefault(i => i.ProductId == productId)?.Quantity ?? 0) != expected)
+            return Fail(Result.Fail("A quantidade desse item já mudou. Confira a venda antes de ler de novo.",
+                ErrorType.Conflict));
+
         var added = await _productRepository.AddItemsAsync(order, company.Value!, [command.Item], _blockRepository, ct);
 
         if (added.IsFailure)

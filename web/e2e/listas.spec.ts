@@ -24,7 +24,9 @@ test('a entrada do PDV mostra a loja e o operador depois dos 100 primeiros', asy
       companies: [{ companyId: store.companyId, roleId: store.roleId }],
     }),
   );
-  await many(101, (n) => erp.send('post', 'company', { name: `zz ${store.code} ${n}`, type: 'Matriz' }));
+  await many(101, (n) =>
+    erp.send('post', 'company', { name: `zz ${store.code} ${n}`, type: 'Matriz' }),
+  );
 
   await page.goto('/pdv/entrar');
   await expect(
@@ -58,7 +60,9 @@ test('acha pelo nome um fornecedor depois dos 100 primeiros', async ({ page, erp
 
   const supplier = page.getByRole('combobox', { name: 'Fornecedor' });
   await supplier.fill(`zz ${store.code}`);
-  await expect(page.getByText('Mostrando 12 de 101. Digite mais para achar os outros.')).toBeVisible();
+  await expect(
+    page.getByText('Mostrando 12 de 101. Digite mais para achar os outros.'),
+  ).toBeVisible();
   await supplier.fill(last);
   await page.getByRole('option', { name: last }).click();
   await expect(supplier).toHaveValue(last);
@@ -143,7 +147,9 @@ test('o PDV conta todas as vendas em espera, mesmo passando de 50', async ({ pag
 
 const searchHint = async (page: Page, term: string) => {
   await page.getByRole('combobox', { name: 'Produto' }).fill(term);
-  await expect(page.getByText('Mostrando 12 de 13. Digite mais para achar os outros.')).toBeVisible();
+  await expect(
+    page.getByText('Mostrando 12 de 13. Digite mais para achar os outros.'),
+  ).toBeVisible();
 };
 
 test('a busca de produto diz quando há mais resultados do que os mostrados', async ({

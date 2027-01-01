@@ -13,10 +13,11 @@ public sealed class OrderItemHandlerTests
 {
     private readonly OrderScenario _scenario = new();
 
-    private Task<Result<OrderResponse>> Incluir(int orderId = 5, int productId = 1, decimal quantity = 1m)
+    private Task<Result<OrderResponse>> Incluir(int orderId = 5, int productId = 1, decimal quantity = 1m, decimal? expected = null)
         => new AddOrderItemHandler(_scenario.Orders, _scenario.Base.Companies, _scenario.Base.Products,
                 _scenario.Base.Blocks, _scenario.Base.UnitOfWork, OrderScenario.Logger<AddOrderItemHandler>())
-            .Handle(new AddOrderItemCommand(orderId, new(productId, null, quantity)), CancellationToken.None);
+            .Handle(new AddOrderItemCommand(orderId, new(productId, null, quantity, ExpectedQuantity: expected)),
+                CancellationToken.None);
 
     private Task<Result<OrderResponse>> Alterar(int orderId = 5, int productId = 1, decimal quantity = 3m)
         => new UpdateOrderItemHandler(_scenario.Orders, _scenario.Base.Products, _scenario.Base.Blocks, _scenario.Base.UnitOfWork,
@@ -42,6 +43,19 @@ public sealed class OrderItemHandlerTests
         Assert.Equal(50m, order.Amount);
         Assert.Empty(_scenario.Base.Stock.Movements);
         await Salvou();
+    }
+
+    [Fact]
+    public async Task Incluir_QuantidadeEsperadaDiferente_DeveRecusarSemSomar()
+    {
+        // Uma inclusão atrasada chega depois que a repetida já entrou.
+        var order = _scenario.PedidoGravado();
+
+        var result = await Incluir(quantity: 3m, expected: 0m);
+
+        await _scenario.DeveFalhar(result, ErrorType.Conflict);
+        Assert.Equal(2m, Assert.Single(order.OrderItems).Quantity);
+        Assert.True((await Incluir(quantity: 3m, expected: 2m)).IsSuccess);
     }
 
     [Fact]

@@ -6061,6 +6061,76 @@
         }
       }
     },
+    "/api/CashSession/{id}/closing": {
+      "get": {
+        "tags": [
+          "CashSession"
+        ],
+        "summary": "A conferência de um caixa que o operador acabou de fechar, para quando a resposta do fechamento se perde.\r\nCaixa aberto ou fechado por outra pessoa não é encontrado: o PDV não consulta os demais caixas.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CashSessionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/CashSession/open": {
       "post": {
         "tags": [
@@ -6952,6 +7022,13 @@
           },
           "reason": {
             "type": "string"
+          },
+          "expectedMovements": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         },
         "description": "Suprimento ou sangria, sempre em dinheiro."
@@ -7149,6 +7226,13 @@
             "items": {
               "$ref": "#/components/schemas/OrderPaymentRequest"
             }
+          },
+          "expectedTotal": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },
@@ -7544,6 +7628,13 @@
             "type": "number",
             "format": "double",
             "default": 0
+          },
+          "expectedQuantity": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         },
         "description": "Informe o produto pelo Id ou pelo código de barras. O preço é sempre definido pelo servidor."

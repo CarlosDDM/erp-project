@@ -10,11 +10,11 @@ import {
 import type { Schema } from '../../../core/api/api';
 import { FORMATS } from '../../../core/format';
 import { mediaQuery } from '../../../core/media';
-import { createTask } from '../../../core/task';
 import { PaymentMethod } from '../../../shared/sales/payment-methods';
 import { UI } from '../../../ui';
-import { SaleService } from '../services/sale.service';
+import { SaleStore } from '../services/sale.store';
 import { settle } from './payment';
+import { Unconfirmed } from './unconfirmed';
 
 /** Valores de nota que cobrem a venda, do mais próximo ao mais alto. */
 export function noteSuggestions(total: number): number[] {
@@ -31,12 +31,15 @@ export function noteSuggestions(total: number): number[] {
  */
 @Component({
   selector: 'app-quick-pay',
-  imports: [UI, FORMATS],
+  imports: [UI, FORMATS, Unconfirmed],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div class="stack">
     <p class="due">
       <span>Total</span><strong>{{ total() | money }}</strong>
     </p>
+    @if (sale.unconfirmed()) {
+      <app-unconfirmed [busy]="sale.busy()" (check)="sale.recheck()" />
+    }
     @if (method() === 'Cash') {
       <form class="cash" (submit)="$event.preventDefault(); finish(received() ?? total())">
         <ui-field label="Valor entregue pelo cliente"
@@ -53,8 +56,8 @@ export function noteSuggestions(total: number): number[] {
           <button
             uiButton
             data-testid="concluir"
-            [busy]="task.busy()"
-            [disabled]="balance().left > 0"
+            [busy]="sale.busy()"
+            [disabled]="balance().left > 0 || !!sale.unconfirmed()"
           >
             Concluir venda
           </button>
@@ -67,14 +70,19 @@ export function noteSuggestions(total: number): number[] {
         data-testid="exato"
         [attr.data-autofocus]="touch() || null"
         [kind]="received() === null ? 'primary' : 'secondary'"
-        [busy]="task.busy()"
+        [busy]="sale.busy()"
+        [disabled]="!!sale.unconfirmed()"
         (click)="finish(total())"
       >
         Valor exato: {{ total() | money }}
       </button>
       <div class="notes" role="group" aria-label="Notas">
         @for (note of notes(); track note) {
-          <button type="button" [disabled]="task.busy()" (click)="finish(note)">
+          <button
+            type="button"
+            [disabled]="sale.busy() || !!sale.unconfirmed()"
+            (click)="finish(note)"
+          >
             <b>{{ note | money }}</b><span>troco {{ changeOf(note) | money }}</span>
           </button>
         }
@@ -87,7 +95,8 @@ export function noteSuggestions(total: number): number[] {
         class="exact"
         data-testid="concluir"
         data-autofocus
-        [busy]="task.busy()"
+        [busy]="sale.busy()"
+        [disabled]="!!sale.unconfirmed()"
         (click)="finish(total())"
       >
         Confirmar {{ method() | label }}
@@ -150,10 +159,8 @@ export function noteSuggestions(total: number): number[] {
 export class QuickPay {
   readonly order = input.required<Schema['OrderResponse']>();
   readonly method = input.required<PaymentMethod>();
-  readonly paid = output<Schema['OrderResponse']>();
   readonly split = output<void>();
-  private readonly saleService = inject(SaleService);
-  protected readonly task = createTask();
+  protected readonly sale = inject(SaleStore);
   protected readonly received = signal<number | null>(null);
   /** No toque, focar o campo abriria o teclado por cima dos botões. */
   protected readonly touch = mediaQuery('(pointer: coarse)');
@@ -167,14 +174,8 @@ export class QuickPay {
     return settle(this.total(), [{ method: 'Cash', amount: note }]).change;
   }
 
-  protected async finish(amount: number): Promise<void> {
+  protected finish(amount: number): void {
     if (settle(this.total(), [{ method: this.method(), amount }]).left > 0) return;
-    await this.task.run(async () =>
-      this.paid.emit(
-        await this.saleService.checkout(this.order().id, {
-          payments: [{ method: this.method(), amount }],
-        }),
-      ),
-    );
+    void this.sale.pay([{ method: this.method(), amount }]);
   }
 }

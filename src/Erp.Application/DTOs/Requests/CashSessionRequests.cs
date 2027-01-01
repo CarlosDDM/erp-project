@@ -5,7 +5,11 @@ namespace Erp.Application.DTOs.Requests;
 public sealed record OpenCashSessionRequest(int CompanyId, int UserId, decimal OpeningAmount);
 
 /// <summary>Suprimento ou sangria, sempre em dinheiro.</summary>
-public sealed record CashMovementRequest(int UserId, decimal Amount, string Reason);
+/// <remarks>
+/// ExpectedMovements é opcional: quantas movimentações o caixa tinha. Se não bater, o lançamento é recusado,
+/// para uma gravação repetida depois de uma demora não mexer no dinheiro duas vezes.
+/// </remarks>
+public sealed record CashMovementRequest(int UserId, decimal Amount, string Reason, int? ExpectedMovements = null);
 
 public sealed record CashCountRequest(OrderPaymentMethod Method, decimal Amount);
 

@@ -101,6 +101,14 @@ public sealed class CashSession
         return Result.Ok();
     }
 
+    /// <summary>
+    /// Recusa um lançamento feito sobre um caixa que já recebeu outro, como o repetido depois de uma demora.
+    /// Dois ao mesmo tempo são barrados pelo token de concorrência. Exige as movimentações carregadas.
+    /// </summary>
+    public Result EnsureMovements(int? expected) => expected is null || expected == _movements.Count
+        ? Result.Ok()
+        : Result.Fail("O caixa recebeu outro lançamento. Confira antes de registrar de novo.", ErrorType.Conflict);
+
     public Result Supply(int userId, decimal amount, string reason)
     {
         var valid = ValidateManualMovement(userId, amount, reason);

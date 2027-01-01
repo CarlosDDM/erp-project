@@ -4,6 +4,7 @@ import {
   Injector,
   afterNextRender,
   computed,
+  effect,
   inject,
   signal,
   viewChild,
@@ -24,7 +25,7 @@ import { SaleDone } from '../components/sale-done';
 import { Shelf } from '../components/shelf';
 import { PAY_BUTTONS, Ticket } from '../components/ticket';
 import { WeightForm } from '../components/weight-form';
-import { Order, OrderItem, SaleStore } from '../services/sale.store';
+import { OrderItem, SaleStore } from '../services/sale.store';
 
 /** Tela de venda: junta a prateleira e o cupom e decide qual janela está aberta. */
 @Component({
@@ -98,18 +99,13 @@ import { Order, OrderItem, SaleStore } from '../services/sale.store';
         (closed)="paying.set(null); shelf()?.reload(); focus()"
       >
         @if (splitting()) {
-          <app-payment [order]="o" (paid)="finished($event)" />
+          <app-payment [order]="o" />
         } @else {
-          <app-quick-pay
-            [order]="o"
-            [method]="paying()!"
-            (paid)="finished($event)"
-            (split)="splitting.set(true)"
-          />
+          <app-quick-pay [order]="o" [method]="paying()!" (split)="splitting.set(true)" />
         }
       </ui-dialog>
     }
-    @if (done(); as o) {
+    @if (sale.completed(); as o) {
       <ui-dialog title="Venda concluída" [width]="440" (closed)="next()"
         ><app-sale-done [order]="o" (next)="next()"
       /></ui-dialog>
@@ -241,9 +237,13 @@ export class Sale {
   protected readonly payTitle = computed(
     () => `Receber em ${PAY_BUTTONS.find((p) => p.method === this.paying())?.label}`,
   );
-  protected readonly done = signal<Order | null>(null);
-
   constructor() {
+    // O pagamento pode ser confirmado depois, por "Conferir de novo" ou ao recarregar a tela.
+    effect(() => {
+      if (!this.sale.completed()) return;
+      this.paying.set(null);
+      this.view.set('shelf');
+    });
     this.focus();
   }
 
@@ -336,14 +336,8 @@ export class Sale {
     this.focus();
   }
 
-  protected finished(order: Order): void {
-    this.paying.set(null);
-    this.done.set(order);
-    this.sale.clear();
-    this.view.set('shelf');
-  }
   protected next(): void {
-    this.done.set(null);
+    this.sale.completed.set(null);
     this.focus();
   }
 }

@@ -1,5 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, Provider, provideBrowserGlobalErrorListeners } from '@angular/core';
 import {
   Routes,
   provideRouter,
@@ -8,8 +8,9 @@ import {
 } from '@angular/router';
 
 /** Configuração comum às duas aplicações; cada uma traz as suas rotas. */
-export const appConfig = (routes: Routes): ApplicationConfig => ({
+export const appConfig = (routes: Routes, extra: Provider[] = []): ApplicationConfig => ({
   providers: [
+    ...extra,
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(),
     provideRouter(

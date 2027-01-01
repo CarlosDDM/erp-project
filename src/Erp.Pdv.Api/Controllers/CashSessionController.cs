@@ -8,6 +8,8 @@ using Erp.Application.Commands.CashSessions.SupplyCashSession;
 using Erp.Application.Commands.CashSessions.WithdrawCashSession;
 using Erp.Application.DTOs.Requests;
 using Erp.Application.DTOs.Responses;
+using Erp.Application.Queries.CashSessions.FindCashSession;
+using Erp.Domain.Enums;
 
 namespace Erp.Pdv.Api.Controllers;
 
@@ -17,6 +19,18 @@ public sealed class CashSessionController : CashSessionControllerBase
     public CashSessionController(IMediator mediator) : base(mediator)
     {
     }
+
+    /// <summary>
+    /// A conferência de um caixa que o operador acabou de fechar, para quando a resposta do fechamento se perde.
+    /// Caixa aberto ou fechado por outra pessoa não é encontrado: o PDV não consulta os demais caixas.
+    /// </summary>
+    [HttpGet("{id:int}/closing")]
+    [ProducesResponseType<CashSessionResponse>(StatusCodes.Status200OK)]
+    public Task<IActionResult> GetClosing([FromRoute] int id, [FromQuery] int userId, CancellationToken ct = default)
+        => SendAsync(new FindCashSessionQuery(id), ct,
+            session => session.Status == CashSessionStatus.Closed && session.ClosedByUserId == userId
+                ? Ok(session)
+                : NotFound(new ErrorResponse(StatusCodes.Status404NotFound, "Fechamento não encontrado.")));
 
     [HttpPost("open")]
     [ProducesResponseType<CashSessionResponse>(StatusCodes.Status201Created)]
@@ -32,14 +46,16 @@ public sealed class CashSessionController : CashSessionControllerBase
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
     public Task<IActionResult> Supply([FromRoute] int id, [FromBody] CashMovementRequest request,
         CancellationToken ct = default)
-        => SendAsync(new SupplyCashSessionCommand(id, request.UserId, request.Amount, request.Reason), ct);
+        => SendAsync(new SupplyCashSessionCommand(id, request.UserId, request.Amount, request.Reason, request.ExpectedMovements),
+            ct);
 
     [HttpPost("{id:int}/withdrawal")]
     [ProducesResponseType<CashSessionResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
     public Task<IActionResult> Withdrawal([FromRoute] int id, [FromBody] CashMovementRequest request,
         CancellationToken ct = default)
-        => SendAsync(new WithdrawCashSessionCommand(id, request.UserId, request.Amount, request.Reason), ct);
+        => SendAsync(new WithdrawCashSessionCommand(id, request.UserId, request.Amount, request.Reason, request.ExpectedMovements),
+            ct);
 
     [HttpPost("{id:int}/close")]
     [ProducesResponseType<CashSessionResponse>(StatusCodes.Status200OK)]

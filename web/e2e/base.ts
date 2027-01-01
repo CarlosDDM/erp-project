@@ -1,4 +1,5 @@
 import { APIRequestContext, Page, expect, test as base } from '@playwright/test';
+import { writeFile } from 'node:fs/promises';
 
 export interface Store {
   companyId: number;
@@ -133,8 +134,23 @@ export const toast = (page: Page, text: string | RegExp) =>
   expect(page.locator('ui-toasts').getByText(text)).toBeVisible();
 
 /** Todo teste falha se a tela registrar um erro no console. Respostas 4xx esperadas não contam. */
-export const test = base.extend<{ erp: Erp; clean: void }>({
+export const test = base.extend<{ erp: Erp; clean: void; evidence: void }>({
   erp: async ({ request }, use) => use(new Erp(request)),
+  // Quando um teste falha, guarda em test-results o que os serviços registraram e o que ficou sem resposta.
+  evidence: [
+    async ({ request }, use, testInfo) => {
+      await use();
+      if (testInfo.status === testInfo.expectedStatus) return;
+      const log = await request
+        .get('/__teste/log', { timeout: 5_000 })
+        .then((r) => r.text())
+        .catch((e: Error) => `O servidor de teste não respondeu: ${e.message}`);
+      const path = testInfo.outputPath('servicos.log');
+      await writeFile(path, log);
+      await testInfo.attach('servicos.log', { path, contentType: 'text/plain' });
+    },
+    { auto: true },
+  ],
   clean: [
     async ({ page }, use) => {
       const errors: string[] = [];

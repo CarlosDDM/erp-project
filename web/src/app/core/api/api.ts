@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
-import { Observable, catchError, firstValueFrom, throwError } from 'rxjs';
+import { Injectable, InjectionToken, inject } from '@angular/core';
+import { Observable, TimeoutError, catchError, firstValueFrom, throwError, timeout } from 'rxjs';
 import type { components, paths } from './schema';
 
 /** Tipos do contrato da API: `Schema['OrderResponse']`. */
@@ -32,6 +32,19 @@ type Args<O> = O extends { parameters: { path: object } }
 /** Envio e filtros de uma operação, para os serviços declararem seus parâmetros. */
 export type BodyOf<M extends Method, P extends PathsWith<M>> = Body<Operation<P, M>>;
 export type QueryOf<P extends PathsWith<'get'>> = Query<Operation<P, 'get'>>;
+
+/** Quanto esperar a resposta, em milissegundos, antes de desistir. */
+export interface Timeouts {
+  read: number;
+  write: number;
+  upload: number;
+}
+
+/** O padrão é o do Gerencial, folgado para relatórios longos; o PDV, com o cliente esperando, usa menos. */
+export const API_TIMEOUTS = new InjectionToken<Timeouts>('limites de tempo da API', {
+  factory: () => ({ read: 180_000, write: 180_000, upload: 300_000 }),
+});
+export const PDV_TIMEOUTS: Timeouts = { read: 15_000, write: 20_000, upload: 300_000 };
 
 /** Erro já traduzido em uma mensagem que pode ser mostrada na tela. */
 export class ApiError extends Error {
@@ -75,6 +88,7 @@ export class ApiError extends Error {
 @Injectable({ providedIn: 'root' })
 export class Api {
   private readonly http = inject(HttpClient);
+  private readonly timeouts = inject(API_TIMEOUTS);
 
   get<P extends PathsWith<'get'>>(
     path: P,
@@ -129,9 +143,29 @@ export class Api {
 
   private send<T>(method: Method, url: string, body?: unknown, query?: object): Observable<T> {
     // Sem a barra do começo, o endereço vale a partir do <base href>: /pdv/api ou /gerencial/api.
+    const limit =
+      body instanceof FormData
+        ? this.timeouts.upload
+        : this.timeouts[method === 'get' ? 'read' : 'write'];
+
     return this.http
       .request<T>(method, url.replace(/^\//, ''), { body, params: cleanQuery(query) })
-      .pipe(catchError((e: HttpErrorResponse) => throwError(() => ApiError.from(e))));
+      .pipe(
+        // Desistir cancela o pedido no navegador, mas o servidor ainda pode terminar de gravar.
+        timeout({ first: limit }),
+        catchError((e: HttpErrorResponse | TimeoutError) =>
+          throwError(() =>
+            e instanceof TimeoutError
+              ? new ApiError(
+                  0,
+                  method === 'get'
+                    ? 'O servidor demorou demais para responder. Tente de novo.'
+                    : 'O servidor demorou demais para responder. Confira se foi gravado antes de repetir.',
+                )
+              : ApiError.from(e),
+          ),
+        ),
+      );
   }
 }
 

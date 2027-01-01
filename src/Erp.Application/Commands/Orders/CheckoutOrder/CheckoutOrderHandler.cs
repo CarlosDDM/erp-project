@@ -53,6 +53,9 @@ public sealed class CheckoutOrderHandler : IRequestHandler<CheckoutOrderCommand,
         if (order is null)
             return Fail(OrderRules.OrderNotFound(command.OrderId));
 
+        if (order.Status == OrderStatus.Pending && command.ExpectedTotal is decimal total && total != order.Amount)
+            return Fail(Result.Fail("O total da venda mudou. Confira os itens antes de receber.", ErrorType.Conflict));
+
         var payments = (command.Payments ?? [])
             .Select(p => p is null ? null! : new PaymentInput(p.Method, p.Amount))
             .ToList();

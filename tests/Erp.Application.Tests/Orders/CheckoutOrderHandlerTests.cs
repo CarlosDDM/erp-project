@@ -12,11 +12,12 @@ public sealed class CheckoutOrderHandlerTests
 {
     private readonly OrderScenario _scenario = new();
 
-    private Task<Result<OrderResponse>> Finalizar(int orderId = 5, decimal amount = 20m)
+    private Task<Result<OrderResponse>> Finalizar(int orderId = 5, decimal amount = 20m, decimal? total = null)
         => new CheckoutOrderHandler(_scenario.Orders, _scenario.Base.Companies, _scenario.Base.Products,
                 _scenario.Base.Users, _scenario.CashSessions, _scenario.Base.Ledger, _scenario.Base.Blocks,
                 _scenario.Base.UnitOfWork, OrderScenario.Logger<CheckoutOrderHandler>())
-            .Handle(new CheckoutOrderCommand(orderId, [new(OrderPaymentMethod.Cash, amount)]), CancellationToken.None);
+            .Handle(new CheckoutOrderCommand(orderId, [new(OrderPaymentMethod.Cash, amount)], total),
+                CancellationToken.None);
 
     private Task<Result<OrderResponse>> Cancelar(int orderId = 5, int userId = 1, string reason = "Desistência")
         => new CancelOrderHandler(_scenario.Orders, _scenario.Base.Users, _scenario.CashSessions, _scenario.Base.Ledger,
@@ -44,6 +45,19 @@ public sealed class CheckoutOrderHandlerTests
         Assert.Equal(5, movement.OrderId);
         Assert.Equal(1, movement.UserId);
         await Salvou();
+    }
+
+    [Fact]
+    public async Task Finalizar_TotalDiferenteDoQueATelaMostrou_DeveRecusar()
+    {
+        // Um item gravado com atraso mudou o total sem o operador ver: o troco sairia errado.
+        var order = _scenario.PedidoGravado();
+
+        var result = await Finalizar(amount: 50m, total: 10m);
+
+        await _scenario.DeveFalhar(result, ErrorType.Conflict);
+        Assert.Equal(OrderStatus.Pending, order.Status);
+        Assert.True((await Finalizar(amount: 50m, total: 20m)).IsSuccess);
     }
 
     [Fact]

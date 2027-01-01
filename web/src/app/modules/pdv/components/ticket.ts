@@ -4,6 +4,7 @@ import { PaymentMethod } from '../../../shared/sales/payment-methods';
 import { UI } from '../../../ui';
 import { OrderItem, SaleStore } from '../services/sale.store';
 import { TotalTag } from './total-tag';
+import { Unconfirmed } from './unconfirmed';
 
 /** Formas de receber direto da venda, com a tecla de cada uma. */
 export const PAY_BUTTONS: { method: PaymentMethod; label: string; key: string }[] = [
@@ -16,7 +17,7 @@ export const PAY_BUTTONS: { method: PaymentMethod; label: string; key: string }[
 /** A venda: itens, total e o que fazer com ela. */
 @Component({
   selector: 'app-ticket',
-  imports: [UI, FORMATS, TotalTag],
+  imports: [UI, FORMATS, TotalTag, Unconfirmed],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<header>
       <h2>{{ sale.order() ? 'Venda ' + sale.order()!.id : 'Nova venda' }}</h2>
@@ -83,6 +84,9 @@ export const PAY_BUTTONS: { method: PaymentMethod; label: string; key: string }[
         </p>
       }
       <app-total-tag [value]="sale.total()" />
+      @if (sale.unconfirmed()) {
+        <app-unconfirmed [busy]="sale.busy()" (check)="sale.recheck()" />
+      }
       <div class="pay">
         @for (p of payButtons; track p.method) {
           <button
@@ -104,7 +108,7 @@ export const PAY_BUTTONS: { method: PaymentMethod; label: string; key: string }[
           kind="secondary"
           type="button"
           aria-keyshortcuts="F8"
-          [disabled]="!sale.items().length"
+          [disabled]="!sale.items().length || !!sale.unconfirmed()"
           (click)="hold.emit()"
         >
           Deixar em espera
@@ -114,7 +118,7 @@ export const PAY_BUTTONS: { method: PaymentMethod; label: string; key: string }[
           kind="secondary"
           type="button"
           class="remove"
-          [disabled]="!sale.order()"
+          [disabled]="!sale.order() || !!sale.unconfirmed()"
           (click)="discard.emit()"
         >
           Cancelar venda

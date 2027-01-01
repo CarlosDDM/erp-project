@@ -5051,6 +5051,76 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/CashSession/{id}/closing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A conferência de um caixa que o operador acabou de fechar, para quando a resposta do fechamento se perde.
+         *     Caixa aberto ou fechado por outra pessoa não é encontrado: o PDV não consulta os demais caixas.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    userId?: number;
+                };
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CashSessionResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/CashSession/open": {
         parameters: {
             query?: never;
@@ -5764,6 +5834,8 @@ export interface components {
             /** Format: double */
             amount: number;
             reason: string;
+            /** Format: int32 */
+            expectedMovements?: null | number;
         };
         CashMovementResponse: {
             /** Format: int32 */
@@ -5823,6 +5895,8 @@ export interface components {
         CashSessionStatus: "Open" | "Closed";
         CheckoutOrderRequest: {
             payments: components["schemas"]["OrderPaymentRequest"][];
+            /** Format: double */
+            expectedTotal?: null | number;
         };
         CloseCashSessionRequest: {
             /** Format: int32 */
@@ -5952,6 +6026,8 @@ export interface components {
              * @default 0
              */
             discount?: number;
+            /** Format: double */
+            expectedQuantity?: null | number;
         };
         OrderItemResponse: {
             /** Format: int32 */

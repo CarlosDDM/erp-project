@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { CashRegisterService } from '../services/cash-register.service';
+import { CashWrites } from '../services/cash-writes.store';
 import { FORMATS } from '../../../core/format';
 import { Session } from '../../../core/session';
-import { createTask } from '../../../core/task';
 import { UI } from '../../../ui';
 import { Register } from '../services/register.store';
+import { Unconfirmed } from './unconfirmed';
 
 @Component({
   selector: 'app-open-register',
-  imports: [UI, FORMATS],
+  imports: [UI, FORMATS, Unconfirmed],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ui-panel box>
     @if (register.open(); as other) {
@@ -24,7 +24,12 @@ import { Register } from '../services/register.store';
         <ui-field label="Dinheiro na gaveta"
           ><ui-money testId="abertura" [(value)]="amount"
         /></ui-field>
-        <button uiButton [busy]="task.busy()">Abrir caixa com {{ amount() ?? 0 | money }}</button>
+        @if (cash.unconfirmed()) {
+          <app-unconfirmed [busy]="cash.busy()" (check)="recheck()" />
+        }
+        <button uiButton [busy]="cash.busy()" [disabled]="!!cash.unconfirmed()">
+          Abrir caixa com {{ amount() ?? 0 | money }}
+        </button>
       </form>
     }
   </ui-panel>`,
@@ -49,22 +54,19 @@ import { Register } from '../services/register.store';
   `,
 })
 export class OpenRegister {
-  private readonly cashRegisterService = inject(CashRegisterService);
+  protected readonly cash = inject(CashWrites);
   private readonly session = inject(Session);
   protected readonly register = inject(Register);
-  protected readonly task = createTask();
   protected readonly amount = signal<number | null>(null);
 
   protected async open(): Promise<void> {
     const { companyId, userId } = this.session.current;
-    if (
-      await this.task.run(
-        () =>
-          this.cashRegisterService.open({ companyId, userId, openingAmount: this.amount() ?? 0 }),
-        'Caixa aberto.',
-      )
-    )
+    if (await this.cash.open({ companyId, userId, openingAmount: this.amount() ?? 0 }))
       this.register.state.reload();
+  }
+
+  protected async recheck(): Promise<void> {
+    if (await this.cash.recheck()) this.register.state.reload();
   }
 
   protected go(companyId: number, companyName: string): void {

@@ -36,6 +36,11 @@ public sealed class SupplyCashSessionHandler : IRequestHandler<SupplyCashSession
         if (session is null)
             return Fail(CashSessionRules.CashSessionNotFound(command.CashSessionId));
 
+        var unchanged = session.EnsureMovements(command.ExpectedMovements);
+
+        if (unchanged.IsFailure)
+            return Fail(unchanged);
+
         var user = await _userRepository.ValidateActiveUserAsync(command.UserId, ct);
 
         if (user.IsFailure)

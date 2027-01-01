@@ -33,6 +33,9 @@ Enquanto não há login, a entrada só pergunta a loja e o operador, sem senha. 
 | `npm run api`   | Atualiza os tipos depois de uma mudança nas APIs, que precisam estar rodando em desenvolvimento |
 | `npm run build` | Gera a versão final em `dist/gerencial/browser` e `dist/pdv/browser`                            |
 
+Quando um teste de tela falha, `test-results/<teste>/servicos.log` guarda a saída dos dois serviços e os
+pedidos que ficaram sem resposta. A próxima execução apaga a pasta: copie antes o que for analisar.
+
 ## Navegação
 
 - `/gerencial/inicio` é a tela de módulos: um bloco por módulo permitido, com um aviso só quando há o que fazer. Quem tem um módulo só vai direto para ele ao entrar.
@@ -58,6 +61,10 @@ Enquanto não há login, a entrada só pergunta a loja e o operador, sem senha. 
 | F6    | Receber no débito       |
 | F7    | Receber no crédito      |
 | F8    | Deixar em espera        |
+
+O PDV desiste de uma consulta em 15 segundos e de uma gravação em 20 (o Gerencial, em 3 minutos; foto, em 5).
+Sem resposta, nada é repetido sozinho: a tela relê o que ficou gravado e, se nem isso responder, mostra
+"Conferir de novo" e não deixa cobrar antes.
 
 Na tela de venda, F4 a F7 não chegam ao navegador. Cartão e Pix pedem uma confirmação; em dinheiro, o valor exato ou uma nota finalizam de uma vez.
 

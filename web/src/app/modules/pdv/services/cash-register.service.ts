@@ -10,6 +10,11 @@ export class CashRegisterService {
     return this.api.get('/api/CashSession/current', { query });
   }
 
+  /** Só responde depois do caixa fechado por este operador. */
+  closing(id: number, userId: number) {
+    return this.api.get('/api/CashSession/{id}/closing', { path: { id }, query: { userId } });
+  }
+
   open(body: BodyOf<'post', '/api/CashSession/open'>) {
     return this.api.post('/api/CashSession/open', { body });
   }

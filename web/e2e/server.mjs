@@ -70,6 +70,18 @@ await client.query(readFileSync(script, 'utf8').replace(/^\uFEFF/, ''));
 await client.end();
 
 let stopping = false;
+/** Fim da saída de cada serviço e os pedidos sem resposta: a evidência quando um teste falha. */
+const output = { gerencial: '', pdv: '' };
+const waiting = new Map();
+const keep = (name) => (chunk) => (output[name] = (output[name] + chunk).slice(-200_000));
+const report = () =>
+  [
+    'Pedidos sem resposta:',
+    ...[...waiting.values()].map(
+      (w) => `  ${w.what} há ${((Date.now() - w.since) / 1000).toFixed(1)} s`,
+    ),
+    ...Object.entries(output).map(([name, text]) => `\n===== ${name} =====\n${text}`),
+  ].join('\n');
 
 async function start(name) {
   const service = services[name];
@@ -78,10 +90,11 @@ async function start(name) {
   // Os valores de S3 são falsos: nenhum teste pode tocar o armazenamento real.
   const child = spawn('dotnet', [join(folder, `bin/Release/net11.0/${service.project}.dll`)], {
     cwd: folder,
-    stdio: ['ignore', 'ignore', 'inherit'],
+    stdio: ['ignore', 'pipe', 'pipe'],
     env: {
       ...process.env,
       ASPNETCORE_ENVIRONMENT: 'Production',
+      Logging__Console__FormatterOptions__ColorBehavior: 'Disabled',
       ASPNETCORE_URLS: `http://127.0.0.1:${service.port}`,
       ASPNETCORE_WEBROOT: screens(name),
       ConnectionStrings__DefaultConnection: `Host=127.0.0.1;Port=${dbPort};Database=erp;Username=postgres;Password=e2e;SSL Mode=Disable`,
@@ -94,6 +107,11 @@ async function start(name) {
     },
   });
   service.process = child;
+  child.stdout.setEncoding('utf8').on('data', keep(name));
+  child.stderr.setEncoding('utf8').on('data', (chunk) => {
+    process.stderr.write(chunk);
+    keep(name)(chunk);
+  });
   child.on('exit', () => {
     // Parado sem ninguém pedir: não adianta continuar os testes.
     if (service.process === child) void stop();
@@ -120,6 +138,8 @@ async function halt(name) {
 
 // Faz o papel do IIS: /pdv vai para um serviço, /gerencial para o outro, e um serviço parado responde 503.
 const front = createServer(async (req, res) => {
+  if (req.url === '/__teste/log')
+    return res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' }).end(report());
   const control = /^\/__teste\/(gerencial|pdv)\/(parar|iniciar)$/.exec(req.url);
   if (control) {
     await (control[2] === 'parar' ? halt : start)(control[1]);
@@ -127,6 +147,9 @@ const front = createServer(async (req, res) => {
   }
   const name = /^\/(gerencial|pdv)(?=$|[/?])/.exec(req.url)?.[1];
   if (!name) return res.writeHead(302, { location: '/gerencial/' }).end();
+
+  waiting.set(res, { what: `${req.method} ${req.url}`, since: Date.now() });
+  res.on('close', () => res.writableFinished && waiting.delete(res));
 
   const upstream = forward(
     {
@@ -139,6 +162,8 @@ const front = createServer(async (req, res) => {
       agent: false,
     },
     (answer) => {
+      // Respondeu o serviço, mesmo que a tela já tenha desistido.
+      waiting.delete(res);
       res.writeHead(answer.statusCode, answer.headers);
       answer.pipe(res);
     },

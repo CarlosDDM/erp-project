@@ -51,5 +51,5 @@ public sealed class OrderController : OrderControllerBase
     [ProducesResponseType<OrderResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
     public Task<IActionResult> Checkout([FromRoute] int id, [FromBody] CheckoutOrderRequest request, CancellationToken ct = default)
-        => SendAsync(new CheckoutOrderCommand(id, request.Payments), ct);
+        => SendAsync(new CheckoutOrderCommand(id, request.Payments, request.ExpectedTotal), ct);
 }
