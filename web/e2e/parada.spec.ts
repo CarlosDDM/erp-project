@@ -1,7 +1,7 @@
 import type { APIRequestContext } from '@playwright/test';
 import type { Client } from 'pg';
 import { enter, expect, test, toast } from './base';
-import { Outside, channel, database, order } from './canais';
+import { Outside, channel, database, order, sign, wooOrder } from './canais';
 
 // Estes testes param um serviço de verdade, então rodam um de cada vez.
 // O serviço religado compila as consultas de novo na primeira chamada.
@@ -134,6 +134,13 @@ test('matar o Gerencial no meio do processamento não perde pedido nem vende dua
     expect(await count(db, sold, id)).toBe(before);
 
     await service(request, 'gerencial', 'iniciar');
+    // As chaves de proteção ficam em disco: o segredo do webhook continua legível depois do reinício.
+    const known = wooOrder(1, item.barcode, { status: 'on-hold' });
+    expect(
+      (await site.webhook('order.updated', known, sign(known, 'outro-segredo-qualquer'))).status(),
+    ).toBe(401);
+    const ping = await site.webhook('product.updated', known);
+    expect(ping.status()).toBe(200);
     await expect.poll(() => count(db, completed, id), { timeout: 60_000 }).toBe(30);
     expect(await count(db, sold, id)).toBe(30);
     expect(await count(db, movements, id)).toBe(30);

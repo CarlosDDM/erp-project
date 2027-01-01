@@ -215,6 +215,8 @@ test('fornecedor, perfil, usuário e dados fiscais', async ({ page, erp }) => {
   await page.getByRole('link', { name: 'Lojas' }).click();
   // A lista é paginada e os outros testes criam lojas: a deste pode estar adiante.
   const actions = page.getByRole('button', { name: `Mais ações de ${store.companyName}` });
+  // Primeiro a tela de Lojas: antes disso a tabela na tela ainda é a de Logins.
+  await expect(page.getByRole('heading', { name: 'Lojas', level: 1 })).toBeVisible();
   await expect(page.getByRole('row').nth(1)).toBeVisible();
   while (!(await actions.isVisible())) {
     const next = page.getByRole('button', { name: 'Próxima' });

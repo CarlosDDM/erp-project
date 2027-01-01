@@ -297,6 +297,28 @@ test('força de vendas com preço diferente espera aprovação; venda sem caixa 
   expect(await erp.stock(store, item)).toBe(9);
 });
 
+test('cada canal tem um limite de chamadas por minuto, e um não gasta o do outro', async ({
+  request,
+  erp,
+}) => {
+  const store = await erp.store();
+  const busy = new Outside(request, await channel(erp, store));
+  const quiet = new Outside(request, await channel(erp, store));
+
+  // Mais que o dobro do limite: mesmo que o minuto vire no meio, alguma passa do limite.
+  const statuses: number[] = [];
+  for (let i = 0; i < 14; i++)
+    statuses.push(
+      ...(await Promise.all(
+        Array.from({ length: 50 }, async () => (await busy.get('pedidos/nenhum')).status()),
+      )),
+    );
+
+  expect(statuses.filter((s) => s === 404).length).toBeGreaterThanOrEqual(300);
+  expect(statuses).toContain(429);
+  expect((await quiet.get('pedidos/nenhum')).status()).toBe(404);
+});
+
 test('corpo grande demais e JSON quebrado são recusados; o PDV não tem a entrada', async ({
   request,
   erp,
