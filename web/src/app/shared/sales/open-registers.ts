@@ -16,8 +16,10 @@ import { OpenRegistersService } from './open-registers.service';
           @for (s of shown(); track s.id) {
             <li>
               <span
-                ><b>{{ s.userName }}</b
-                ><small class="soft">{{ s.companyName }}</small></span
+                ><b>{{ s.userName }}</b>
+                @if (companyId() === null) {
+                  <small class="soft">{{ s.companyName }}</small>
+                }</span
               ><span class="soft">desde {{ s.openedAt | when }}</span>
             </li>
           }

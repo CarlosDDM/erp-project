@@ -55,11 +55,16 @@ import { UI } from '../ui';
     }
     ul {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+      grid-template-columns: minmax(0, 1fr);
       column-gap: 32px;
       margin: 0;
       padding: 0;
       list-style: none;
+    }
+    @media (min-width: 1600px) {
+      ul {
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      }
     }
     li {
       display: flex;

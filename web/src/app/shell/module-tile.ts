@@ -76,17 +76,14 @@ import { Icon } from '../ui/icon';
       font-size: 14px;
     }
     .status {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
       align-self: end;
-      gap: 6px;
       font-weight: 500;
     }
     .status:not(:empty) {
       margin-top: 8px;
     }
     b {
+      margin-right: 6px;
       font-size: 20px;
       font-weight: 600;
     }
