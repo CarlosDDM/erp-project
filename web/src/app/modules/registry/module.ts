@@ -8,7 +8,7 @@ export const registryModule: AppModule = {
   icon: 'registry',
   links: [
     { path: 'lojas', label: 'Lojas' },
-    { path: 'usuarios', label: 'Usuários' },
+    { path: 'usuarios', label: 'Logins' },
     { path: 'perfis', label: 'Perfis' },
   ],
   load: () => import('./registry.routes'),

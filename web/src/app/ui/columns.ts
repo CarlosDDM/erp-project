@@ -12,30 +12,41 @@ const whole = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
   selector: 'ui-columns',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div
-    class="plot"
-    role="list"
-    [attr.aria-label]="label()"
-    [class.many]="days().length > 16"
-  >
-    @for (d of columns(); track d.name) {
-      <div
-        class="col"
-        role="listitem"
-        tabindex="0"
-        [class.today]="d.today"
-        [attr.aria-label]="d.text"
-        [style.--size]="d.height + '%'"
-      >
-        <span class="value" aria-hidden="true">{{ d.short }}</span>
-        <i aria-hidden="true"></i>
-        <span class="day" aria-hidden="true">{{ d.day }}</span>
-      </div>
-    }
-  </div>`,
+      class="plot"
+      role="list"
+      [attr.aria-label]="label()"
+      [class.many]="days().length > 16"
+      [class.sparse]="sparse()"
+    >
+      @for (d of columns(); track d.name) {
+        <div
+          class="col"
+          role="listitem"
+          tabindex="0"
+          [class.today]="d.today"
+          [class.none]="!d.value"
+          [attr.aria-label]="d.text"
+          [style.--size]="d.height + '%'"
+        >
+          <span class="value" aria-hidden="true">{{ d.short }}</span>
+          <i aria-hidden="true"></i>
+          <span class="day" aria-hidden="true">{{ d.day }}</span>
+        </div>
+      }
+    </div>
+    @if (sparse()) {
+      <p class="note">Aparecem só os dias com venda e o de hoje.</p>
+    }`,
   styles: `
     :host {
       display: block;
       container-type: inline-size;
+    }
+    .note {
+      display: none;
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--soft);
     }
     .plot {
       display: flex;
@@ -129,6 +140,13 @@ const whole = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
         position: static;
         visibility: visible;
       }
+      /* Em linhas, um mês quase sem venda seria uma tela de traços vazios. */
+      .sparse .col.none:not(.today) {
+        display: none;
+      }
+      .note {
+        display: block;
+      }
     }
   `,
 })
@@ -136,6 +154,10 @@ export class Columns {
   readonly label = input.required<string>();
   /** Dias no formato AAAA-MM-DD. */
   readonly days = input.required<{ name: string; value: number }[]>();
+  /** A maioria dos dias sem venda. */
+  protected readonly sparse = computed(
+    () => this.days().filter((d) => !d.value).length > this.days().length / 2,
+  );
   protected readonly columns = computed(() => {
     const max = Math.max(1, ...this.days().map((d) => d.value));
     const now = toInputDate(new Date());
@@ -143,6 +165,7 @@ export class Columns {
       const today = d.name === now;
       return {
         name: d.name,
+        value: d.value,
         today,
         day: today ? 'hoje' : d.name.slice(8),
         // Dia sem venda fica só com o traço: uma fileira de zeros não informa nada.

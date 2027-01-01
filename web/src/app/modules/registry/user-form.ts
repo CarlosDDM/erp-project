@@ -38,7 +38,7 @@ import { UsersService } from './users.service';
         ><ui-field label="Perfil"><app-role-select [(value)]="role" /></ui-field>
       }
     </div>
-    <div><button uiButton [busy]="task.busy()" [disabled]="!valid()">Salvar usuário</button></div>
+    <div><button uiButton [busy]="task.busy()" [disabled]="!valid()">Salvar login</button></div>
   </form>`,
 })
 export class UserForm {
@@ -71,7 +71,7 @@ export class UserForm {
               password: this.password(),
               companies: [{ companyId: this.company()!, roleId: this.role()! }],
             }),
-      'Usuário salvo.',
+      'Login salvo.',
     );
     if (ok) this.saved.emit();
   }

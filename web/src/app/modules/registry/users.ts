@@ -16,10 +16,10 @@ type User = Schema['UserResponse'];
   imports: [UI, FormsModule, UserForm, UserAccess],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ui-page-header
-      title="Usuários"
+      title="Logins"
       text="Cada pessoa pode ter um perfil diferente em cada loja."
       ><button uiButton type="button" (click)="editing.set({ user: null })">
-        Novo usuário
+        Novo login
       </button></ui-page-header
     >
     <ui-filters
@@ -85,12 +85,12 @@ type User = Schema['UserResponse'];
           </div>
           <ui-pagination [total]="list.totalCount" [size]="size" [(page)]="page" />
         } @else {
-          <ui-empty text="Nenhum usuário cadastrado." />
+          <ui-empty text="Nenhum login cadastrado." />
         }
       }
     </ui-load>
     @if (editing(); as e) {
-      <ui-dialog [title]="e.user?.name ?? 'Novo usuário'" [width]="600" (closed)="editing.set(null)"
+      <ui-dialog [title]="e.user?.name ?? 'Novo login'" [width]="600" (closed)="editing.set(null)"
         ><app-user-form [user]="e.user" (saved)="editing.set(null); refresh()" />
         @if (e.user; as u) {
           <hr />
@@ -118,7 +118,7 @@ export class Users {
     if (
       await this.task.run(
         () => (u.isDisabled ? this.usersService.enable(u.id) : this.usersService.disable(u.id)),
-        u.isDisabled ? 'Usuário ativado.' : 'Usuário desativado.',
+        u.isDisabled ? 'Login ativado.' : 'Login desativado.',
       )
     )
       this.refresh();

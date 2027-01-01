@@ -236,7 +236,11 @@ export const PAY_BUTTONS: { method: PaymentMethod; label: string; key: string }[
     kbd {
       font: 500 14px var(--sans);
     }
-    @media (pointer: coarse) {
+    /* Sem teclado, as teclas F4 a F7 não servem para nada. */
+    @media (pointer: coarse), (max-width: 760px) {
+      .pay button {
+        justify-content: center;
+      }
       kbd {
         display: none;
       }

@@ -50,6 +50,17 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       font-weight: 500;
       border-color: var(--edge);
     }
+    /* No celular os filtros dividem a linha quando cabem dois. */
+    @media (max-width: 600px) {
+      :host ::ng-deep ui-field:not(.labeled) {
+        flex: 1 1 140px;
+        max-width: none;
+      }
+      :host ::ng-deep ui-field:not(.labeled) select {
+        width: 100%;
+        max-width: 100%;
+      }
+    }
   `,
 })
 export class Filters {}

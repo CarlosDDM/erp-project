@@ -16,7 +16,7 @@ export default [
       },
       {
         path: 'usuarios',
-        title: 'Usuários',
+        title: 'Logins',
         loadComponent: () => import('./users').then((m) => m.Users),
       },
       {

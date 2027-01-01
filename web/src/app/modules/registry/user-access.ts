@@ -8,7 +8,7 @@ import { UI } from '../../ui';
 import { RoleSelect } from './role-select';
 import { UsersService } from './users.service';
 
-/** Lojas, perfis e senha de um usuário já cadastrado. Cada mudança é gravada na hora. */
+/** Lojas, perfis e senha de um login já cadastrado. Cada mudança é gravada na hora. */
 @Component({
   selector: 'app-user-access',
   imports: [UI, FormsModule, CompanySelect, RoleSelect],
@@ -91,7 +91,7 @@ export class UserAccess {
   protected leave(companyId: number): Promise<void> {
     return this.update(
       () => this.usersService.removeCompany(this.user().id, companyId),
-      'Usuário retirado da loja.',
+      'Login retirado da loja.',
     );
   }
   protected changePassword(): Promise<void> {
