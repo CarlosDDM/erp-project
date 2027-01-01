@@ -6,6 +6,8 @@ import {
   inject,
   input,
   runInInjectionContext,
+  signal,
+  untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { from, switchMap } from 'rxjs';
@@ -25,7 +27,7 @@ import { UI } from '../ui';
   template: `<ui-panel title="Para resolver">
     @if (list().length) {
       <ul>
-        @for (t of list(); track t.title) {
+        @for (t of shown(); track t.title) {
           <li>
             <span
               ><strong>{{ t.title }}</strong
@@ -37,6 +39,11 @@ import { UI } from '../ui';
           </li>
         }
       </ul>
+      @if (shown().length < list().length) {
+        <button uiButton kind="secondary" type="button" class="all" (click)="all.set(true)">
+          Ver todos
+        </button>
+      }
     } @else if (loading()) {
       <p class="soft" role="status">Carregando…</p>
     } @else if (!failed().length) {
@@ -76,6 +83,9 @@ import { UI } from '../ui';
     }
     li span {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     strong {
       font-weight: 500;
@@ -84,11 +94,16 @@ import { UI } from '../ui';
       font-size: 14px;
     }
     li a {
+      /* Sem isto o link encolhe (min-width: 0 global) e o texto dele passa da borda. */
+      flex: none;
       display: inline-flex;
       align-items: center;
       min-height: 44px;
       font-weight: 500;
       white-space: nowrap;
+    }
+    .all {
+      margin-top: 8px;
     }
     .error {
       display: flex;
@@ -102,19 +117,25 @@ import { UI } from '../ui';
 })
 export class HomeTodos {
   readonly modules = input.required<AppModule[]>();
+  /** Quantos mostrar antes de "Ver todos"; sem limite, todos. */
+  readonly limit = input<number>();
+  protected readonly all = signal(false);
   private readonly injector = inject(EnvironmentInjector);
   private readonly sources = computed(() =>
     this.modules()
       .filter((m) => m.todos)
+      // A busca cria um efeito, que o Angular não aceita nascer dentro de um cálculo.
       .map((module) => ({
         name: module.name,
-        items: runInInjectionContext(this.injector, () =>
-          load(
-            () => true,
-            () =>
-              from(module.todos!()).pipe(
-                switchMap((file) => runInInjectionContext(this.injector, file.default)),
-              ),
+        items: untracked(() =>
+          runInInjectionContext(this.injector, () =>
+            load(
+              () => true,
+              () =>
+                from(module.todos!()).pipe(
+                  switchMap((file) => runInInjectionContext(this.injector, file.default)),
+                ),
+            ),
           ),
         ),
       })),
@@ -122,6 +143,9 @@ export class HomeTodos {
 
   protected readonly list = computed(() =>
     byRank(this.sources().flatMap((s) => s.items.data() ?? [])),
+  );
+  protected readonly shown = computed(() =>
+    this.all() ? this.list() : this.list().slice(0, this.limit()),
   );
   protected readonly loading = computed(() => this.sources().some((s) => s.items.loading()));
   protected readonly failed = computed(() => this.sources().filter((s) => s.items.error()));

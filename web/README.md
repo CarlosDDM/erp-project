@@ -40,6 +40,7 @@ pedidos que ficaram sem resposta. A próxima execução apaga a pasta: copie ant
 ## Navegação
 
 - `/inicio` (no Gerencial) é a tela inicial: o vendido hoje, os caixas abertos, "Para resolver" e um bloco por módulo permitido, com um aviso só quando há o que fazer. Loja nova vê os primeiros passos. Quem tem um módulo só vai direto para ele ao entrar.
+- No celular a ordem é: vendido hoje, módulos, "Para resolver" com três linhas e "Ver todos", e os caixas abertos.
 - "Para resolver" junta as linhas de cada módulo (`module-todos.service.ts`), carregadas à parte: a falha de um não esconde as dos outros. As regras ficam em `shared/todo`, também usadas no Resumo da Gestão.
 - **Configurações** (`/configuracoes`, antes `/cadastros`) abre pelo botão do topo: lojas, logins, perfis e opções.
 - Dentro de um módulo, o menu mostra só as telas dele e "Todos os módulos". No celular abre por botão.

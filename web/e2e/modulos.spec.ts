@@ -311,3 +311,48 @@ function cnpj(): string {
   }
   return digits.join('');
 }
+
+test('no celular, os módulos vêm logo depois do vendido e "Para resolver" mostra três', async ({
+  page,
+  erp,
+}) => {
+  const store = await erp.store();
+  await erp.openRegister(store);
+  const sold = await erp.product(store, 'Vendido', { price: 7, stock: 5 });
+  await erp.sale(store, sold, 1);
+  // Sem preço: mais um aviso, além dos três de venda bloqueada.
+  await erp.product(store, 'Sem preco');
+  for (const name of ['Um', 'Dois', 'Tres', 'Quatro']) {
+    const item = await erp.product(store, name, { price: 5 });
+    await erp.send('put', `product/${item.id}/blocks/Sale`, {
+      allCompanies: false,
+      companyIds: [store.companyId],
+      reason: 'Recolhimento',
+      userId: store.userId,
+    });
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await enter(page, store, '/inicio');
+
+  const todos = page.locator('app-home-todos');
+  await expect(todos.getByRole('listitem')).toHaveCount(3);
+  const top = async (text: string) =>
+    (await page.getByText(text, { exact: true }).boundingBox())!.y;
+  expect(await top('Vendido hoje')).toBeLessThan(await top('Módulos'));
+  expect(await top('Módulos')).toBeLessThan(await top('Para resolver'));
+  const folder = process.env['PASTA_FOTOS'];
+  if (folder) {
+    await page.screenshot({ path: `${folder}/9-inicio-celular.png` });
+    await page.setViewportSize({ width: 390, height: 1500 });
+    await page.screenshot({ path: `${folder}/9b-inicio-celular-inteiro.png` });
+    await page.setViewportSize({ width: 390, height: 844 });
+  }
+
+  await todos.getByRole('button', { name: 'Ver todos' }).click();
+  expect(await todos.getByRole('listitem').count()).toBeGreaterThan(3);
+
+  // No computador continua como era: a lista inteira, ao lado dos números e acima dos módulos.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(todos.getByRole('button', { name: 'Ver todos' })).toHaveCount(0);
+  expect(await top('Para resolver')).toBeLessThan(await top('Módulos'));
+});

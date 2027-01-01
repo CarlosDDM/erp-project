@@ -1,8 +1,10 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Access } from '../core/access';
 import { formatMoney } from '../core/format';
 import { load } from '../core/load';
+import { mediaQuery } from '../core/media';
 import { Session } from '../core/session';
 import { OpenRegisters } from '../shared/sales/open-registers';
 import { Stat } from '../ui/stat';
@@ -18,7 +20,7 @@ import { AvailableModules } from './modules';
  */
 @Component({
   selector: 'app-launcher',
-  imports: [UI, Stat, RouterLink, ModuleTile, HomeTodos, OpenRegisters],
+  imports: [UI, Stat, RouterLink, NgTemplateOutlet, ModuleTile, HomeTodos, OpenRegisters],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<header>
       <span class="mark"><ui-icon name="store" /></span>
@@ -78,16 +80,15 @@ import { AvailableModules } from './modules';
                     <a routerLink="/vendas">Ver vendas</a>
                   }
                 </ui-panel>
-                <ui-panel title="Caixas abertos">
-                  <app-open-registers [companyId]="session.current.companyId" [limit]="4" />
-                  @if (access.can('sales')) {
-                    <a routerLink="/vendas/caixas">Ver caixas</a>
-                  }
-                </ui-panel>
+                @if (!narrow()) {
+                  <ng-container [ngTemplateOutlet]="registers" />
+                }
               }
             }
           </ui-load>
-          <app-home-todos [modules]="modules.list()" />
+          @if (!narrow()) {
+            <app-home-todos [modules]="modules.list()" />
+          }
         </div>
         <h2>Módulos</h2>
         <nav aria-label="Módulos">
@@ -95,6 +96,23 @@ import { AvailableModules } from './modules';
             <app-module-tile [module]="m" />
           }
         </nav>
+        <!-- No celular os módulos vêm logo depois do vendido; o resto fica abaixo deles. -->
+        @if (narrow()) {
+          <div class="below">
+            <app-home-todos [modules]="modules.list()" [limit]="3" />
+            @if (progress.data() && !progress.data()!.starting && showsSales()) {
+              <ng-container [ngTemplateOutlet]="registers" />
+            }
+          </div>
+        }
+        <ng-template #registers>
+          <ui-panel title="Caixas abertos">
+            <app-open-registers [companyId]="session.current.companyId" [limit]="4" />
+            @if (access.can('sales')) {
+              <a class="more" routerLink="/vendas/caixas">Ver caixas</a>
+            }
+          </ui-panel>
+        </ng-template>
       } @else {
         <ui-empty
           text="Seu usuário ainda não tem acesso a nenhum módulo. Peça a liberação ao administrador da loja."
@@ -204,7 +222,13 @@ import { AvailableModules } from './modules';
         flex: 2 1 420px;
       }
     }
-    .top a {
+    .below {
+      display: grid;
+      gap: 16px;
+      margin-top: 24px;
+    }
+    .top a,
+    .below a.more {
       display: inline-flex;
       align-items: center;
       min-height: 44px;
@@ -263,6 +287,9 @@ import { AvailableModules } from './modules';
       nav {
         gap: 10px;
       }
+      h2 {
+        margin-top: 20px;
+      }
     }
   `,
 })
@@ -273,6 +300,7 @@ export class Launcher {
   protected readonly access = inject(Access);
   private readonly home = inject(HomeService);
   protected readonly money = formatMoney;
+  protected readonly narrow = mediaQuery('(max-width: 600px)');
   protected readonly tiles = computed(() => this.modules.list().filter((m) => !m.top));
   protected readonly top = computed(() => this.modules.list().filter((m) => m.top));
   protected readonly showsSales = computed(
