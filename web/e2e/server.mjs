@@ -18,13 +18,16 @@ const run = (...args) =>
 if (!existsSync(join(screens, 'index.html'))) throw new Error('Gere as telas antes: npm run build');
 
 run('tool', 'restore');
-run('build', api);
+// Release, para não disputar os arquivos com uma API aberta em desenvolvimento.
+run('build', api, '-c', 'Release');
 const script = join(temp, 'banco.sql');
 run(
   'ef',
   'migrations',
   'script',
   '--no-build',
+  '--configuration',
+  'Release',
   '--project',
   'src/Erp.Infra.Data',
   '--startup-project',
@@ -59,7 +62,7 @@ await client.query(readFileSync(script, 'utf8').replace(/^\uFEFF/, ''));
 await client.end();
 
 // Os valores de S3 são falsos: nenhum teste pode tocar o armazenamento real.
-const server = spawn('dotnet', [join(api, 'bin/Debug/net11.0/Erp.Api.dll')], {
+const server = spawn('dotnet', [join(api, 'bin/Release/net11.0/Erp.Api.dll')], {
   cwd: api,
   stdio: ['ignore', 'ignore', 'inherit'],
   env: {

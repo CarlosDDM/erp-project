@@ -13,7 +13,7 @@ test('sem nenhuma loja, a entrada cadastra a primeira e abre a administração',
   await page.getByLabel('Senha').fill('senha-de-teste');
   await save.click();
 
-  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page).toHaveURL(/\/backoffice$/);
   await expect(page.getByText('Ainda não há vendas neste período.')).toBeVisible();
   await page.reload();
   await expect(page.getByText('Dona da Loja')).toBeVisible();

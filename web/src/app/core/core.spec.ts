@@ -1,7 +1,7 @@
-import { settle } from '../pdv/payment';
-import { lineCost } from '../admin/purchase-form';
-import { flatten } from '../shared/category-tree';
-import { parseEntry } from '../shared/product-search';
+import { settle } from '../pdv/components/payment';
+import { lineCost } from '../backoffice/stock/purchase-line';
+import { flatten } from '../shared/catalog/category-tree';
+import { parseEntry } from '../shared/catalog/product-search';
 import { parseNumber } from '../ui/number-input';
 import { ApiError, buildUrl, cleanQuery } from './api/api';
 import { toInstants } from './dates';

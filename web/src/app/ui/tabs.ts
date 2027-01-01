@@ -29,7 +29,7 @@ export interface Tab {
       display: flex;
       gap: 4px;
       overflow-x: auto;
-      border-bottom: 2px solid var(--ink);
+      border-bottom: 2px solid var(--blue);
     }
     button {
       flex: none;
@@ -47,7 +47,7 @@ export interface Tab {
     }
     [aria-selected='true'],
     [aria-selected='true']:hover {
-      background: var(--ink);
+      background: var(--blue);
       color: #fff;
     }
   `,

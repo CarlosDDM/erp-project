@@ -4,9 +4,10 @@
   "scripts": {
     "start": "ng serve --proxy-config proxy.conf.json",
     "build": "ng build",
-    "test": "ng test --watch=false",
+    "test": "node tools/check-modules.mjs && ng test --watch=false",
     "e2e": "ng build && playwright test",
-    "api": "node tools/update-api.mjs"
+    "api": "node tools/update-api.mjs",
+    "modulos": "node tools/check-modules.mjs"
   },
   "private": true,
   "packageManager": "npm@11.19.0",

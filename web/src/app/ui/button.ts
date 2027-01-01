@@ -17,9 +17,9 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       gap: 10px;
       min-height: 44px;
       padding: 8px 18px;
-      border: 2px solid var(--ink);
+      border: 2px solid var(--blue);
       border-radius: 4px;
-      background: var(--ink);
+      background: var(--blue);
       color: #fff;
       font:
         600 16px/1.2 Barlow,
@@ -30,11 +30,11 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       white-space: nowrap;
     }
     :host(:hover) {
-      background: #3a372e;
+      background: var(--blue-deep);
     }
     :host(.secondary) {
       background: transparent;
-      color: var(--ink);
+      color: var(--blue);
     }
     :host(.secondary:hover),
     :host(.quiet:hover) {
@@ -42,7 +42,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     }
     :host(.quiet) {
       background: transparent;
-      color: var(--ink);
+      color: var(--blue);
       border-color: transparent;
       text-decoration: underline;
       text-underline-offset: 4px;
@@ -53,7 +53,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       border-color: var(--red);
     }
     :host(.danger:hover) {
-      background: #8f0b20;
+      background: #960c22;
     }
     :host(:disabled),
     :host([aria-busy='true']) {

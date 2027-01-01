@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { Store, enter, expect, test, toast } from './base';
 
 const field = (page: Page) => page.getByRole('combobox', { name: 'Produto' });
-const total = (page: Page) => page.locator('app-sale > aside').getByTestId('total');
+const total = (page: Page) => page.locator('app-ticket').getByTestId('total');
 const scan = async (page: Page, text: string) => {
   await field(page).fill(text);
   await field(page).press('Enter');
@@ -204,4 +204,40 @@ test('mostra erro e permite tentar de novo quando a rede cai', async ({ page, er
   await page.unroute('**/api/CashSession/current*');
   await page.getByRole('button', { name: 'Tentar de novo' }).click();
   await expect(page.getByRole('heading', { name: 'Abrir o caixa' })).toBeVisible();
+});
+
+test('vende tocando nos produtos da prateleira, por departamento', async ({ page, erp }) => {
+  const store = await erp.store();
+  await erp.openRegister(store);
+  const department = await erp.send('post', 'category', { name: `Padaria ${store.code}` });
+  const pao = await erp.product(store, 'Pão', { price: 1.5, stock: 50 });
+  const semPreco = await erp.product(store, 'Novidade');
+  for (const item of [pao, semPreco])
+    await erp.send('put', `product/${item.id}/category`, { categoryId: department.id });
+  await enter(page, store, '/pdv');
+
+  await page.getByRole('button', { name: `Padaria ${store.code}` }).click();
+  const shelf = page.locator('app-shelf');
+  await expect(shelf.getByRole('button', { name: semPreco.name })).toBeDisabled();
+  for (let i = 0; i < 3; i++) await shelf.getByRole('button', { name: pao.name }).click();
+  await expect(total(page)).toHaveText('R$ 4,50');
+  await expect(field(page)).toBeFocused();
+
+  await page.getByRole('button', { name: `Alterar ${pao.name}` }).click();
+  await page.getByRole('button', { name: 'Aumentar' }).click();
+  await page.getByRole('button', { name: 'Salvar item' }).click();
+  await expect(total(page)).toHaveText('R$ 6,00');
+});
+
+test('no celular alterna entre produtos e venda', async ({ page, erp }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const store = await ready(page, erp);
+  const item = await erp.product(store, 'Suco', { price: 8, stock: 5 });
+  await scan(page, item.barcode);
+  await expect(page.getByRole('button', { name: /Ver venda \(1\)/ })).toContainText('R$ 8,00');
+  await expect(page.locator('app-ticket')).toBeHidden();
+  await page.getByRole('button', { name: /Ver venda/ }).click();
+  await expect(page.getByTestId('receber')).toBeVisible();
+  await page.getByRole('button', { name: 'Voltar aos produtos' }).click();
+  await expect(field(page)).toBeVisible();
 });

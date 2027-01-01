@@ -12,8 +12,6 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     :host {
       display: grid;
       align-content: start;
-      padding-top: 10px;
-      border-top: 2px solid var(--ink);
     }
     strong {
       font: 700 32px/1.15 var(--display);

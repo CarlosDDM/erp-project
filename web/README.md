@@ -1,6 +1,6 @@
 # Telas do ERP
 
-Angular 22. Duas áreas: `/pdv` (frente de caixa) e `/admin` (administração).
+Angular 22. Duas áreas: `/pdv` (frente de caixa) e `/backoffice` (administração da loja).
 
 ## Desenvolver
 
@@ -22,13 +22,21 @@ Enquanto não há login, a entrada só pergunta a loja e o operador, sem senha. 
 
 ## Organização
 
-| Pasta                          | Conteúdo                                                        |
-| ------------------------------ | --------------------------------------------------------------- |
-| `src/app/core`                 | Acesso à API, operador, formatos e avisos                       |
-| `src/app/ui`                   | Componentes visuais, sem regra de negócio                       |
-| `src/app/shared`               | Peças usadas no PDV e na administração, como a busca de produto |
-| `src/app/pdv`, `src/app/admin` | As telas                                                        |
-| `e2e`                          | Testes de tela                                                  |
+| Pasta                | Conteúdo                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------- |
+| `src/app/core`       | Acesso à API, operador, formatos e avisos                                                   |
+| `src/app/ui`         | Componentes visuais, sem regra de negócio                                                   |
+| `src/app/shared`     | Peças e serviços usados nas duas áreas: busca de produto, vendas, devoluções e lojas        |
+| `src/app/entry`      | Escolha de loja e operador                                                                  |
+| `src/app/pdv`        | Frente de caixa: `pages`, `components` e `services`                                         |
+| `src/app/backoffice` | Administração por assunto: `catalog`, `stock`, `sales`, `reports`, `registry` e `dashboard` |
+| `e2e`                | Testes de tela                                                                              |
+
+### Regras entre módulos
+
+- O PDV não usa nada do backoffice, nem o contrário. O que serve aos dois fica em `shared`.
+- Telas e componentes não chamam a API: usam um serviço (`*.service.ts`). Os serviços de cada área só existem dentro dela.
+- `npm run modulos` confere essas regras e roda junto com `npm test`.
 
 `src/app/core/api/schema.ts` e `openapi.json` são gerados: não edite à mão.
 

@@ -15,8 +15,7 @@ export interface Bar {
     @for (b of bars(); track $index) {
       <li>
         <div class="top">
-          <span>{{ b.label }}</span
-          ><b>{{ b.text }}</b>
+          <span>{{ b.label }}</span><b>{{ b.text }}</b>
         </div>
         <div class="track"><div [style.width.%]="width(b)"></div></div>
         @if (b.note) {
@@ -44,7 +43,7 @@ export interface Bar {
     }
     .track div {
       height: 100%;
-      background: var(--ink);
+      background: var(--blue);
     }
     small {
       font-size: 14px;

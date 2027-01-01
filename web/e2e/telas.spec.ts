@@ -1,23 +1,23 @@
 import { enter, expect, test } from './base';
 
 const paths = [
-  '/admin',
-  '/admin/vendas',
-  '/admin/devolucoes',
-  '/admin/caixas',
-  '/admin/relatorios',
-  '/admin/produtos',
-  '/admin/produtos/novo',
-  '/admin/categorias',
-  '/admin/precos',
-  '/admin/estoque',
-  '/admin/compras',
-  '/admin/compras/nova',
-  '/admin/transferencias',
-  '/admin/fornecedores',
-  '/admin/empresas',
-  '/admin/usuarios',
-  '/admin/perfis',
+  '/backoffice',
+  '/backoffice/vendas',
+  '/backoffice/devolucoes',
+  '/backoffice/caixas',
+  '/backoffice/relatorios',
+  '/backoffice/produtos',
+  '/backoffice/produtos/novo',
+  '/backoffice/categorias',
+  '/backoffice/precos',
+  '/backoffice/estoque',
+  '/backoffice/compras',
+  '/backoffice/compras/nova',
+  '/backoffice/transferencias',
+  '/backoffice/fornecedores',
+  '/backoffice/empresas',
+  '/backoffice/usuarios',
+  '/backoffice/perfis',
   '/pdv',
   '/pdv/vendas',
   '/pdv/fechar',
@@ -37,7 +37,11 @@ for (const [name, width, height] of [
     for (const path of paths) {
       await page.goto(path);
       await expect(page.getByText('Carregando…')).toHaveCount(0);
-      await expect(page.locator('h1').first(), path).toBeVisible();
+      // No PDV do celular só um lado aparece por vez, e o título fica no outro.
+      await expect(
+        page.locator('h1, app-shelf').filter({ visible: true }).first(),
+        path,
+      ).toBeVisible();
       // O conteúdo principal pode rolar para baixo, nunca para o lado.
       const extra = await page.evaluate(() =>
         Math.max(
@@ -54,7 +58,7 @@ for (const [name, width, height] of [
 
 test('o menu do celular abre e leva à tela escolhida', async ({ page, erp }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await enter(page, await erp.store(), '/admin');
+  await enter(page, await erp.store(), '/backoffice');
   await page.getByRole('button', { name: 'Menu' }).click();
   await page.getByRole('link', { name: 'Compras' }).click();
   await expect(page.getByRole('heading', { name: 'Compras' })).toBeVisible();
@@ -75,7 +79,7 @@ test('gravar enquanto a lista ainda carrega não deixa a tela desatualizada', as
     await new Promise((resolve) => setTimeout(resolve, 2500));
     await route.fulfill({ response: old }).catch(() => {});
   });
-  await enter(page, store, '/admin/categorias');
+  await enter(page, store, '/backoffice/categorias');
   await page.getByRole('button', { name: 'Novo departamento' }).click();
   await page.getByLabel('Nome').fill(`Padaria ${store.code}`);
   await page.getByRole('button', { name: 'Salvar' }).click();

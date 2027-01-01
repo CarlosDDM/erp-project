@@ -9,7 +9,7 @@ test('categorias, produto, compra e preço recomendado', async ({ page, erp }) =
     phone: '1133334444',
     email: 'a@exemplo.com',
   });
-  await enter(page, store, '/admin/categorias');
+  await enter(page, store, '/backoffice/categorias');
 
   await page.getByRole('button', { name: 'Novo departamento' }).click();
   await page.getByLabel('Nome').fill(`Mercearia ${c}`);
@@ -77,7 +77,7 @@ test('categorias, produto, compra e preço recomendado', async ({ page, erp }) =
 test('edita e exclui um produto', async ({ page, erp }) => {
   const store = await erp.store();
   const item = await erp.product(store, 'Café', { price: 20, stock: 3, cost: 10 });
-  await enter(page, store, '/admin/produtos');
+  await enter(page, store, '/backoffice/produtos');
   await page.getByLabel('Buscar').fill(item.barcode);
   await page.getByRole('button', { name: 'Buscar' }).click();
   await page.getByRole('link', { name: `Editar ${item.name}` }).click();
@@ -98,7 +98,7 @@ test('edita e exclui um produto', async ({ page, erp }) => {
 test('ajusta o estoque e transfere para a filial', async ({ page, erp }) => {
   const store = await erp.store();
   const item = await erp.product(store, 'Sabão', { price: 5 });
-  await enter(page, store, '/admin/empresas');
+  await enter(page, store, '/backoffice/empresas');
   await page.getByRole('button', { name: 'Nova loja' }).click();
   await page.getByLabel('Nome').fill(`Filial ${store.code}`);
   await page.getByLabel('Matriz').selectOption({ label: store.companyName });
@@ -137,7 +137,7 @@ test('ajusta o estoque e transfere para a filial', async ({ page, erp }) => {
 test('fornecedor, perfil, usuário e dados fiscais', async ({ page, erp }) => {
   const store = await erp.store(),
     c = store.code;
-  await enter(page, store, '/admin/fornecedores');
+  await enter(page, store, '/backoffice/fornecedores');
   await page.getByRole('button', { name: 'Novo fornecedor' }).click();
   await page.getByLabel('Nome').fill(`Atacado ${c}`);
   await page.getByLabel('CNPJ').fill('11222333000180');
@@ -203,7 +203,7 @@ test('relatórios, CSV, resumo, caixas e devoluções', async ({ page, erp }) =>
   const b = await erp.product(store, 'Pão', { price: 10, stock: 10, cost: 8 });
   const order = await erp.sale(store, a, 3);
   await erp.sale(store, b, 1);
-  await enter(page, store, '/admin');
+  await enter(page, store, '/backoffice');
   await expect(page.getByText('R$ 100,00').first()).toBeVisible();
 
   await page.getByRole('link', { name: 'Relatórios' }).click();

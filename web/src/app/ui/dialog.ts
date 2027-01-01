@@ -35,10 +35,10 @@ import {
       border: 0;
       border-radius: 6px;
       color: inherit;
-      box-shadow: 0 0 0 2px var(--ink);
+      border-top: 8px solid var(--blue);
     }
     dialog::backdrop {
-      background: rgb(29 27 22 / 0.55);
+      background: rgb(20 35 106 / 0.5);
     }
     header {
       display: flex;

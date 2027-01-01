@@ -29,6 +29,10 @@ type Args<O> = O extends { parameters: { path: object } }
   ? [options: Options<O>]
   : [options?: Options<O>];
 
+/** Envio e filtros de uma operação, para os serviços declararem seus parâmetros. */
+export type BodyOf<M extends Method, P extends PathsWith<M>> = Body<Operation<P, M>>;
+export type QueryOf<P extends PathsWith<'get'>> = Query<Operation<P, 'get'>>;
+
 /** Erro já traduzido em uma mensagem que pode ser mostrada na tela. */
 export class ApiError extends Error {
   constructor(

@@ -5,14 +5,18 @@
 @import '@fontsource/barlow-condensed/700.css';
 
 :root {
+  /* Encarte de supermercado: azul que assina, amarelo que mostra preço, vermelho que alerta. */
+  --blue: #1b2f8a;
+  --blue-deep: #14236a;
   --tag: #ffd21f;
-  --ink: #1d1b16;
-  --soft: #5d5a52;
+  --red: #c4122f;
+  --green: #17693d;
+  --ink: #171a2b;
+  --soft: #565a6b;
   --paper: #fff;
-  --shelf: #f0f1ef;
-  --line: #d5d6d2;
-  --red: #b80f2a;
-  --green: #1c6b3f;
+  --shelf: #f0f0ec;
+  --steel: #c6c9d2;
+  --line: #dcdde0;
   --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
 }
 
@@ -64,7 +68,7 @@ a {
   color: inherit;
 }
 :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
 
@@ -85,7 +89,7 @@ input[type='radio'] {
   width: 20px;
   height: 20px;
   margin: 0;
-  accent-color: var(--ink);
+  accent-color: var(--blue);
   flex: none;
 }
 textarea {
@@ -114,7 +118,7 @@ th {
   font-weight: 600;
   color: var(--soft);
   padding: 8px 12px 8px 0;
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 2px solid var(--steel);
   white-space: nowrap;
 }
 td {
@@ -133,6 +137,9 @@ th:last-child:has(.soft) {
 .num {
   text-align: right;
   white-space: nowrap;
+}
+tbody tr:hover td {
+  background: #fafaf7;
 }
 .scroll {
   overflow-x: auto;
@@ -198,4 +205,29 @@ th:last-child:has(.soft) {
     inset: 0 auto auto 0;
     width: 76mm;
   }
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+input[type='file'] {
+  max-width: 100%;
+  font: inherit;
+  font-size: 15px;
+}
+::file-selector-button {
+  min-height: 40px;
+  margin-right: 10px;
+  padding: 0 14px;
+  border: 2px solid var(--blue);
+  border-radius: 4px;
+  background: none;
+  color: var(--blue);
+  font:
+    600 15px Barlow,
+    sans-serif;
+  cursor: pointer;
 }

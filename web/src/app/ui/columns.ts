@@ -13,8 +13,7 @@ import { formatMoney } from '../core/format';
       }
     </div>
     <div class="axis">
-      <span>{{ columns().at(0)?.day }}</span
-      ><span>{{ columns().at(-1)?.day }}</span>
+      <span>{{ columns().at(0)?.day }}</span><span>{{ columns().at(-1)?.day }}</span>
     </div>`,
   styles: `
     .plot {
@@ -35,7 +34,7 @@ import { formatMoney } from '../core/format';
       width: 100%;
       max-width: 40px;
       margin: auto auto 0;
-      background: var(--ink);
+      background: var(--blue);
     }
     .col:hover i,
     .col:focus i {
