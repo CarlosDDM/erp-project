@@ -50,7 +50,7 @@ public sealed class Supplier
     public Result Disable()
     {
         if (this.IsDisabled)
-            return Result.Fail("Fornecedor já desabilitado.");
+            return Result.Fail("O fornecedor já está inativo.");
 
         this.IsDisabled = true;
         this.UpdatedAt = DateTime.UtcNow;
@@ -61,7 +61,7 @@ public sealed class Supplier
     public Result Enable()
     {
         if (!this.IsDisabled)
-            return Result.Fail("Fornecedor já habilitado.");
+            return Result.Fail("O fornecedor já está ativo.");
 
         this.IsDisabled = false;
         this.UpdatedAt = DateTime.UtcNow;

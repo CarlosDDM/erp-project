@@ -43,7 +43,7 @@ public sealed class StockTests
         var result = Stock.Create(companyId, 2, 10m);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("O Id da company é obrigatório e não pode ser negativo.", result.Error);
+        Assert.Equal("Informe uma loja válida.", result.Error);
     }
 
     [Theory]
@@ -54,7 +54,7 @@ public sealed class StockTests
         var result = Stock.Create(1, productId, 10m);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("O id do product é obrigatório e não pode ser negativo.", result.Error);
+        Assert.Equal("Informe um produto válido.", result.Error);
     }
 
     [Fact]
@@ -63,7 +63,7 @@ public sealed class StockTests
         var result = Stock.Create(1, 2, -0.001m);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("Quantity não pode ser negativa.", result.Error);
+        Assert.Equal("A quantidade não pode ser negativa.", result.Error);
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public sealed class StockTests
         var result = Stock.Create(1, 2, 1.0001m);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("Quantity deve ter no máximo 3 casas decimais.", result.Error);
+        Assert.Equal("A quantidade deve ter no máximo 3 casas decimais.", result.Error);
     }
 
     [Theory]
@@ -96,7 +96,7 @@ public sealed class StockTests
 
     [Theory]
     [InlineData("0", "A quantidade da movimentação não pode ser zero.")]
-    [InlineData("1.0001", "Quantity deve ter no máximo 3 casas decimais.")]
+    [InlineData("1.0001", "A quantidade deve ter no máximo 3 casas decimais.")]
     [InlineData("-10.001", "Estoque insuficiente para a movimentação.")]
     public void ApplyMovement_QuantidadeInvalida_DeveRetornarErrorSemAlterarEstado(string quantidade, string erro)
     {

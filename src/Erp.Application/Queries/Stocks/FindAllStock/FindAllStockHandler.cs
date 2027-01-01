@@ -24,7 +24,7 @@ public sealed class FindAllStockHandler : IRequestHandler<FindAllStockQuery, Res
         var search = string.IsNullOrWhiteSpace(query.Search) ? null : query.Search.Trim();
 
         var result = await _repository.ListBalancesAsync(
-            query.Page, query.PageSize, query.CompanyId, query.ProductId, search, query.OnlyAvailable, ct);
+            query.Page, query.PageSize, query.CompanyId, query.ProductId, search, query.OnlyAvailable, query.OnlyOutOfStock, ct);
 
         var items = result.Items.Select(StockResponse.From).ToList();
 

@@ -37,7 +37,7 @@ public sealed class DisableCompanyHandler : IRequestHandler<DisableCompanyComman
             return Fail(result);
 
         if (company.Type == CompanyType.Matriz && await _repository.HasActiveBranchesAsync(command.Id, ct))
-            return Fail(Result.Fail("A matriz possui filiais ativas e não pode ser desabilitada.", ErrorType.Conflict));
+            return Fail(Result.Fail("A matriz possui filiais ativas e não pode ser desativada.", ErrorType.Conflict));
 
         var saved = await _unitOfWork.SaveChangesAsync(ct);
 

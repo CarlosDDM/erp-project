@@ -119,7 +119,7 @@ public sealed class CreateSellingPriceHandlerTests
         var result = await _handler.Handle(command, CancellationToken.None);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("A Company não existe ou não encontrada.", result.Error);
+        Assert.Equal("Loja não encontrada.", result.Error);
 
         await _sellingPriceRepository
             .DidNotReceive()
@@ -145,7 +145,7 @@ public sealed class CreateSellingPriceHandlerTests
         var result = await _handler.Handle(command, CancellationToken.None);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("A Company está desabilitada.", result.Error);
+        Assert.Equal("A loja está inativa.", result.Error);
 
         await _sellingPriceRepository
             .DidNotReceive()
@@ -191,7 +191,7 @@ public sealed class CreateSellingPriceHandlerTests
 
         Assert.True(result.IsFailure);
 
-        Assert.Equal("O Product não existe ou não encontrado." , result.Error);
+        Assert.Equal("Produto não encontrado." , result.Error);
 
         await _productRepository
             .Received(1)

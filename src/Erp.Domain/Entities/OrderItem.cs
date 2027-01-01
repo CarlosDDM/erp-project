@@ -40,7 +40,7 @@ public sealed class OrderItem
     public static Result<OrderItem> Create(int orderId, int productId, decimal quantity, decimal unitPrice, decimal discount)
     {
         if (orderId <= 0)
-            return Result<OrderItem>.Fail("OrderId não pode ser negativo ou menor que zero");
+            return Result<OrderItem>.Fail("Informe uma venda válida.");
 
         return CreateLine(orderId, productId, quantity, unitPrice, discount);
     }
@@ -49,7 +49,7 @@ public sealed class OrderItem
     internal static Result<OrderItem> CreateLine(int orderId, int productId, decimal quantity, decimal unitPrice, decimal discount)
     {
         if (productId <= 0)
-            return Result<OrderItem>.Fail("ProductId não pode ser negativo ou menor que zero");
+            return Result<OrderItem>.Fail("Informe um produto válido.");
 
         var line = ValidateLine(quantity, unitPrice, discount);
 
@@ -77,19 +77,19 @@ public sealed class OrderItem
     internal static Result ValidateValues(decimal quantity, decimal discount)
     {
         if (quantity <= 0)
-            return Result.Fail("Quantity precisa ser um valor positivo.");
+            return Result.Fail("A quantidade deve ser maior que zero.");
 
         if (quantity > MaxQuantity)
             return Result.Fail("A quantidade está fora do limite permitido.");
 
         if (decimal.Round(quantity, 3) != quantity)
-            return Result.Fail("Quantity deve ter no máximo 3 casas decimais.");
+            return Result.Fail("A quantidade deve ter no máximo 3 casas decimais.");
 
         if (discount < 0)
-            return Result.Fail("Discount precisa ser um valor positivo.");
+            return Result.Fail("O desconto não pode ser negativo.");
 
         if (decimal.Round(discount, 2) != discount)
-            return Result.Fail("Discount deve ter no máximo 2 casas decimais.");
+            return Result.Fail("O desconto deve ter no máximo 2 casas decimais.");
 
         return Result.Ok();
     }
@@ -102,7 +102,7 @@ public sealed class OrderItem
             return values;
 
         if (unitPrice < 0)
-            return Result.Fail("UnitPrice precisa ser um valor positivo.");
+            return Result.Fail("O preço unitário deve ser maior que zero.");
 
         if (unitPrice > Order.MaxAmount || quantity * unitPrice > Order.MaxAmount)
             return Result.Fail("O valor do item está fora do limite permitido.");

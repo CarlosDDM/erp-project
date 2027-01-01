@@ -72,9 +72,10 @@ public sealed record CashSessionSummaryResponse(
     DateTime OpenedAt,
     DateTime? ClosedAt,
     int? ClosedByUserId,
-    string? ClosedByUserName)
+    string? ClosedByUserName,
+    decimal? TotalDifference)
 {
     public static CashSessionSummaryResponse From(CashSessionSummary session) => new(session.Id, session.CompanyId,
         session.CompanyName, session.UserId, session.UserName, session.OpeningAmount, session.Status, session.OpenedAt,
-        session.ClosedAt, session.ClosedByUserId, session.ClosedByUserName);
+        session.ClosedAt, session.ClosedByUserId, session.ClosedByUserName, session.TotalDifference);
 }

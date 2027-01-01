@@ -67,7 +67,7 @@ public sealed class DeleteProductHandlerTests
         var result = await _handler.Handle(command, CancellationToken.None);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("Product não encontrado.", result.Error);
+        Assert.Equal("Produto não encontrado.", result.Error);
 
         await _repository
             .Received(1)
@@ -93,7 +93,7 @@ public sealed class DeleteProductHandlerTests
         var result = await _handler.Handle(command, CancellationToken.None);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("Product já foi apagado.", result.Error);
+        Assert.Equal("O produto já foi excluído.", result.Error);
 
         await _repository
             .DidNotReceive()

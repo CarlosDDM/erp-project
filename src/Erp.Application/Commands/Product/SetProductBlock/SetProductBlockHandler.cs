@@ -64,7 +64,7 @@ public sealed class SetProductBlockHandler : IRequestHandler<SetProductBlockComm
 
             // Quem já estava bloqueada continua na lista mesmo que a loja tenha sido desabilitada depois.
             if (company.IsDisabled && existing.All(b => b.CompanyId != companyId))
-                return Fail(Result.Fail($"A empresa {companyId} está desabilitada."));
+                return Fail(Result.Fail($"A empresa {companyId} está inativa."));
         }
 
         foreach (var block in existing)

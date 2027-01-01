@@ -66,7 +66,7 @@ public sealed class OrderController : ApiControllerBase
         => SendAsync(new FindOrderQuery(id), ct);
 
     [HttpGet]
-    [ProducesResponseType<PaginationResponse<OrderSummaryResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<OrderListResponse>(StatusCodes.Status200OK)]
     public Task<IActionResult> GetAll([FromQuery] FindAllOrderRequest request, CancellationToken ct = default)
         => SendAsync(
             new FindAllOrderQuery
@@ -77,7 +77,8 @@ public sealed class OrderController : ApiControllerBase
                 UserId = request.UserId,
                 Status = request.Status,
                 From = request.From,
-                To = request.To
+                To = request.To,
+                PaymentMethod = request.PaymentMethod
             },
             ct);
 }

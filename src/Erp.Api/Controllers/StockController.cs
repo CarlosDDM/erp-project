@@ -26,7 +26,8 @@ public sealed class StockController : ApiControllerBase
                 CompanyId = request.CompanyId,
                 ProductId = request.ProductId,
                 Search = request.Search,
-                OnlyAvailable = request.OnlyAvailable
+                OnlyAvailable = request.OnlyAvailable,
+                OnlyOutOfStock = request.OnlyOutOfStock
             },
             ct);
 

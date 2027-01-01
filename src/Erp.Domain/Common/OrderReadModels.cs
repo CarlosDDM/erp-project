@@ -14,7 +14,12 @@ public sealed record OrderSummary(
     DateTime? UpdatedAt,
     DateTime? PaidAt,
     DateTime? CanceledAt,
-    string? CancelReason);
+    string? CancelReason)
+{
+    /// <summary>Preenchidos só na listagem.</summary>
+    public IReadOnlyList<OrderPaymentMethod> PaymentMethods { get; init; } = [];
+    public bool HasDevolution { get; init; }
+}
 
 public sealed record OrderItemDetail(
     int Id,

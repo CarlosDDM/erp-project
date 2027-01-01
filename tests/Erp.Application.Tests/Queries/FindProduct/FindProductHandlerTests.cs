@@ -206,7 +206,7 @@ public sealed class FindProductHandlerTests
         var result = await _handler.Handle(query, CancellationToken.None);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("A empresa está desabilitada.", result.Error);
+        Assert.Equal("A empresa está inativa.", result.Error);
         Assert.Empty(_repository.ReceivedCalls());
     }
 }

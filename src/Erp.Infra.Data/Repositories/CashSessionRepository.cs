@@ -117,5 +117,9 @@ public sealed class CashSessionRepository : ICashSessionRepository
         orderby session.OpenedAt descending, session.Id descending
         select new CashSessionSummary(session.Id, company.Id, company.Name, user.Id, user.Name, session.OpeningAmount,
             session.Status, session.OpenedAt, session.UpdatedAt, session.ClosedAt, session.ClosedByUserId,
-            closer == null ? null : closer.Name, session.ClosingNote);
+            closer == null ? null : closer.Name, session.ClosingNote,
+            // Com o caixa aberto não há conferência: a contagem continua cega.
+            session.Status == CashSessionStatus.Closed
+                ? _context.Set<CashClosing>().Where(c => c.CashSessionId == session.Id).Sum(c => c.Counted - c.Expected)
+                : (decimal?)null);
 }

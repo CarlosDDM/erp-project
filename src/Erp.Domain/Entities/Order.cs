@@ -48,7 +48,7 @@ public sealed class Order
             return Result<Order>.Fail("O Id da empresa não pode ser zerado ou negativo.");
 
         if (userId <= 0)
-            return Result<Order>.Fail("UserId não pode ser negativo.");
+            return Result<Order>.Fail("Informe um operador válido.");
 
         return Result<Order>.Ok(new Order(companyId, userId));
     }

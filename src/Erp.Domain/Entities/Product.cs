@@ -116,7 +116,7 @@ public sealed class Product
     public Result MarkAsDeleted()
     {
         if (this.IsDeleted) 
-            return Result.Fail("Product já foi apagado.");
+            return Result.Fail("O produto já foi excluído.");
 
        this.IsDeleted = true;
        this.DeletedAt = DateTime.UtcNow;
@@ -126,7 +126,7 @@ public sealed class Product
     public Result SetImage(string imagePath)
     {
         if (string.IsNullOrWhiteSpace(imagePath))
-            return Result.Fail("Path da imagem inválida.");
+            return Result.Fail("O endereço da imagem é inválido.");
 
         this.ImageUrl = imagePath;
         this.UpdatedAt = DateTime.UtcNow;
@@ -163,10 +163,10 @@ public sealed class Product
     public Result AddSellingPrice(SellingPrice sellingPrice)
     {
         if (sellingPrice is null)
-            return Result.Fail("SellingPrice não pode ser nulo.");
+            return Result.Fail("Informe o preço de venda.");
 
         if (this.Id > 0 && sellingPrice.ProductId != this.Id)
-            return Result.Fail("SellingPrice pertence a outro produto.");
+            return Result.Fail("Este preço de venda é de outro produto.");
 
         _sellingPrices.Add(sellingPrice);
         return Result.Ok();

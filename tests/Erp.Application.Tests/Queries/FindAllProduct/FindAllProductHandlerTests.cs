@@ -19,11 +19,12 @@ public sealed class FindAllProductHandlerTests
     private readonly IStorageService _storage = Substitute.For<IStorageService>();
     private readonly ICompanyRepository _companyRepository = Substitute.For<ICompanyRepository>();
     private readonly ICategoryRepository _categoryRepository = Substitute.For<ICategoryRepository>();
+    private readonly IStockRepository _stockRepository = Substitute.For<IStockRepository>();
     private readonly FindAllProductHandler _handler;
 
     public FindAllProductHandlerTests()
     {
-        _handler = new FindAllProductHandler(_repository, _logger, _storage, _companyRepository, _categoryRepository);
+        _handler = new FindAllProductHandler(_repository, _logger, _storage, _companyRepository, _categoryRepository, _stockRepository);
     }
 
     private static FindAllProductQuery CriarQueryValida(
@@ -37,6 +38,22 @@ public sealed class FindAllProductHandlerTests
         int pageSize = 10,
         int? totalCount = null)
         => new(items, page, pageSize, totalCount ?? items.Count);
+
+    [Fact]
+    public async Task Handle_ComLoja_DeveTrazerOSaldoDaLojaEmUmaConsulta()
+    {
+        var company = Companies.CompanyTestData.Matriz(1);
+        var product = ProductFactory.CriarProductValido();
+        _companyRepository.FirstOrDefaultAsync(1, Arg.Any<CancellationToken>()).Returns(company);
+        _repository.ListAllAsync(1, 10, company, Arg.Any<CancellationToken>()).Returns(CriarPagedResultValido([product]));
+        _stockRepository.QuantitiesAsync(1, Arg.Any<IReadOnlyCollection<int>>(), Arg.Any<CancellationToken>())
+            .Returns(new Dictionary<int, decimal> { [product.Id] = 7m });
+
+        var result = await _handler.Handle(CriarQueryValida() with { CompanyId = 1 }, CancellationToken.None);
+
+        Assert.Equal(7m, Assert.Single(result.Value!.Items).StockQuantity);
+        await _stockRepository.Received(1).QuantitiesAsync(1, Arg.Any<IReadOnlyCollection<int>>(), Arg.Any<CancellationToken>());
+    }
 
     [Fact]
     public async Task Handle_ComBuscaECategoria_DeveIncluirOsNiveisAbaixo()
@@ -281,7 +298,7 @@ public sealed class FindAllProductHandlerTests
         var result = await _handler.Handle(query, CancellationToken.None);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("A empresa está desabilitada.", result.Error);
+        Assert.Equal("A empresa está inativa.", result.Error);
         Assert.Empty(_repository.ReceivedCalls());
     }
 }

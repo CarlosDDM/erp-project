@@ -236,7 +236,7 @@ public sealed class CashSessionHandlerTests
     {
         var from = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.FromHours(-3));
         Repository.ListAllAsync(2, 10, 1, 1, CashSessionStatus.Open, from.UtcDateTime, null, Arg.Any<CancellationToken>())
-            .Returns(new PagedResult<CashSessionSummary>([Detalhe().Session], 2, 10, 11));
+            .Returns(new PagedResult<CashSessionSummary>([Detalhe().Session with { TotalDifference = -1.5m }], 2, 10, 11));
 
         var result = await new FindAllCashSessionHandler(Repository, OrderScenario.Logger<FindAllCashSessionHandler>())
             .Handle(new FindAllCashSessionQuery
@@ -245,6 +245,7 @@ public sealed class CashSessionHandlerTests
             }, CancellationToken.None);
 
         Assert.Equal(3, Assert.Single(result.Value!.Items).Id);
+        Assert.Equal(-1.5m, result.Value!.Items[0].TotalDifference);
         Assert.Equal(11, result.Value!.TotalCount);
     }
 }

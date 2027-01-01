@@ -69,7 +69,7 @@ public sealed class User
     public Result Disable()
     {
         if (this.IsDisabled)
-            return Result.Fail("Usuário já desabilitado.");
+            return Result.Fail("O usuário já está inativo.");
 
         this.IsDisabled = true;
         this.UpdatedAt = DateTime.UtcNow;
@@ -79,7 +79,7 @@ public sealed class User
     public Result Enable()
     {
         if (!this.IsDisabled)
-            return Result.Fail("Usuário já habilitado.");
+            return Result.Fail("O usuário já está ativo.");
 
         this.IsDisabled = false;
         this.UpdatedAt = DateTime.UtcNow;

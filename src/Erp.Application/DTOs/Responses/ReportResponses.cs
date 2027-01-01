@@ -20,7 +20,8 @@ public sealed record SalesReportRow(
     decimal? ProfitPercent,
     decimal? MarginPercent,
     decimal? MarkupPercent,
-    decimal RevenueWithoutCost);
+    decimal RevenueWithoutCost,
+    int? CategoryId = null);
 
 public sealed record SalesReportResponse(SalesGroupBy GroupBy, DateOnly? From, DateOnly? To, SalesReportRow Total, List<SalesReportRow> Rows);
 

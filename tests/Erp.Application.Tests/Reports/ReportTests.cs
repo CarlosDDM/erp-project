@@ -47,6 +47,16 @@ public sealed class ReportTests
     }
 
     [Fact]
+    public async Task Vendas_PorProduto_DeveInformarACategoriaParaACorDoDepartamento()
+    {
+        var report = (await Vendas(SalesGroupBy.Product, null,
+            new SalesAggregate { Id = 7, Name = "Suco", CategoryId = 3, Revenue = 10 })).Value!;
+
+        Assert.Equal(3, Assert.Single(report.Rows).CategoryId);
+        Assert.Null(report.Total.CategoryId);
+    }
+
+    [Fact]
     public async Task Vendas_SemCusto_NaoDeveInventarLucro()
     {
         var report = (await Vendas(SalesGroupBy.Product, null, Venda(1, 100, 0, semCusto: 100), Venda(2, 50, 40))).Value!;

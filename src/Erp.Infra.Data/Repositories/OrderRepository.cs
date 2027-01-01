@@ -63,7 +63,43 @@ public sealed class OrderRepository : IOrderRepository
     }
 
     public async Task<PagedResult<OrderSummary>> ListAllAsync(int pageNumber, int pageSize, int? companyId = null, int? userId = null,
-        OrderStatus? status = null, DateTime? from = null, DateTime? to = null, CancellationToken ct = default)
+        OrderStatus? status = null, DateTime? from = null, DateTime? to = null, OrderPaymentMethod? paymentMethod = null,
+        CancellationToken ct = default)
+    {
+        var orders = Filter(companyId, userId, status, from, to, paymentMethod);
+        var page = await PaginationHelper.CreatePaginationResponseAsync(Summaries(orders), pageNumber, pageSize, ct);
+        var ids = page.Items.Select(o => o.Id).ToList();
+
+        // Uma consulta para a página inteira, e não uma por venda.
+        var payments = (await _context.Set<OrderPayment>().AsNoTracking()
+                .Where(p => ids.Contains(p.OrderId))
+                .OrderBy(p => p.Id)
+                .Select(p => new { p.OrderId, p.PaymentMethod })
+                .ToListAsync(ct))
+            .ToLookup(p => p.OrderId, p => p.PaymentMethod);
+
+        var returned = (await _context.Devolutions.AsNoTracking()
+                .Where(d => ids.Contains(d.OrderId)
+                    && d.DevolutionItems.Any(i => i.Status != DevolutionItemStatus.Canceled))
+                .Select(d => d.OrderId)
+                .ToListAsync(ct))
+            .ToHashSet();
+
+        var items = page.Items
+            .Select(o => o with { PaymentMethods = payments[o.Id].Distinct().ToList(), HasDevolution = returned.Contains(o.Id) })
+            .ToList();
+
+        return new PagedResult<OrderSummary>(items, page.Page, page.PageSize, page.TotalCount);
+    }
+
+    public Task<decimal> SumApprovedAsync(int? companyId = null, int? userId = null, OrderStatus? status = null,
+        DateTime? from = null, DateTime? to = null, OrderPaymentMethod? paymentMethod = null, CancellationToken ct = default)
+        => Filter(companyId, userId, status, from, to, paymentMethod)
+            .Where(o => o.Status == OrderStatus.Approved)
+            .SumAsync(o => o.Amount, ct);
+
+    private IQueryable<Order> Filter(int? companyId, int? userId, OrderStatus? status, DateTime? from, DateTime? to,
+        OrderPaymentMethod? paymentMethod)
     {
         var orders = _context.Orders.AsNoTracking();
 
@@ -82,7 +118,11 @@ public sealed class OrderRepository : IOrderRepository
         if (to is not null)
             orders = orders.Where(o => o.CreatedAt <= to);
 
-        return await PaginationHelper.CreatePaginationResponseAsync(Summaries(orders), pageNumber, pageSize, ct);
+        if (paymentMethod is not null)
+            orders = orders.Where(o => _context.Set<OrderPayment>()
+                .Any(p => p.OrderId == o.Id && p.PaymentMethod == paymentMethod));
+
+        return orders;
     }
 
     private IQueryable<OrderSummary> Summaries(IQueryable<Order> orders) =>

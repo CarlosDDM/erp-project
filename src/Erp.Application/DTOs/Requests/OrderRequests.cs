@@ -22,4 +22,5 @@ public sealed record FindAllOrderRequest : PagedRequest
     public OrderStatus? Status { get; init; }
     public DateTimeOffset? From { get; init; }
     public DateTimeOffset? To { get; init; }
+    public OrderPaymentMethod? PaymentMethod { get; init; }
 }

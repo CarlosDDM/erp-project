@@ -63,8 +63,19 @@ public sealed record OrderSummaryResponse(
     OrderStatus Status,
     DateTime CreatedAt,
     DateTime? PaidAt,
-    DateTime? CanceledAt)
+    DateTime? CanceledAt,
+    IReadOnlyList<OrderPaymentMethod> PaymentMethods,
+    bool HasDevolution)
 {
     public static OrderSummaryResponse From(OrderSummary order) => new(order.Id, order.CompanyId, order.CompanyName,
-        order.UserId, order.UserName, order.Amount, order.Status, order.CreatedAt, order.PaidAt, order.CanceledAt);
+        order.UserId, order.UserName, order.Amount, order.Status, order.CreatedAt, order.PaidAt, order.CanceledAt,
+        order.PaymentMethods, order.HasDevolution);
 }
+
+/// <summary>A página de vendas com a soma das pagas em todo o filtro, e não só na página.</summary>
+public sealed record OrderListResponse(
+    List<OrderSummaryResponse> Items,
+    int Page,
+    int PageSize,
+    int TotalCount,
+    decimal PaidAmount);

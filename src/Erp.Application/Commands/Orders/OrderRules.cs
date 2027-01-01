@@ -23,7 +23,7 @@ internal static class OrderRules
             return Result<Company>.Fail($"Empresa {companyId} não encontrada.", ErrorType.NotFound);
 
         if (company.IsDisabled)
-            return Result<Company>.Fail($"A empresa {companyId} está desabilitada.");
+            return Result<Company>.Fail($"A empresa {companyId} está inativa.");
 
         return Result<Company>.Ok(company);
     }

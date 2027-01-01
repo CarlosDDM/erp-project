@@ -11,4 +11,5 @@ public sealed record FindAllStockQuery() : PagedRequest, IRequest<Result<Paginat
     public int? ProductId { get; init; }
     public string? Search { get; init; }
     public bool OnlyAvailable { get; init; }
+    public bool OnlyOutOfStock { get; init; }
 }

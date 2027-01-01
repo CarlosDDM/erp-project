@@ -23,7 +23,7 @@ public sealed class ReportRepository : IReportRepository
 
         var groups = dimension switch
         {
-            SalesDimension.Product => lines.GroupBy(l => new GroupKey { Id = l.ProductId, Name = l.ProductName }),
+            SalesDimension.Product => lines.GroupBy(l => new GroupKey { Id = l.ProductId, Name = l.ProductName, CategoryId = l.CategoryId }),
             SalesDimension.CategoryNode => lines.GroupBy(l => new GroupKey { Id = l.CategoryId }),
             SalesDimension.Brand => lines.GroupBy(l => new GroupKey { Name = l.Brand }),
             SalesDimension.Company => lines.GroupBy(l => new GroupKey { Id = l.CompanyId, Name = l.CompanyName }),
@@ -40,6 +40,7 @@ public sealed class ReportRepository : IReportRepository
             {
                 Id = g.Key.Id,
                 Name = g.Key.Name,
+                CategoryId = g.Key.CategoryId,
                 Day = g.Key.Day,
                 Quantity = g.Sum(l => l.Quantity),
                 Revenue = g.Sum(l => l.Revenue),
@@ -168,6 +169,7 @@ public sealed class ReportRepository : IReportRepository
     {
         public int? Id { get; init; }
         public string? Name { get; init; }
+        public int? CategoryId { get; init; }
         public DateTime? Day { get; init; }
     }
 }

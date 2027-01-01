@@ -46,7 +46,13 @@ public sealed class SalesReportHandler : IRequestHandler<SalesReportQuery, Resul
             .ToList();
 
         var total = Sum(sales);
-        var rows = groups.Select(g => ToRow(g.Key, g.Sales, total));
+        var categoryOf = query.GroupBy == SalesGroupBy.Product
+            ? sales.Where(s => s.Id is not null).GroupBy(s => s.Id!.Value).ToDictionary(g => g.Key, g => g.First().CategoryId)
+            : [];
+        var rows = groups.Select(g => ToRow(g.Key, g.Sales, total) with
+        {
+            CategoryId = g.Key.Id is int id ? categoryOf.GetValueOrDefault(id) : null
+        });
 
         rows = query.GroupBy is SalesGroupBy.Day or SalesGroupBy.Month
             ? rows.OrderBy(r => r.Name, StringComparer.Ordinal)

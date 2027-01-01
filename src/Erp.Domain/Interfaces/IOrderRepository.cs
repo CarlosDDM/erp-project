@@ -16,5 +16,10 @@ public interface IOrderRepository
 
     /// <summary>Do mais recente para o mais antigo; as datas devem estar em UTC.</summary>
     Task<PagedResult<OrderSummary>> ListAllAsync(int pageNumber, int pageSize, int? companyId = null, int? userId = null,
-        OrderStatus? status = null, DateTime? from = null, DateTime? to = null, CancellationToken ct = default);
+        OrderStatus? status = null, DateTime? from = null, DateTime? to = null, OrderPaymentMethod? paymentMethod = null,
+        CancellationToken ct = default);
+
+    /// <summary>Soma das vendas pagas entre as que passam pelos mesmos filtros.</summary>
+    Task<decimal> SumApprovedAsync(int? companyId = null, int? userId = null, OrderStatus? status = null,
+        DateTime? from = null, DateTime? to = null, OrderPaymentMethod? paymentMethod = null, CancellationToken ct = default);
 }

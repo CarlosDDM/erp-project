@@ -28,6 +28,8 @@ public sealed class SalesAggregate
 {
     public int? Id { get; init; }
     public string? Name { get; init; }
+    /// <summary>Só na dimensão de produto.</summary>
+    public int? CategoryId { get; init; }
     public DateTime? Day { get; init; }
     public decimal Quantity { get; init; }
     public decimal Revenue { get; init; }

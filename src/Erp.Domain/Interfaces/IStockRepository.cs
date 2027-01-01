@@ -12,6 +12,9 @@ public interface IStockRepository
     /// </summary>
     Task<List<Stock>> FindForUpdateAsync(IReadOnlyCollection<StockKey> keys, CancellationToken ct = default);
 
+    /// <summary>Saldo de cada produto na loja, em uma consulta; quem nunca teve movimento não vem.</summary>
+    Task<Dictionary<int, decimal>> QuantitiesAsync(int companyId, IReadOnlyCollection<int> productIds, CancellationToken ct = default);
+
     void Add(Stock stock);
     void Add(StockMovement movement);
 
@@ -19,7 +22,7 @@ public interface IStockRepository
     Task<string?> FindProductNameAsync(int productId, CancellationToken ct = default);
 
     Task<PagedResult<StockBalance>> ListBalancesAsync(int pageNumber, int pageSize, int? companyId = null, int? productId = null,
-        string? search = null, bool onlyAvailable = false, CancellationToken ct = default);
+        string? search = null, bool onlyAvailable = false, bool onlyOutOfStock = false, CancellationToken ct = default);
 
     /// <summary>Do mais recente para o mais antigo; as datas devem estar em UTC.</summary>
     Task<PagedResult<StockMovementDetail>> ListMovementsAsync(int pageNumber, int pageSize, int? companyId = null, int? productId = null,

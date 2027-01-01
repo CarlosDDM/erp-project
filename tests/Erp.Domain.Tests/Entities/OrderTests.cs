@@ -72,7 +72,7 @@ public sealed class OrderTests
         var result = Order.Create(1, userId);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("UserId não pode ser negativo.", result.Error);
+        Assert.Equal("Informe um operador válido.", result.Error);
     }
 
     [Fact]

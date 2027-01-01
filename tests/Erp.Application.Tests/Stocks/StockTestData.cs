@@ -43,8 +43,12 @@ internal sealed class FakeStockRepository : IStockRepository
         => Task.FromResult<string?>($"Produto {productId}");
 
     public Task<PagedResult<StockBalance>> ListBalancesAsync(int pageNumber, int pageSize, int? companyId = null, int? productId = null,
-        string? search = null, bool onlyAvailable = false, CancellationToken ct = default)
+        string? search = null, bool onlyAvailable = false, bool onlyOutOfStock = false, CancellationToken ct = default)
         => throw new NotSupportedException();
+
+    public Task<Dictionary<int, decimal>> QuantitiesAsync(int companyId, IReadOnlyCollection<int> productIds, CancellationToken ct = default)
+        => Task.FromResult(Stocks.Where(s => s.CompanyId == companyId && productIds.Contains(s.ProductId))
+            .ToDictionary(s => s.ProductId, s => s.Quantity));
 
     public Task<PagedResult<StockMovementDetail>> ListMovementsAsync(int pageNumber, int pageSize, int? companyId = null, int? productId = null,
         StockMovementType? type = null, DateTime? from = null, DateTime? to = null, CancellationToken ct = default)

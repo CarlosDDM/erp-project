@@ -33,7 +33,7 @@ internal static class UserRules
             return Result.Fail($"Empresa {companyId} não encontrada.", ErrorType.NotFound);
 
         if (company.IsDisabled)
-            return Result.Fail($"A empresa {companyId} está desabilitada.");
+            return Result.Fail($"A empresa {companyId} está inativa.");
 
         return Result.Ok();
     }
@@ -46,7 +46,7 @@ internal static class UserRules
             return Result.Fail($"Usuário {userId} não encontrado.", ErrorType.NotFound);
 
         if (user.IsDisabled)
-            return Result.Fail($"O usuário {userId} está desabilitado.");
+            return Result.Fail($"O usuário {userId} está inativo.");
 
         return Result.Ok();
     }

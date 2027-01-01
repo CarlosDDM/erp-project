@@ -13,8 +13,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers()
     .ConfigureApiBehaviorOptions(options =>
         // Corpo ou parâmetro que nem chega a ser lido responde no mesmo formato dos demais erros.
-        options.InvalidModelStateResponseFactory = context => new BadRequestObjectResult(ErrorResponse.Validation(
-            context.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage))));
+        // A mensagem do ASP.NET vem em inglês e cita nomes internos dos campos.
+        options.InvalidModelStateResponseFactory = _ => new BadRequestObjectResult(ErrorResponse.Validation(
+            ["Há um campo vazio ou com valor inválido. Confira os dados e tente de novo."])));
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();

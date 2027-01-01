@@ -16,7 +16,7 @@ public sealed class FindAllStockHandlerTests
     public async Task Handle_Saldos_DeveRepassarFiltrosEMapearNomes()
     {
         var balance = new StockBalance(1, 1, "Matriz", 2, "Arroz", "12345678", 3m, DateTime.UtcNow, null);
-        _repository.ListBalancesAsync(1, 30, 1, 2, "arroz", true, Arg.Any<CancellationToken>())
+        _repository.ListBalancesAsync(1, 30, 1, 2, "arroz", true, false, Arg.Any<CancellationToken>())
             .Returns(new PagedResult<StockBalance>([balance], 1, 30, 1));
 
         var result = await new FindAllStockHandler(_repository, Substitute.For<ILogger<FindAllStockHandler>>())

@@ -22,7 +22,7 @@ public sealed class DeleteProductHandler : IRequestHandler<DeleteProductCommand,
         if (product is null)
         {
             _logger.LogWarning("Product com id {ProductId} não encontrado.", command.Id);
-            return Result.Fail("Product não encontrado.");   
+            return Result.Fail("Produto não encontrado.");   
         }
 
         var result = product.MarkAsDeleted();

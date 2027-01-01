@@ -8,7 +8,7 @@ namespace Erp.Application.Queries;
 public static class CompanyPriceLookup
 {
     public const string CompanyNotFound = "Empresa não encontrada.";
-    public const string CompanyDisabled = "A empresa está desabilitada.";
+    public const string CompanyDisabled = "A empresa está inativa.";
 
     internal static async Task<Result<CompanyEntity>> FindActiveCompanyAsync(
         this ICompanyRepository repository, int companyId, ILogger logger, CancellationToken ct)

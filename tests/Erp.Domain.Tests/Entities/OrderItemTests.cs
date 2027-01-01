@@ -40,10 +40,10 @@ public sealed class OrderItemTests
     }
 
     [Theory]
-    [InlineData("0", "Quantity precisa ser um valor positivo.")]
-    [InlineData("-0.001", "Quantity precisa ser um valor positivo.")]
-    [InlineData("0.0001", "Quantity deve ter no máximo 3 casas decimais.")]
-    [InlineData("1.2345", "Quantity deve ter no máximo 3 casas decimais.")]
+    [InlineData("0", "A quantidade deve ser maior que zero.")]
+    [InlineData("-0.001", "A quantidade deve ser maior que zero.")]
+    [InlineData("0.0001", "A quantidade deve ter no máximo 3 casas decimais.")]
+    [InlineData("1.2345", "A quantidade deve ter no máximo 3 casas decimais.")]
     public void Create_OrderItemComQuantityInvalida_DeveRetornarError(string quantidade, string erro)
     {
         var result = OrderItem.Create(1, 2, Decimal(quantidade), 10m, 0m);
@@ -60,7 +60,7 @@ public sealed class OrderItemTests
         var result = OrderItem.Create(orderId, 2, 1m, 10m, 0m);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("OrderId não pode ser negativo ou menor que zero", result.Error);
+        Assert.Equal("Informe uma venda válida.", result.Error);
     }
 
     [Theory]
@@ -71,7 +71,7 @@ public sealed class OrderItemTests
         var result = OrderItem.Create(1, productId, 1m, 10m, 0m);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("ProductId não pode ser negativo ou menor que zero", result.Error);
+        Assert.Equal("Informe um produto válido.", result.Error);
     }
 
     [Fact]
@@ -80,7 +80,7 @@ public sealed class OrderItemTests
         var result = OrderItem.Create(1, 2, 1m, -0.01m, 0m);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("UnitPrice precisa ser um valor positivo.", result.Error);
+        Assert.Equal("O preço unitário deve ser maior que zero.", result.Error);
     }
 
     [Fact]
@@ -89,7 +89,7 @@ public sealed class OrderItemTests
         var result = OrderItem.Create(1, 2, 1m, 10m, -0.01m);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("Discount precisa ser um valor positivo.", result.Error);
+        Assert.Equal("O desconto não pode ser negativo.", result.Error);
     }
 
     [Theory]
@@ -106,7 +106,7 @@ public sealed class OrderItemTests
 
     [Theory]
     [InlineData("10.01", "O desconto não pode ser maior que o valor do item.")]
-    [InlineData("0.001", "Discount deve ter no máximo 2 casas decimais.")]
+    [InlineData("0.001", "O desconto deve ter no máximo 2 casas decimais.")]
     public void Create_OrderItemComDiscountInvalido_DeveRetornarError(string desconto, string erro)
     {
         var result = OrderItem.Create(1, 2, 1m, 10m, Decimal(desconto));

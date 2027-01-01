@@ -1624,6 +1624,7 @@ export interface paths {
                     Status?: components["schemas"]["OrderStatus"];
                     From?: string;
                     To?: string;
+                    PaymentMethod?: components["schemas"]["OrderPaymentMethod"];
                     Page?: number;
                     PageSize?: number;
                 };
@@ -1639,7 +1640,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["PaginationResponseOfOrderSummaryResponse"];
+                        "application/json": components["schemas"]["OrderListResponse"];
                     };
                 };
                 /** @description Bad Request */
@@ -3933,6 +3934,7 @@ export interface paths {
                     ProductId?: number;
                     Search?: string;
                     OnlyAvailable?: boolean;
+                    OnlyOutOfStock?: boolean;
                     Page?: number;
                     PageSize?: number;
                 };
@@ -5839,6 +5841,8 @@ export interface components {
             /** Format: int32 */
             closedByUserId: null | number;
             closedByUserName: null | string;
+            /** Format: double */
+            totalDifference: null | number;
         };
         /**
          * @description Níveis da classificação de produtos, do mais amplo ao mais específico.
@@ -6133,6 +6137,18 @@ export interface components {
             /** Format: double */
             total: number;
         };
+        /** @description A página de vendas com a soma das pagas em todo o filtro, e não só na página. */
+        OrderListResponse: {
+            items: components["schemas"]["OrderSummaryResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+            /** Format: double */
+            paidAmount: number;
+        };
         /** @enum {unknown} */
         OrderPaymentMethod: "CreditCard" | "DebitCard" | "Pix" | "Cash";
         OrderPaymentRequest: {
@@ -6198,6 +6214,8 @@ export interface components {
             paidAt: null | string;
             /** Format: date-time */
             canceledAt: null | string;
+            paymentMethods: components["schemas"]["OrderPaymentMethod"][];
+            hasDevolution: boolean;
         };
         PaginationResponseOfCashSessionSummaryResponse: {
             items: components["schemas"]["CashSessionSummaryResponse"][];
@@ -6223,17 +6241,6 @@ export interface components {
         };
         PaginationResponseOfDevolutionSummaryResponse: {
             items: components["schemas"]["DevolutionSummaryResponse"][];
-            /** Format: int32 */
-            page: number;
-            /** Format: int32 */
-            pageSize: number;
-            /** Format: int32 */
-            totalCount: number;
-            /** Format: int32 */
-            totalPages?: number;
-        };
-        PaginationResponseOfOrderSummaryResponse: {
-            items: components["schemas"]["OrderSummaryResponse"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -6388,6 +6395,8 @@ export interface components {
             blocks: components["schemas"]["ProductBlockResponse"][];
             /** Format: int32 */
             categoryId?: null | number;
+            /** Format: double */
+            stockQuantity?: null | number;
         };
         /** @enum {unknown} */
         ProductType: "Unit" | "Kg" | "Lt";
@@ -6503,6 +6512,8 @@ export interface components {
             markupPercent: null | number;
             /** Format: double */
             revenueWithoutCost: number;
+            /** Format: int32 */
+            categoryId?: null | number;
         };
         /** @description Sem ParentCategoryId cria um departamento; dentro de um departamento, uma seção; dentro da seção, uma categoria. */
         SaveCategoryRequest: {

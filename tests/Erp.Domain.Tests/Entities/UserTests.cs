@@ -223,10 +223,10 @@ public sealed class UserTests
         var user = CriarUser();
         Assert.False(user.IsDisabled);
 
-        AssertFalhaSemAlterarEstado(user, user.Enable, "Usuário já habilitado.");
+        AssertFalhaSemAlterarEstado(user, user.Enable, "O usuário já está ativo.");
         Assert.True(user.Disable().IsSuccess);
         Assert.True(user.IsDisabled);
-        AssertFalhaSemAlterarEstado(user, user.Disable, "Usuário já desabilitado.");
+        AssertFalhaSemAlterarEstado(user, user.Disable, "O usuário já está inativo.");
         Assert.True(user.Enable().IsSuccess);
         Assert.False(user.IsDisabled);
     }

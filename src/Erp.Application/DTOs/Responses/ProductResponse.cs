@@ -14,7 +14,9 @@ public sealed record ProductResponse(
     DateTime CreatedAt,
     DateTime? UpdatedAt,
     IReadOnlyList<ProductBlockResponse> Blocks,
-    int? CategoryId = null
+    int? CategoryId = null,
+    /// <summary>Saldo na loja informada; nulo sem loja e fora da listagem.</summary>
+    decimal? StockQuantity = null
 );
 
 /// <summary>Sem loja, o bloqueio vale para todas.</summary>

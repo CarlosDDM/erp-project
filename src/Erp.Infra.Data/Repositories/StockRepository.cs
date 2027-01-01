@@ -45,6 +45,11 @@ public sealed class StockRepository : IStockRepository
         return found;
     }
 
+    public Task<Dictionary<int, decimal>> QuantitiesAsync(int companyId, IReadOnlyCollection<int> productIds, CancellationToken ct = default)
+        => _context.Stocks.AsNoTracking()
+            .Where(s => s.CompanyId == companyId && productIds.Contains(s.ProductId))
+            .ToDictionaryAsync(s => s.ProductId, s => s.Quantity, ct);
+
     public void Add(Stock stock)
     {
         _context.Stocks.Add(stock);
@@ -65,7 +70,7 @@ public sealed class StockRepository : IStockRepository
     }
 
     public async Task<PagedResult<StockBalance>> ListBalancesAsync(int pageNumber, int pageSize, int? companyId = null, int? productId = null,
-        string? search = null, bool onlyAvailable = false, CancellationToken ct = default)
+        string? search = null, bool onlyAvailable = false, bool onlyOutOfStock = false, CancellationToken ct = default)
     {
         var stocks = _context.Stocks.AsNoTracking();
 
@@ -77,6 +82,9 @@ public sealed class StockRepository : IStockRepository
 
         if (onlyAvailable)
             stocks = stocks.Where(s => s.Quantity > 0);
+
+        if (onlyOutOfStock)
+            stocks = stocks.Where(s => s.Quantity == 0);
 
         // O filtro global deixa os produtos excluídos fora do saldo.
         var products = _context.Products.AsNoTracking();

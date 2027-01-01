@@ -15,7 +15,8 @@ public sealed record CashSessionSummary(
     DateTime? ClosedAt,
     int? ClosedByUserId,
     string? ClosedByUserName,
-    string? ClosingNote);
+    string? ClosingNote,
+    decimal? TotalDifference = null);
 
 public sealed record CashMovementDetail(
     int Id,

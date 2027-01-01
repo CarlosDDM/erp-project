@@ -1972,6 +1972,13 @@
             }
           },
           {
+            "name": "PaymentMethod",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/OrderPaymentMethod"
+            }
+          },
+          {
             "name": "Page",
             "in": "query",
             "schema": {
@@ -1994,7 +2001,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginationResponseOfOrderSummaryResponse"
+                  "$ref": "#/components/schemas/OrderListResponse"
                 }
               }
             }
@@ -4801,6 +4808,13 @@
             }
           },
           {
+            "name": "OnlyOutOfStock",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "Page",
             "in": "query",
             "schema": {
@@ -7316,7 +7330,8 @@
           "openedAt",
           "closedAt",
           "closedByUserId",
-          "closedByUserName"
+          "closedByUserName",
+          "totalDifference"
         ],
         "type": "object",
         "properties": {
@@ -7368,6 +7383,13 @@
               "null",
               "string"
             ]
+          },
+          "totalDifference": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },
@@ -8328,6 +8350,41 @@
           }
         }
       },
+      "OrderListResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount",
+          "paidAmount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderSummaryResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "paidAmount": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "description": "A página de vendas com a soma das pagas em todo o filtro, e não só na página."
+      },
       "OrderPaymentMethod": {
         "enum": [
           "CreditCard",
@@ -8496,7 +8553,9 @@
           "status",
           "createdAt",
           "paidAt",
-          "canceledAt"
+          "canceledAt",
+          "paymentMethods",
+          "hasDevolution"
         ],
         "type": "object",
         "properties": {
@@ -8542,6 +8601,15 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "paymentMethods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderPaymentMethod"
+            }
+          },
+          "hasDevolution": {
+            "type": "boolean"
           }
         }
       },
@@ -8624,39 +8692,6 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DevolutionSummaryResponse"
-            }
-          },
-          "page": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "pageSize": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalCount": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "totalPages": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "PaginationResponseOfOrderSummaryResponse": {
-        "required": [
-          "items",
-          "page",
-          "pageSize",
-          "totalCount"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/OrderSummaryResponse"
             }
           },
           "page": {
@@ -9154,6 +9189,13 @@
               "integer"
             ],
             "format": "int32"
+          },
+          "stockQuantity": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
           }
         }
       },
@@ -9467,6 +9509,13 @@
           "revenueWithoutCost": {
             "type": "number",
             "format": "double"
+          },
+          "categoryId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         },
         "description": "Lucro, margem e markup consideram só a parte com custo conhecido; RevenueWithoutCost mostra o que ficou de fora.\r\nOs percentuais de participação são sobre o total do relatório."

@@ -13,7 +13,7 @@ internal static class SupplierRules
             return Result.Fail($"Fornecedor {supplierId} não encontrado.", ErrorType.NotFound);
 
         if (supplier.IsDisabled)
-            return Result.Fail($"O fornecedor {supplierId} está desabilitado.");
+            return Result.Fail($"O fornecedor {supplierId} está inativo.");
 
         return Result.Ok();
     }

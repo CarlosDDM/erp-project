@@ -32,16 +32,16 @@ public sealed class Stock
     public static Result<Stock> Create(int companyId, int productId, decimal quantity)
     {
         if (companyId <= 0)
-            return Result<Stock>.Fail("O Id da company é obrigatório e não pode ser negativo.");
+            return Result<Stock>.Fail("Informe uma loja válida.");
 
         if (productId <= 0)
-            return Result<Stock>.Fail("O id do product é obrigatório e não pode ser negativo.");
+            return Result<Stock>.Fail("Informe um produto válido.");
 
         if (quantity < 0)
-            return Result<Stock>.Fail("Quantity não pode ser negativa.");
+            return Result<Stock>.Fail("A quantidade não pode ser negativa.");
 
         if (decimal.Round(quantity, 3) != quantity)
-            return Result<Stock>.Fail("Quantity deve ter no máximo 3 casas decimais.");
+            return Result<Stock>.Fail("A quantidade deve ter no máximo 3 casas decimais.");
 
         return Result<Stock>.Ok(new Stock(companyId, productId, quantity));
     }
@@ -58,7 +58,7 @@ public sealed class Stock
             return Result.Fail("A quantidade da movimentação não pode ser zero.");
 
         if (decimal.Round(quantity, 3) != quantity)
-            return Result.Fail("Quantity deve ter no máximo 3 casas decimais.");
+            return Result.Fail("A quantidade deve ter no máximo 3 casas decimais.");
 
         if (this.Quantity + quantity < 0)
             return Result.Fail("Estoque insuficiente para a movimentação.");

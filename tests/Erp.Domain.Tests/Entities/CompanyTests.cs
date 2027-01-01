@@ -265,7 +265,7 @@ public sealed class CompanyTests
         var result = company.DisableCompany();
 
         Assert.True(result.IsFailure);
-        Assert.Equal("Company já desabilitada.", result.Error);
+        Assert.Equal("A loja já está inativa.", result.Error);
     }
 
     [Fact]
@@ -389,7 +389,7 @@ public sealed class CompanyTests
         var result = Company.ValidateParent(matriz);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("A empresa matriz está desabilitada.", result.Error);
+        Assert.Equal("A empresa matriz está inativa.", result.Error);
     }
 
     private static Address CriarEndereco()

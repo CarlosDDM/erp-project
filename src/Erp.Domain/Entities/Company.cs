@@ -105,7 +105,7 @@ public sealed class Company
             return Result.Fail("A empresa vinculada deve ser uma matriz.");
 
         if (parent.IsDisabled)
-            return Result.Fail("A empresa matriz está desabilitada.");
+            return Result.Fail("A empresa matriz está inativa.");
 
         return Result.Ok();
     }
@@ -137,7 +137,7 @@ public sealed class Company
     public Result EnableCompany()
     {
         if (!this.IsDisabled)
-            return Result.Fail("Company já habilitada.");
+            return Result.Fail("A loja já está ativa.");
 
         this.IsDisabled = false;
         this.UpdatedAt = DateTime.UtcNow;
@@ -148,7 +148,7 @@ public sealed class Company
     public Result DisableCompany()
     {
         if (this.IsDisabled)
-            return Result.Fail("Company já desabilitada.");
+            return Result.Fail("A loja já está inativa.");
 
         this.IsDisabled = true;
         this.UpdatedAt = DateTime.UtcNow;

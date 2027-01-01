@@ -219,7 +219,7 @@ public sealed class UpdateProductImageHandlerTests
         var result = await _handler.Handle(command, CancellationToken.None);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("Path da imagem inválida.", result.Error);
+        Assert.Equal("O endereço da imagem é inválido.", result.Error);
 
         await _repository
             .DidNotReceive()

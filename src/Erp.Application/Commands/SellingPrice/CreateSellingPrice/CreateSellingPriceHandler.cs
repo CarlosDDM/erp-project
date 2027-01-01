@@ -35,7 +35,7 @@ public sealed class CreateSellingPriceHandler : IRequestHandler<CreateSellingPri
         if (product is null) 
         {
             _logger.LogWarning("O Product de Id: {ProductId}, não encontrado.", command.ProductId);
-            return Result<SellingPriceResponse>.Fail("O Product não existe ou não encontrado.");
+            return Result<SellingPriceResponse>.Fail("Produto não encontrado.");
         }
 
         if (command.CompanyId.HasValue && command.CompanyId.Value > 0)
@@ -45,13 +45,13 @@ public sealed class CreateSellingPriceHandler : IRequestHandler<CreateSellingPri
             if (company is null)
             {
                 _logger.LogWarning("A Company de Id: {CompanyId}, não encontrada.", command.CompanyId);
-                return Result<SellingPriceResponse>.Fail("A Company não existe ou não encontrada.");
+                return Result<SellingPriceResponse>.Fail("Loja não encontrada.");
             }
 
             if (company.IsDisabled)
             {
-                _logger.LogWarning("A Company de Id: {CompanyId}, está desabilitada.", command.CompanyId);
-                return Result<SellingPriceResponse>.Fail("A Company está desabilitada.");
+                _logger.LogWarning("A Company de Id: {CompanyId}, está inativa.", command.CompanyId);
+                return Result<SellingPriceResponse>.Fail("A loja está inativa.");
             }
         }
 

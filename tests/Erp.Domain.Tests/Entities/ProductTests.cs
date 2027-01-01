@@ -209,7 +209,7 @@ public sealed class ProductTests
         var result = product.SetImage(path!);
 
         Assert.True(result.IsFailure);
-        Assert.Equal("Path da imagem inválida.", result.Error);
+        Assert.Equal("O endereço da imagem é inválido.", result.Error);
         Assert.Null(product.UpdatedAt);
         Assert.Null(product.ImageUrl);
     }
