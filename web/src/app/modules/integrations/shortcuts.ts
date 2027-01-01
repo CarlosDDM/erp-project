@@ -63,6 +63,7 @@ export function shortcuts(
       ];
     case 'SaleBlocked':
     case 'InvalidQuantity':
+    case 'QuantityNotMultiple':
       return product ? [product] : [];
     case 'PaymentNotMapped':
     case 'ChannelDisabled':

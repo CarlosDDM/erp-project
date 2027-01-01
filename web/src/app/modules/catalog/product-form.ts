@@ -20,12 +20,22 @@ import { CategorySelect } from '../../shared/catalog/category-select';
 import { UI } from '../../ui';
 import { Confirm } from '../../ui/confirm';
 import { ProductImage } from './product-image';
+import { ProductPackaging } from './product-packaging';
 import { ProductPrice } from './product-price';
 
 /** Cadastro e edição. `id` vem do endereço; "novo" abre o cadastro em branco. */
 @Component({
   selector: 'app-product-form',
-  imports: [UI, FORMATS, FormsModule, RouterLink, CategorySelect, ProductPrice, ProductImage],
+  imports: [
+    UI,
+    FORMATS,
+    FormsModule,
+    RouterLink,
+    CategorySelect,
+    ProductPrice,
+    ProductImage,
+    ProductPackaging,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ui-load [of]="found"
     ><ui-page-header [title]="product()?.name ?? 'Novo produto'"
@@ -77,6 +87,9 @@ import { ProductPrice } from './product-price';
       @if (product(); as p) {
         <aside class="stack">
           <app-product-price [price]="p.currentPrice?.price ?? null" />
+          @if (p.type === 'Unit') {
+            <app-product-packaging [product]="p" (changed)="found.reload()" />
+          }
           <app-product-image [product]="p" (changed)="found.reload()" />
         </aside>
       }</div

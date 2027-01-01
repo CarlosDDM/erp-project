@@ -26,12 +26,20 @@ export class SaleService {
     id: number,
     productId: number,
     body: BodyOf<'put', '/api/Order/{id}/items/{productId}'>,
+    packagingId: number | null,
   ) {
-    return this.api.put('/api/Order/{id}/items/{productId}', { path: { id, productId }, body });
+    return this.api.put('/api/Order/{id}/items/{productId}', {
+      path: { id, productId },
+      query: { packagingId: packagingId ?? undefined },
+      body,
+    });
   }
 
-  removeItem(id: number, productId: number) {
-    return this.api.delete('/api/Order/{id}/items/{productId}', { path: { id, productId } });
+  removeItem(id: number, productId: number, packagingId: number | null) {
+    return this.api.delete('/api/Order/{id}/items/{productId}', {
+      path: { id, productId },
+      query: { packagingId: packagingId ?? undefined },
+    });
   }
 
   checkout(id: number, body: BodyOf<'post', '/api/Order/{id}/checkout'>) {

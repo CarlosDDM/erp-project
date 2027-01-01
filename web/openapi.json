@@ -3522,6 +3522,443 @@
         }
       }
     },
+    "/api/Product/{productId}/sale-multiple": {
+      "put": {
+        "tags": [
+          "ProductPackaging"
+        ],
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSaleMultipleRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSaleMultipleRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetSaleMultipleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Product/{productId}/packagings": {
+      "post": {
+        "tags": [
+          "ProductPackaging"
+        ],
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePackagingRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePackagingRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePackagingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackagingCreatedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Product/{productId}/packagings/{id}": {
+      "put": {
+        "tags": [
+          "ProductPackaging"
+        ],
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePackagingRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePackagingRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePackagingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "ProductPackaging"
+        ],
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Product/{productId}/packagings/{id}/price": {
+      "put": {
+        "tags": [
+          "ProductPackaging"
+        ],
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPackagingPriceRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPackagingPriceRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPackagingPriceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/Purchase": {
       "post": {
         "tags": [
@@ -8458,6 +8895,14 @@
               "type": "integer",
               "format": "int32"
             }
+          },
+          {
+            "name": "packagingId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
           }
         ],
         "requestBody": {
@@ -8554,6 +8999,14 @@
             "required": true,
             "schema": {
               "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "packagingId",
+            "in": "query",
+            "schema": {
               "type": "integer",
               "format": "int32"
             }
@@ -9206,7 +9659,9 @@
           "returnToStock",
           "refundAmount",
           "status",
-          "createdAt"
+          "createdAt",
+          "packagingName",
+          "packageUnits"
         ],
         "type": "object",
         "properties": {
@@ -9248,6 +9703,16 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "packagingName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "packageUnits": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -9491,9 +9956,16 @@
               "number"
             ],
             "format": "double"
+          },
+          "packagingId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         },
-        "description": "Informe o produto pelo Id ou pelo código de barras. O preço é sempre definido pelo servidor."
+        "description": "Informe o produto pelo Id ou pelo código de barras (do produto ou de uma embalagem). Numa embalagem, indicada\r\npor PackagingId ou pelo código dela, Quantity e ExpectedQuantity contam embalagens. O preço é sempre definido\r\npelo servidor."
       },
       "OrderItemResponse": {
         "required": [
@@ -9504,7 +9976,11 @@
           "quantity",
           "unitPrice",
           "discount",
-          "total"
+          "total",
+          "packagingId",
+          "packagingName",
+          "packageUnits",
+          "saleMultiple"
         ],
         "type": "object",
         "properties": {
@@ -9540,6 +10016,30 @@
           "total": {
             "type": "number",
             "format": "double"
+          },
+          "packagingId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "packagingName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "packageUnits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "saleMultiple": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -9956,6 +10456,42 @@
           }
         }
       },
+      "PdvPackagingResponse": {
+        "required": [
+          "id",
+          "name",
+          "units",
+          "barcode",
+          "price"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "units": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "barcode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "price": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        }
+      },
       "PdvPriceResponse": {
         "required": [
           "price"
@@ -9978,7 +10514,10 @@
           "imageUrl",
           "currentPrice",
           "blocks",
-          "categoryId"
+          "categoryId",
+          "saleMultiple",
+          "packagings",
+          "scannedPackagingId"
         ],
         "type": "object",
         "properties": {
@@ -10027,6 +10566,26 @@
             }
           },
           "categoryId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "saleMultiple": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "packagings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PdvPackagingResponse"
+            }
+          },
+          "scannedPackagingId": {
             "type": [
               "null",
               "integer"
@@ -10571,6 +11130,38 @@
         ],
         "description": "Como o pedido está no canal. A ordem dos números desempata entregas feitas no mesmo segundo."
       },
+      "ChannelPackaging": {
+        "required": [
+          "name",
+          "units",
+          "barcode",
+          "price"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "units": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "barcode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "price": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        },
+        "description": "Embalagem à venda: o canal manda o código dela e a quantidade de embalagens."
+      },
       "ChannelPaymentDetail": {
         "required": [
           "externalCode",
@@ -10658,6 +11249,22 @@
           "changedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "saleMultiple": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "packagings": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ChannelPackaging"
+            }
           }
         },
         "description": "Produto como um canal o enxerga: sem custo nem margem."
@@ -10853,6 +11460,42 @@
           }
         },
         "description": "Linhas criadas em uma compra e o total geral."
+      },
+      "CreatePackagingRequest": {
+        "required": [
+          "name",
+          "units"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "units": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "barcode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "price": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "companyId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
       },
       "CreateProductRequest": {
         "required": [
@@ -11455,7 +12098,8 @@
           "ChangedAfterSale",
           "CanceledWithReturns",
           "ReactivatedAfterCancel",
-          "RefundedInChannel"
+          "RefundedInChannel",
+          "QuantityNotMultiple"
         ],
         "description": "Códigos estáveis: os outros serviços e a documentação contam com estes nomes."
       },
@@ -11635,6 +12279,18 @@
           }
         },
         "description": "De onde vem cada valor: o padrão do sistema, o escolhido para todas as lojas e a exceção da loja."
+      },
+      "PackagingCreatedResponse": {
+        "required": [
+          "id"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       },
       "PaginationResponseOfCashSessionSummaryResponse": {
         "required": [
@@ -12135,6 +12791,55 @@
         },
         "description": "Markup e margem atuais usam o custo líquido. Sem custo ou sem markup definido, o preço recomendado é nulo.\r\nTargetMarkupSource: Simulation, Product, Category, Section ou Department."
       },
+      "ProductPackagingResponse": {
+        "required": [
+          "id",
+          "name",
+          "units",
+          "barcode",
+          "price",
+          "ownPrice",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "units": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "barcode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "price": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "ownPrice": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "description": "Price é o que a loja cobra hoje pela embalagem: o preço próprio (OwnPrice) ou as unidades vezes o preço da\r\nunidade. Nulo quando não há nenhum dos dois."
+      },
       "ProductResponse": {
         "required": [
           "id",
@@ -12218,6 +12923,29 @@
               "number"
             ],
             "format": "double"
+          },
+          "saleMultiple": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "packagings": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ProductPackagingResponse"
+            }
+          },
+          "scannedPackagingId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           }
         }
       },
@@ -12765,6 +13493,25 @@
           }
         }
       },
+      "SetPackagingPriceRequest": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "companyId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "SetProductBlockRequest": {
         "required": [
           "allCompanies",
@@ -12831,6 +13578,21 @@
           }
         },
         "description": "Nulo volta a herdar o markup da categoria, da seção ou do departamento."
+      },
+      "SetSaleMultipleRequest": {
+        "required": [
+          "multiple"
+        ],
+        "type": "object",
+        "properties": {
+          "multiple": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
       },
       "StockBalanceResponse": {
         "required": [
@@ -13254,6 +14016,32 @@
           "Mei",
           null
         ]
+      },
+      "UpdatePackagingRequest": {
+        "required": [
+          "name",
+          "units"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "units": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "barcode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          }
+        }
       },
       "UpdateProductRequest": {
         "required": [

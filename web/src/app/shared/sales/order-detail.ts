@@ -13,6 +13,7 @@ import { FORMATS } from '../../core/format';
 import { load } from '../../core/load';
 import { Session } from '../../core/session';
 import { createTask } from '../../core/task';
+import { lineName, packagesOf } from '../catalog/packaging';
 import { UI } from '../../ui';
 import { Confirm } from '../../ui/confirm';
 import { OrdersService } from './orders.service';
@@ -53,8 +54,13 @@ import { ReturnsService } from './returns.service';
             <tbody>
               @for (i of o.items; track i.id) {
                 <tr>
-                  <th class="m-title">{{ i.productName }}</th>
-                  <td class="num" data-label="Quantidade">{{ i.quantity | qty }}</td>
+                  <th class="m-title">
+                    {{ name(i) }}
+                    @if (i.packagingName) {
+                      <small class="soft">{{ i.quantity | qty }} unidades</small>
+                    }
+                  </th>
+                  <td class="num" data-label="Quantidade">{{ packages(i) | qty }}</td>
                   <td class="num" data-label="Preço">{{ i.unitPrice | money }}</td>
                   <td class="num" data-label="Desconto">{{ i.discount | money }}</td>
                   <td class="num m-value">{{ i.total | money }}</td>
@@ -123,6 +129,8 @@ export class OrderDetail {
   private readonly session = inject(Session);
   private readonly confirm = inject(Confirm);
   protected readonly task = createTask();
+  protected readonly name = lineName;
+  protected readonly packages = packagesOf;
   protected readonly returning = signal(false);
 
   protected readonly order = load(

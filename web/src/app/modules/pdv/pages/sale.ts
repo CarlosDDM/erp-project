@@ -13,6 +13,12 @@ import { FORMATS } from '../../../core/format';
 import { Session } from '../../../core/session';
 import { Toasts } from '../../../core/toasts';
 import { blockFor, blockMessage } from '../../../shared/catalog/blocks';
+import {
+  Packaging,
+  activePackagings,
+  lineName,
+  scannedPackaging,
+} from '../../../shared/catalog/packaging';
 import { PickedProduct, Product, ProductSearch } from '../../../shared/catalog/product-search';
 import type { PaymentMethod } from '../../../shared/sales/payment-methods';
 import { UI } from '../../../ui';
@@ -35,6 +41,7 @@ import { OrderItem, SaleStore } from '../services/sale.store';
     FORMATS,
     ProductSearch,
     Shelf,
+
     Ticket,
     WeightForm,
     ItemForm,
@@ -82,8 +89,27 @@ import { OrderItem, SaleStore } from '../services/sale.store';
         ><app-weight-form [type]="p.type" (confirmed)="weigh(p, $event)"
       /></ui-dialog>
     }
+    @if (packing(); as c) {
+      <ui-dialog [title]="c.product.name" [width]="400" (closed)="packing.set(null); focus()">
+        <div class="choices">
+          <button
+            uiButton
+            type="button"
+            [disabled]="!c.product.currentPrice"
+            (click)="choose(null)"
+          >
+            <span>Unidade</span><b>{{ c.product.currentPrice?.price | money }}</b>
+          </button>
+          @for (k of c.packagings; track k.id) {
+            <button uiButton kind="secondary" type="button" (click)="choose(k)">
+              <span>{{ k.name }}</span><b>{{ k.price | money }}</b>
+            </button>
+          }
+        </div>
+      </ui-dialog>
+    }
     @if (editing(); as i) {
-      <ui-dialog [title]="i.productName" [width]="400" (closed)="editing.set(null); focus()"
+      <ui-dialog [title]="title(i)" [width]="400" (closed)="editing.set(null); focus()"
         ><app-item-form [item]="i" (saved)="change(i, $event)"
       /></ui-dialog>
     }
@@ -163,6 +189,17 @@ import { OrderItem, SaleStore } from '../services/sale.store';
     .switch {
       display: none;
     }
+    .choices {
+      display: grid;
+      gap: 10px;
+    }
+    .choices button {
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 60px;
+      white-space: normal;
+      text-align: left;
+    }
     @media (max-width: 1100px) {
       :host {
         grid-template-columns: minmax(0, 1fr) 360px;
@@ -231,6 +268,13 @@ export class Sale {
   protected readonly view = signal<'shelf' | 'ticket'>('shelf');
   protected readonly weighing = signal<Product | null>(null);
   protected readonly editing = signal<OrderItem | null>(null);
+  /** Produto tocado que também é vendido em caixa: o operador escolhe. */
+  protected readonly packing = signal<{
+    product: Product;
+    packagings: Packaging[];
+    quantity: number | null;
+  } | null>(null);
+  protected readonly title = lineName;
   protected readonly choosing = signal(false);
   protected readonly paying = signal<PaymentMethod | null>(null);
   protected readonly splitting = signal(false);
@@ -279,14 +323,36 @@ export class Sale {
   protected readonly saleNote = (product: Product): string | null =>
     blockFor(product, 'Sale', this.session.companyId()) ? 'Venda bloqueada' : null;
 
-  protected picked({ product, quantity }: PickedProduct): void {
+  protected picked({ product, quantity, scanned }: PickedProduct): void {
     const block = blockFor(product, 'Sale', this.session.current.companyId);
     if (block) {
       this.toasts.error(blockMessage(product, block));
       return this.focus();
     }
     if (product.type !== 'Unit' && quantity === null) return this.weighing.set(product);
-    void this.add(product.id, quantity ?? 1);
+
+    // O código lido já diz o que é. Tocando ou buscando pelo nome, a pessoa escolhe.
+    const read = scannedPackaging(product);
+    const packagings = activePackagings(product).filter((k) => k.price != null);
+    if (!scanned && packagings.length) return this.packing.set({ product, packagings, quantity });
+    this.sell(product, quantity, read);
+  }
+
+  protected choose(packaging: Packaging | null): void {
+    const { product, quantity } = this.packing()!;
+    this.packing.set(null);
+    this.sell(product, quantity, packaging);
+  }
+
+  /** Sem quantidade digitada: uma embalagem, ou um múltiplo do produto avulso. */
+  private sell(product: Product, quantity: number | null, packaging: Packaging | null): void {
+    const multiple = packaging ? null : product.saleMultiple;
+    void this.add(product.id, quantity ?? multiple ?? 1, packaging?.id ?? null).then((added) => {
+      if (added && multiple && quantity === null)
+        this.toasts.ok(
+          `${product.name} é vendido de ${multiple} em ${multiple}: entraram ${multiple}.`,
+        );
+    });
     this.focus();
   }
 
@@ -297,15 +363,21 @@ export class Sale {
   }
 
   /** Uma recusa pode ser um bloqueio que a prateleira ainda não conhece. */
-  private async add(productId: number, quantity: number): Promise<void> {
-    if (!(await this.sale.add(productId, quantity))) this.shelf()?.reload();
+  private async add(
+    productId: number,
+    quantity: number,
+    packagingId: number | null = null,
+  ): Promise<boolean> {
+    const added = await this.sale.add(productId, quantity, packagingId);
+    if (!added) this.shelf()?.reload();
+    return added;
   }
 
   protected async change(
     item: OrderItem,
     { quantity, discount }: { quantity: number; discount: number },
   ): Promise<void> {
-    if (await this.sale.change(item.productId, quantity, discount)) {
+    if (await this.sale.change(item, quantity, discount)) {
       this.editing.set(null);
       this.focus();
     }

@@ -10,6 +10,7 @@ import {
 import { load } from '../../../core/load';
 import { Session } from '../../../core/session';
 import { blockFor } from '../../../shared/catalog/blocks';
+import { activePackagings } from '../../../shared/catalog/packaging';
 import { departmentColor, departmentIndex } from '../../../shared/catalog/departments';
 import type { Product } from '../../../shared/catalog/product-search';
 import { UI } from '../../../ui';
@@ -53,7 +54,7 @@ const STEP = 40;
                 type="button"
                 [product]="p"
                 [department]="index().get(p.categoryId ?? 0)"
-                [disabled]="!p.currentPrice && !isBlocked(p)"
+                [disabled]="!sellable(p) && !isBlocked(p)"
                 [blocked]="isBlocked(p)"
                 (click)="picked.emit(p)"
               ></button>
@@ -159,6 +160,11 @@ export class Shelf {
 
   reload(): void {
     this.products.reload();
+  }
+
+  /** Com preço da unidade ou de alguma embalagem. */
+  protected sellable(product: Product): boolean {
+    return !!product.currentPrice || activePackagings(product).some((k) => k.price != null);
   }
 
   protected isBlocked(product: Product): boolean {

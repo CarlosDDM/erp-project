@@ -5,6 +5,7 @@ import { FORMATS } from '../../core/format';
 import { Session } from '../../core/session';
 import { createTask } from '../../core/task';
 import { blockFor, blockMessage } from '../../shared/catalog/blocks';
+import { inUnits } from '../../shared/catalog/packaging';
 import { PickedProduct, Product, ProductSearch } from '../../shared/catalog/product-search';
 import { CompanySelect } from '../../shared/stores/company-select';
 import { UI } from '../../ui';
@@ -105,7 +106,8 @@ export class PurchaseForm {
     return block ? `${blockMessage(line.product, block)} Remova o item para registrar.` : null;
   }
 
-  protected add({ product, quantity }: PickedProduct): void {
+  protected add({ product, quantity: typed }: PickedProduct): void {
+    const { quantity, note } = inUnits(product, typed);
     this.lines.update((list) =>
       list.some((l) => l.product.id === product.id)
         ? list
@@ -119,6 +121,7 @@ export class PurchaseForm {
               freight: null,
               addedTaxes: null,
               recoverableTaxes: null,
+              note,
             },
           ],
     );

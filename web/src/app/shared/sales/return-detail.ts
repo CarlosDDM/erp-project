@@ -13,6 +13,7 @@ import { FORMATS } from '../../core/format';
 import { load } from '../../core/load';
 import { Session } from '../../core/session';
 import { createTask } from '../../core/task';
+import { lineName } from '../catalog/packaging';
 import { UI } from '../../ui';
 import { Confirm } from '../../ui/confirm';
 import { PAYMENT_METHODS, PaymentMethod } from './payment-methods';
@@ -46,8 +47,10 @@ import { PAYMENT_METHODS, PaymentMethod } from './payment-methods';
             <tbody>
               @for (i of d.items; track i.id) {
                 <tr>
-                  <th class="m-title">{{ i.productName }}</th>
-                  <td class="num" data-label="Quantidade">{{ i.quantity | qty }}</td>
+                  <th class="m-title">{{ name(i) }}</th>
+                  <td class="num" data-label="Quantidade">
+                    {{ i.quantity | qty }}{{ i.packagingName ? ' un.' : '' }}
+                  </td>
                   <td data-label="Estoque">{{ i.returnToStock ? 'Volta' : 'Não volta' }}</td>
                   <td class="num m-value">{{ i.refundAmount | money }}</td>
                   <td class="m-tag">
@@ -100,6 +103,7 @@ export class ReturnDetail {
   private readonly session = inject(Session);
   private readonly confirm = inject(Confirm);
   protected readonly task = createTask();
+  protected readonly name = lineName;
   protected readonly methods = PAYMENT_METHODS;
   /** Indefinido enquanto a pessoa não escolhe: vale o padrão da venda. */
   protected readonly method = signal<PaymentMethod | null | undefined>(undefined);

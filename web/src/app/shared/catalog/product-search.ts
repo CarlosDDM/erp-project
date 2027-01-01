@@ -15,14 +15,22 @@ import { FORMATS } from '../../core/format';
 import { messageOf } from '../../core/load';
 import { Toasts } from '../../core/toasts';
 import { Icon } from '../../ui/icon';
+import type { Packaging } from './packaging';
 
 /** O que as telas compartilhadas leem de um produto: a resposta do PDV é enxuta e traz só isto. */
 export type Product = Pick<
   Schema['ProductResponse'],
   'id' | 'name' | 'brand' | 'barcode' | 'type' | 'imageUrl' | 'blocks' | 'categoryId'
-> & { currentPrice?: { price: number } | null };
+> & {
+  currentPrice?: { price: number } | null;
+  saleMultiple?: number | null;
+  packagings?: Packaging[] | null;
+  scannedPackagingId?: number | null;
+};
 export interface PickedProduct {
   product: Product;
+  /** Veio de um código de barras, que já diz se é a unidade ou a embalagem. */
+  scanned?: boolean;
   /** Informada como "3*código"; nula quando não foi digitada. */ quantity: number | null;
 }
 
@@ -222,7 +230,7 @@ export class ProductSearch {
       const product = await firstValueFrom(
         this.productLookupService.byBarcode(barcode, { companyId: this.companyId() }),
       );
-      this.picked.emit({ product, quantity });
+      this.picked.emit({ product, quantity, scanned: true });
     } catch (error) {
       this.toasts.error(`${barcode}: ${messageOf(error)}`);
     }

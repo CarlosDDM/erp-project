@@ -24,6 +24,15 @@ const services = {
     warmUp: 'Company',
     optional: true,
   },
+  // Sobre o banco semeado na versão anterior e migrado, para a prova da migration (migracao.spec.ts).
+  antigo: {
+    port: port + 5,
+    project: 'Erp.Api',
+    screens: 'gerencial',
+    database: 'antigo',
+    warmUp: 'Company',
+    optional: true,
+  },
 };
 const screens = (name) => join(root, 'web/dist', name, 'browser');
 const temp = mkdtempSync(join(tmpdir(), 'erp-e2e-'));
@@ -38,21 +47,30 @@ run('tool', 'restore');
 // Release, para não disputar os arquivos com uma API aberta em desenvolvimento.
 for (const project of new Set(Object.values(services).map((s) => s.project)))
   run('build', `src/${project}`, '-c', 'Release');
-const script = join(temp, 'banco.sql');
-run(
-  'ef',
-  'migrations',
-  'script',
-  '--no-build',
-  '--configuration',
-  'Release',
-  '--project',
-  'src/Erp.Infra.Data',
-  '--startup-project',
-  'src/Erp.Api',
-  '-o',
-  script,
-);
+const migrations = (name, ...range) => {
+  const file = join(temp, name);
+  run(
+    'ef',
+    'migrations',
+    'script',
+    ...range,
+    '--no-build',
+    '--configuration',
+    'Release',
+    '--project',
+    'src/Erp.Infra.Data',
+    '--startup-project',
+    'src/Erp.Api',
+    '-o',
+    file,
+  );
+  return readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+};
+const schema = migrations('banco.sql');
+// A última versão antes das embalagens, e o que veio depois dela.
+const before = 'AddCashOptions';
+const oldData = readFileSync(join(root, 'web/e2e/migracao/antigo.sql'), 'utf8');
+const upgrade = [migrations('antes.sql', '0', before), oldData, migrations('depois.sql', before)];
 
 const database = new EmbeddedPostgres({
   databaseDir: join(temp, 'dados'),
@@ -74,14 +92,19 @@ const connection = {
   password: 'e2e',
   database: 'erp',
 };
-const client = new pg.Client(connection);
-await client.connect();
-await client.query(readFileSync(script, 'utf8').replace(/^\uFEFF/, ''));
-await client.end();
+async function apply(name, scripts) {
+  const client = new pg.Client({ ...connection, database: name });
+  await client.connect();
+  for (const sql of scripts) await client.query(sql);
+  await client.end();
+}
+await apply('erp', [schema]);
+await database.createDatabase('antigo');
+await apply('antigo', upgrade);
 
 let stopping = false;
 /** Fim da saída de cada serviço e os pedidos sem resposta: a evidência quando um teste falha. */
-const output = { gerencial: '', pdv: '', gerencial2: '' };
+const output = { gerencial: '', pdv: '', gerencial2: '', antigo: '' };
 const waiting = new Map();
 const keep = (name) => (chunk) => (output[name] = (output[name] + chunk).slice(-200_000));
 const report = () =>
@@ -109,7 +132,7 @@ async function start(name) {
       ASPNETCORE_WEBROOT: screens(service.screens ?? name),
       // Nada fora da pasta temporária.
       Integrations__KeysPath: join(temp, 'chaves'),
-      ConnectionStrings__DefaultConnection: `Host=127.0.0.1;Port=${dbPort};Database=erp;Username=postgres;Password=e2e;SSL Mode=Disable`,
+      ConnectionStrings__DefaultConnection: `Host=127.0.0.1;Port=${dbPort};Database=${service.database ?? 'erp'};Username=postgres;Password=e2e;SSL Mode=Disable`,
       AWS__S3__ServiceURL: 'http://127.0.0.1:1',
       AWS__S3__AccessKey: 'x',
       AWS__S3__SecretKey: 'x',
@@ -159,7 +182,7 @@ const site = (name) =>
       return res
         .writeHead(200, { 'content-type': 'application/json' })
         .end(JSON.stringify(connection));
-    const control = /^\/__teste\/(gerencial2|gerencial|pdv)\/(parar|iniciar)$/.exec(req.url);
+    const control = /^\/__teste\/(gerencial2|gerencial|pdv|antigo)\/(parar|iniciar)$/.exec(req.url);
     if (control) {
       await (control[2] === 'parar' ? halt : start)(control[1]);
       return res.writeHead(204).end();

@@ -43,6 +43,45 @@ export class ProductsService {
     return this.api.post('/api/SellingPrice', { body });
   }
 
+  setSaleMultiple(productId: number, multiple: number | null) {
+    return this.api.put('/api/Product/{productId}/sale-multiple', {
+      path: { productId },
+      body: { multiple },
+    });
+  }
+
+  addPackaging(productId: number, body: BodyOf<'post', '/api/Product/{productId}/packagings'>) {
+    return this.api.post('/api/Product/{productId}/packagings', { path: { productId }, body });
+  }
+
+  updatePackaging(
+    productId: number,
+    id: number,
+    body: BodyOf<'put', '/api/Product/{productId}/packagings/{id}'>,
+  ) {
+    return this.api.put('/api/Product/{productId}/packagings/{id}', {
+      path: { productId, id },
+      body,
+    });
+  }
+
+  setPackagingPrice(
+    productId: number,
+    id: number,
+    body: BodyOf<'put', '/api/Product/{productId}/packagings/{id}/price'>,
+  ) {
+    return this.api.put('/api/Product/{productId}/packagings/{id}/price', {
+      path: { productId, id },
+      body,
+    });
+  }
+
+  removePackaging(productId: number, id: number) {
+    return this.api.delete('/api/Product/{productId}/packagings/{id}', {
+      path: { productId, id },
+    });
+  }
+
   uploadImage(id: number, file: File) {
     return this.api.uploadProductImage(id, file);
   }

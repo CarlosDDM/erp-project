@@ -10,7 +10,8 @@ import { FormsModule } from '@angular/forms';
 import { Session } from '../../core/session';
 import { createTask } from '../../core/task';
 import { blockFor, blockMessage } from '../../shared/catalog/blocks';
-import { Product, ProductSearch } from '../../shared/catalog/product-search';
+import { inUnits } from '../../shared/catalog/packaging';
+import { PickedProduct, Product, ProductSearch } from '../../shared/catalog/product-search';
 import { UI } from '../../ui';
 import { StockService } from './stock.service';
 
@@ -25,13 +26,16 @@ import { StockService } from './stock.service';
         <b>{{ p.name }}</b>
         <button uiButton kind="quiet" type="button" (click)="product.set(null)">Trocar</button>
       </p>
+      @if (note(); as text) {
+        <p class="soft">{{ text }}</p>
+      }
     } @else {
       <ui-field label="Produto"
         ><app-product-search
           label="Produto do ajuste"
           [showPrice]="false"
           [note]="entryNote"
-          (picked)="product.set($event.product)"
+          (picked)="pick($event)"
       /></ui-field>
     }
     <div class="row">
@@ -68,6 +72,14 @@ export class StockAdjustForm {
   protected readonly quantity = signal<number | null>(null);
   protected readonly cost = signal<number | null>(null);
   protected readonly reason = signal('');
+  protected readonly note = signal<string | null>(null);
+
+  protected pick({ product, quantity }: PickedProduct): void {
+    const read = inUnits(product, quantity);
+    this.note.set(read.note);
+    if (read.note) this.quantity.set(read.quantity);
+    this.product.set(product);
+  }
   protected readonly warning = computed(() => {
     const product = this.product();
     const block = product && blockFor(product, 'StockEntry', this.session.companyId());

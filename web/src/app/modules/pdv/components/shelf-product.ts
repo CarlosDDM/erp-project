@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
+import { activePackagings } from '../../../shared/catalog/packaging';
 import { FORMATS } from '../../../core/format';
 import { DepartmentTag } from '../../../shared/catalog/department-tag';
 import type { Department } from '../../../shared/catalog/departments';
@@ -25,10 +26,15 @@ import { Icon } from '../../../ui/icon';
         @if (product().type !== 'Unit') {
           <small>/{{ product().type === 'Kg' ? 'kg' : 'L' }}</small>
         }
+      } @else if (packagings()) {
+        <small>Só em embalagem</small>
       } @else {
         <span class="none">Sem preço</span>
       }
-    </span>`,
+    </span>
+    @if (packagings(); as names) {
+      <span class="packs">Também {{ names }}</span>
+    }`,
   styles: `
     :host {
       display: flex;
@@ -81,6 +87,10 @@ import { Icon } from '../../../ui/icon';
       font-size: 14px;
       font-weight: 500;
     }
+    .packs {
+      color: var(--soft);
+      font-size: 13px;
+    }
     .blocked,
     .none {
       display: inline-flex;
@@ -100,6 +110,13 @@ export class ShelfProduct {
   readonly product = input.required<Product>();
   readonly blocked = input(false);
   readonly department = input<Department>();
+  protected readonly packagings = computed(() =>
+    // Sem preço nenhum, não há o que oferecer.
+    activePackagings(this.product())
+      .filter((k) => k.price != null)
+      .map((k) => k.name)
+      .join(', '),
+  );
   protected readonly broken = linkedSignal(() => {
     this.product();
     return false;

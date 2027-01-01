@@ -13,6 +13,7 @@ import type { Schema } from '../../core/api/api';
 import { FORMATS } from '../../core/format';
 import { Session } from '../../core/session';
 import { createTask } from '../../core/task';
+import { lineName } from '../catalog/packaging';
 import { UI } from '../../ui';
 import { ReturnsService } from './returns.service';
 
@@ -35,9 +36,12 @@ interface ReturnLine extends Returnable {
     @for (l of lines(); track l.item.id) {
       <div class="line">
         <span
-          >{{ l.item.productName }}<small class="soft"> até {{ l.left | qty }}</small></span
+          >{{ name(l.item)
+          }}<small class="soft">
+            até {{ l.left | qty }}{{ l.item.packagingName ? ' unidades' : '' }}</small
+          ></span
         ><ui-number
-          [label]="'Quantidade de ' + l.item.productName"
+          [label]="'Quantidade de ' + name(l.item)"
           [value]="l.quantity"
           (valueChange)="edit(l, { quantity: $event })"
         />
@@ -72,6 +76,7 @@ export class ReturnForm {
   private readonly returnsService = inject(ReturnsService);
   private readonly session = inject(Session);
   protected readonly task = createTask();
+  protected readonly name = lineName;
   protected readonly reason = signal('');
   protected readonly lines = linkedSignal<ReturnLine[]>(() =>
     this.items().map((i) => ({ ...i, quantity: null, restock: true })),

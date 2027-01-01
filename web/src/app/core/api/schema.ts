@@ -3057,6 +3057,373 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/Product/{productId}/sale-multiple": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    productId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SetSaleMultipleRequest"];
+                    "text/json": components["schemas"]["SetSaleMultipleRequest"];
+                    "application/*+json": components["schemas"]["SetSaleMultipleRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Product/{productId}/packagings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    productId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreatePackagingRequest"];
+                    "text/json": components["schemas"]["CreatePackagingRequest"];
+                    "application/*+json": components["schemas"]["CreatePackagingRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PackagingCreatedResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Product/{productId}/packagings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    productId: number;
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdatePackagingRequest"];
+                    "text/json": components["schemas"]["UpdatePackagingRequest"];
+                    "application/*+json": components["schemas"]["UpdatePackagingRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    productId: number;
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Product/{productId}/packagings/{id}/price": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    productId: number;
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SetPackagingPriceRequest"];
+                    "text/json": components["schemas"]["SetPackagingPriceRequest"];
+                    "application/*+json": components["schemas"]["SetPackagingPriceRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/Purchase": {
         parameters: {
             query?: never;
@@ -7273,7 +7640,9 @@ export interface paths {
         get?: never;
         put: {
             parameters: {
-                query?: never;
+                query?: {
+                    packagingId?: number;
+                };
                 header?: never;
                 path: {
                     id: number;
@@ -7339,7 +7708,9 @@ export interface paths {
         post?: never;
         delete: {
             parameters: {
-                query?: never;
+                query?: {
+                    packagingId?: number;
+                };
                 header?: never;
                 path: {
                     id: number;
@@ -7646,6 +8017,9 @@ export interface components {
             status: components["schemas"]["DevolutionItemStatus"];
             /** Format: date-time */
             createdAt: string;
+            packagingName: null | string;
+            /** Format: int32 */
+            packageUnits: number;
         };
         /** @enum {unknown} */
         DevolutionItemStatus: "Pending" | "Canceled" | "Approved";
@@ -7713,7 +8087,11 @@ export interface components {
             /** Format: double */
             openingAmount: number;
         };
-        /** @description Informe o produto pelo Id ou pelo código de barras. O preço é sempre definido pelo servidor. */
+        /**
+         * @description Informe o produto pelo Id ou pelo código de barras (do produto ou de uma embalagem). Numa embalagem, indicada
+         *     por PackagingId ou pelo código dela, Quantity e ExpectedQuantity contam embalagens. O preço é sempre definido
+         *     pelo servidor.
+         */
         OrderItemRequest: {
             /** Format: int32 */
             productId: null | number;
@@ -7727,6 +8105,8 @@ export interface components {
             discount?: number;
             /** Format: double */
             expectedQuantity?: null | number;
+            /** Format: int32 */
+            packagingId?: null | number;
         };
         OrderItemResponse: {
             /** Format: int32 */
@@ -7743,6 +8123,13 @@ export interface components {
             discount: number;
             /** Format: double */
             total: number;
+            /** Format: int32 */
+            packagingId: null | number;
+            packagingName: null | string;
+            /** Format: int32 */
+            packageUnits: number;
+            /** Format: int32 */
+            saleMultiple: null | number;
         };
         /** @description A página de vendas com a soma das pagas em todo o filtro, e não só na página. */
         OrderListResponse: {
@@ -7866,6 +8253,16 @@ export interface components {
             name: string;
             companyIds: number[];
         };
+        PdvPackagingResponse: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+            /** Format: int32 */
+            units: number;
+            barcode: null | string;
+            /** Format: double */
+            price: null | number;
+        };
         PdvPriceResponse: {
             /** Format: double */
             price: number;
@@ -7882,6 +8279,11 @@ export interface components {
             blocks: components["schemas"]["ProductBlockResponse"][];
             /** Format: int32 */
             categoryId: null | number;
+            /** Format: int32 */
+            saleMultiple: null | number;
+            packagings: components["schemas"]["PdvPackagingResponse"][];
+            /** Format: int32 */
+            scannedPackagingId: null | number;
         };
         PdvStoreResponse: {
             /** Format: int32 */
@@ -8044,6 +8446,15 @@ export interface components {
          * @enum {unknown}
          */
         ChannelOrderState: "AwaitingPayment" | "Paid" | "Canceled" | "Refunded";
+        /** @description Embalagem à venda: o canal manda o código dela e a quantidade de embalagens. */
+        ChannelPackaging: {
+            name: string;
+            /** Format: int32 */
+            units: number;
+            barcode: null | string;
+            /** Format: double */
+            price: null | number;
+        };
         ChannelPaymentDetail: {
             externalCode: string;
             method: components["schemas"]["OrderPaymentMethod"];
@@ -8068,6 +8479,9 @@ export interface components {
             deleted: boolean;
             /** Format: date-time */
             changedAt: string;
+            /** Format: int32 */
+            saleMultiple?: null | number;
+            packagings?: null | components["schemas"]["ChannelPackaging"][];
         };
         /** @description Um canal como a tela o vê. Nem a chave nem o segredo do webhook saem daqui. */
         ChannelResponse: {
@@ -8120,6 +8534,16 @@ export interface components {
             items: components["schemas"]["PurchaseResponse"][];
             /** Format: double */
             total: number;
+        };
+        CreatePackagingRequest: {
+            name: string;
+            /** Format: int32 */
+            units: number;
+            barcode?: null | string;
+            /** Format: double */
+            price?: null | number;
+            /** Format: int32 */
+            companyId?: null | number;
         };
         CreateProductRequest: {
             name: string;
@@ -8279,7 +8703,7 @@ export interface components {
          * @description Códigos estáveis: os outros serviços e a documentação contam com estes nomes.
          * @enum {unknown}
          */
-        IntegrationErrorCode: "PayloadInvalid" | "NoItems" | "ProductNotFound" | "ProductWithoutPrice" | "PriceMismatch" | "InsufficientStock" | "SaleBlocked" | "InvalidQuantity" | "InvalidValue" | "TotalMismatch" | "PaymentNotMapped" | "CurrencyNotSupported" | "StoreUnavailable" | "UserUnavailable" | "ChannelDisabled" | "TemporaryFailure" | "PriceDifference" | "ChangedAfterSale" | "CanceledWithReturns" | "ReactivatedAfterCancel" | "RefundedInChannel";
+        IntegrationErrorCode: "PayloadInvalid" | "NoItems" | "ProductNotFound" | "ProductWithoutPrice" | "PriceMismatch" | "InsufficientStock" | "SaleBlocked" | "InvalidQuantity" | "InvalidValue" | "TotalMismatch" | "PaymentNotMapped" | "CurrencyNotSupported" | "StoreUnavailable" | "UserUnavailable" | "ChannelDisabled" | "TemporaryFailure" | "PriceDifference" | "ChangedAfterSale" | "CanceledWithReturns" | "ReactivatedAfterCancel" | "RefundedInChannel" | "QuantityNotMultiple";
         /** @enum {unknown} */
         InventoryGroupBy: "Product" | "Category" | "Section" | "Department" | "Brand" | "Company";
         InventoryReportResponse: {
@@ -8332,6 +8756,10 @@ export interface components {
             general: components["schemas"]["OptionChoicesResponse"];
             store: null | components["schemas"]["OptionChoicesResponse"];
             effective: components["schemas"]["CashRulesResponse"];
+        };
+        PackagingCreatedResponse: {
+            /** Format: int32 */
+            id: number;
         };
         PaginationResponseOfCashSessionSummaryResponse: {
             items: components["schemas"]["CashSessionSummaryResponse"][];
@@ -8494,6 +8922,23 @@ export interface components {
             /** Format: double */
             recommendedMarginPercent: null | number;
         };
+        /**
+         * @description Price é o que a loja cobra hoje pela embalagem: o preço próprio (OwnPrice) ou as unidades vezes o preço da
+         *     unidade. Nulo quando não há nenhum dos dois.
+         */
+        ProductPackagingResponse: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+            /** Format: int32 */
+            units: number;
+            barcode: null | string;
+            /** Format: double */
+            price: null | number;
+            /** Format: double */
+            ownPrice: null | number;
+            isActive: boolean;
+        };
         ProductResponse: {
             /** Format: int32 */
             id: number;
@@ -8512,6 +8957,11 @@ export interface components {
             categoryId?: null | number;
             /** Format: double */
             stockQuantity?: null | number;
+            /** Format: int32 */
+            saleMultiple?: null | number;
+            packagings?: null | components["schemas"]["ProductPackagingResponse"][];
+            /** Format: int32 */
+            scannedPackagingId?: null | number;
         };
         ProductUpdateImageResponse: {
             imageUrl: string;
@@ -8691,6 +9141,12 @@ export interface components {
             taxRegime: components["schemas"]["TaxRegime"];
             address: components["schemas"]["AddressRequest"];
         };
+        SetPackagingPriceRequest: {
+            /** Format: double */
+            price?: null | number;
+            /** Format: int32 */
+            companyId?: null | number;
+        };
         /** @description Estado completo de um tipo de bloqueio: AllCompanies, ou as lojas em CompanyIds, ou nenhum dos dois para liberar. */
         SetProductBlockRequest: {
             allCompanies: boolean;
@@ -8708,6 +9164,10 @@ export interface components {
         SetProductMarkupRequest: {
             /** Format: double */
             markupPercent: null | number;
+        };
+        SetSaleMultipleRequest: {
+            /** Format: int32 */
+            multiple: null | number;
         };
         StockBalanceResponse: {
             /** Format: int32 */
@@ -8837,6 +9297,14 @@ export interface components {
         };
         /** @enum {unknown} */
         TaxRegime: "SimplesNacional" | "SimplesNacionalExcessoSublimite" | "RegimeNormal" | "Mei" | null;
+        UpdatePackagingRequest: {
+            name: string;
+            /** Format: int32 */
+            units: number;
+            barcode?: null | string;
+            /** @default true */
+            isActive?: boolean;
+        };
         UpdateProductRequest: {
             name: string;
             type: components["schemas"]["ProductType"];

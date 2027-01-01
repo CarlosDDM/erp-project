@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, linkedSignal, output } from '@angular/core';
 import { FORMATS } from '../../../core/format';
+import { lineName, packagesOf } from '../../../shared/catalog/packaging';
 import { PaymentMethod } from '../../../shared/sales/payment-methods';
 import { UI } from '../../../ui';
-import { OrderItem, SaleStore } from '../services/sale.store';
+import { OrderItem, SaleStore, lineKey } from '../services/sale.store';
 import { TotalTag } from './total-tag';
 import { Unconfirmed } from './unconfirmed';
 
@@ -30,28 +31,36 @@ export const PAY_BUTTONS: { method: PaymentMethod; label: string; key: string }[
       @if (sale.items().length) {
         <ul>
           @for (i of sale.items(); track i.id) {
-            <li [class.selected]="i.productId === selected()">
+            <li [class.selected]="key(i) === selected()">
               <button
                 type="button"
                 class="line"
-                [attr.aria-expanded]="i.productId === selected()"
-                (click)="selected.set(i.productId)"
+                [attr.aria-expanded]="key(i) === selected()"
+                (click)="selected.set(key(i))"
               >
-                <span class="name">{{ i.productName }}</span><b>{{ i.total | money }}</b>
+                <span class="name">{{ name(i) }}</span><b>{{ i.total | money }}</b>
                 <span class="soft"
-                  >{{ i.quantity | qty }} x {{ i.unitPrice | money }}
+                  >{{ packages(i) | qty }} x {{ i.unitPrice | money }}
+                  @if (i.packagingName) {
+                    ({{ i.quantity | qty }} un.)
+                  }
                   @if (i.discount) {
                     , menos {{ i.discount | money }}
                   }
                 </span>
+                @if (missing(i); as n) {
+                  <span class="short"
+                    >Vendido de {{ i.saleMultiple }} em {{ i.saleMultiple }}: faltam {{ n }}</span
+                  >
+                }
               </button>
-              @if (i.productId === selected()) {
+              @if (key(i) === selected()) {
                 <div class="tools">
                   <button
                     uiButton
                     kind="secondary"
                     type="button"
-                    [attr.aria-label]="'Alterar ' + i.productName"
+                    [attr.aria-label]="'Alterar ' + name(i)"
                     (click)="edit.emit(i)"
                   >
                     Alterar</button
@@ -60,8 +69,8 @@ export const PAY_BUTTONS: { method: PaymentMethod; label: string; key: string }[
                     kind="secondary"
                     type="button"
                     class="remove"
-                    [attr.aria-label]="'Remover ' + i.productName"
-                    (click)="sale.remove(i.productId)"
+                    [attr.aria-label]="'Remover ' + name(i)"
+                    (click)="sale.remove(i)"
                   >
                     Remover
                   </button>
@@ -171,6 +180,12 @@ export const PAY_BUTTONS: { method: PaymentMethod; label: string; key: string }[
       text-align: left;
       cursor: pointer;
     }
+    .short {
+      grid-column: 1 / -1;
+      color: var(--red);
+      font-size: 14px;
+      font-weight: 600;
+    }
     .line:focus-visible {
       outline-offset: -3px;
     }
@@ -269,10 +284,28 @@ export const PAY_BUTTONS: { method: PaymentMethod; label: string; key: string }[
 export class Ticket {
   protected readonly sale = inject(SaleStore);
   protected readonly payButtons = PAY_BUTTONS;
+  protected readonly name = lineName;
+  protected readonly packages = packagesOf;
   /** A linha aberta: a última lida, até o operador tocar em outra. */
-  protected readonly selected = linkedSignal(
-    () => this.sale.last() ?? this.sale.items().at(-1)?.productId ?? null,
-  );
+  protected readonly selected = linkedSignal(() => {
+    const last = this.sale.items().at(-1);
+    return this.sale.last() ?? (last ? this.key(last) : null);
+  });
+
+  protected key(item: OrderItem): string {
+    return lineKey(item.productId, item.packagingId);
+  }
+
+  /** Quantas unidades faltam para o produto, somando avulso e embalagens, fechar o múltiplo. */
+  protected missing(item: OrderItem): number {
+    if (!item.saleMultiple) return 0;
+    const units = this.sale
+      .items()
+      .filter((i) => i.productId === item.productId)
+      .reduce((sum, i) => sum + i.quantity, 0);
+    const over = units % item.saleMultiple;
+    return over ? item.saleMultiple - over : 0;
+  }
   readonly edit = output<OrderItem>();
   readonly pay = output<PaymentMethod>();
   readonly hold = output<void>();

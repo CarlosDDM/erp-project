@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import type { Schema } from '../../../core/api/api';
 import { FORMATS } from '../../../core/format';
+import { lineName, packagesOf } from '../../../shared/catalog/packaging';
 
 /** Cupom simples, sem valor fiscal. É a única parte que sai na impressão. */
 @Component({
@@ -18,7 +19,7 @@ import { FORMATS } from '../../../core/format';
           @for (i of o.items; track i.id) {
             <tr>
               <td>
-                {{ i.productName }}<br />{{ i.quantity | qty }} x {{ i.unitPrice | money }}
+                {{ name(i) }}<br />{{ packages(i) | qty }} x {{ i.unitPrice | money }}
                 @if (i.discount) {
                   , desconto {{ i.discount | money }}
                 }
@@ -73,4 +74,6 @@ import { FORMATS } from '../../../core/format';
 })
 export class Receipt {
   readonly order = input.required<Schema['OrderResponse']>();
+  protected readonly name = lineName;
+  protected readonly packages = packagesOf;
 }

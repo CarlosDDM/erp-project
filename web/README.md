@@ -76,6 +76,18 @@ O PDV desiste de uma consulta em 15 segundos e de uma gravação em 20 (o Gerenc
 Sem resposta, nada é repetido sozinho: a tela relê o que ficou gravado e, se nem isso responder, mostra
 "Conferir de novo" e não deixa cobrar antes.
 
+### Embalagens e múltiplos
+
+O cadastro do produto por unidade tem o painel **Caixas e múltiplos**. Uma caixa ou fardo tem nome, unidades, código
+de barras e preço opcionais; sem preço próprio, custa o preço da unidade vezes as unidades. O estoque, o custo e os
+relatórios continuam em unidades. Na venda, cada embalagem é uma linha à parte da venda avulsa, e as quantidades de
+alterar e de "3*código" contam embalagens. Ler o código já diz o que é; tocar no produto ou achá-lo pelo nome abre a
+escolha entre unidade e caixa. A embalagem já vendida não é apagada, é desativada.
+
+Com **múltiplo de venda** (de 6 em 6), bipar a unidade soma 6, e o pagamento só passa quando a soma do produto, avulso
+e em caixas, fecha o múltiplo. Reduzir e retirar nunca são recusados. Vale também nas Integrações, e não em compra,
+ajuste ou transferência.
+
 Na tela de venda, F4 a F7 não chegam ao navegador. Cartão e Pix pedem uma confirmação; em dinheiro, o valor exato ou uma nota finalizam de uma vez.
 
 ## Organização

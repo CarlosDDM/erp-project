@@ -5,6 +5,7 @@ import { ApiError, BodyOf, Schema } from '../../../core/api/api';
 import { load, messageOf } from '../../../core/load';
 import { Session } from '../../../core/session';
 import { Toasts } from '../../../core/toasts';
+import { packagesOf } from '../../../shared/catalog/packaging';
 import { Check, Doubt, doubtful, notSaved, unsure } from './doubt';
 import { Register } from './register.store';
 import { SaleService } from './sale.service';
@@ -19,6 +20,10 @@ const KEY = 'erp.venda';
 const PAYING = 'erp.venda.recebendo';
 
 const TIMED_OUT = 'o servidor não respondeu a tempo';
+
+/** Uma linha da venda é um produto avulso ou uma embalagem dele. */
+export const lineKey = (productId: number, packagingId: number | null): string =>
+  `${productId}:${packagingId ?? 0}`;
 
 /**
  * Estado da venda em andamento. As telas do PDV leem daqui e pedem mudanças por aqui.
@@ -44,8 +49,8 @@ export class SaleStore {
   /** Venda recém-paga, para a tela mostrar o troco. */
   readonly completed = signal<Order | null>(null);
   readonly unconfirmed = this.doubt.unconfirmed.asReadonly();
-  /** Último produto lido, para destacar a linha. */
-  readonly last = signal<number | null>(null);
+  /** Última linha lida, para destacá-la. */
+  readonly last = signal<string | null>(null);
   readonly busy = computed(() => this.waitingWrites() > 0);
   readonly items = computed(() => this.order()?.items ?? []);
   readonly total = computed(() => this.order()?.amount ?? 0);
@@ -73,40 +78,42 @@ export class SaleStore {
     if (saved) void this.enqueue(() => this.doubt.verify(() => this.restore(saved)));
   }
 
-  add(productId: number, quantity: number): Promise<boolean> {
-    const item = { productId, barcode: null, quantity, discount: 0 };
+  /** Numa embalagem, a quantidade é de embalagens. */
+  add(productId: number, quantity: number, packagingId: number | null = null): Promise<boolean> {
+    const item = { productId, barcode: null, quantity, discount: 0, packagingId };
 
     return this.enqueue(async () => {
       const current = this.order();
       if (current) {
-        const before = quantityOf(current, productId);
+        const before = quantityOf(current, productId, packagingId);
         // Em milésimos, como a API: 0,1 + 0,2 não pode virar 0,30000000000000004.
         const after = Math.round((before + quantity) * 1000) / 1000;
         await this.write(
           () => this.saleService.addItem(current.id, { ...item, expectedQuantity: before }),
           current.id,
-          (order) => quantityOf(order, productId) >= after,
+          (order) => quantityOf(order, productId, packagingId) >= after,
           `O item não foi gravado: ${TIMED_OUT}. Leia de novo.`,
         );
       } else await this.create(item);
-      this.last.set(productId);
+      this.last.set(lineKey(productId, packagingId));
     });
   }
 
-  change(productId: number, quantity: number, discount: number): Promise<boolean> {
+  change(line: OrderItem, quantity: number, discount: number): Promise<boolean> {
+    const { productId, packagingId } = line;
     return this.edit(
-      (id) => this.saleService.updateItem(id, productId, { quantity, discount }),
-      (order) =>
-        order.items.some(
-          (i) => i.productId === productId && i.quantity === quantity && i.discount === discount,
-        ),
+      (id) => this.saleService.updateItem(id, productId, { quantity, discount }, packagingId),
+      (order) => {
+        const now = lineOf(order, productId, packagingId);
+        return !!now && packagesOf(now) === quantity && now.discount === discount;
+      },
     );
   }
 
-  remove(productId: number): Promise<boolean> {
+  remove({ productId, packagingId }: OrderItem): Promise<boolean> {
     return this.edit(
-      (id) => this.saleService.removeItem(id, productId),
-      (order) => !quantityOf(order, productId),
+      (id) => this.saleService.removeItem(id, productId, packagingId),
+      (order) => !lineOf(order, productId, packagingId),
     );
   }
 
@@ -263,7 +270,8 @@ export class SaleStore {
           const order = await firstValueFrom(this.saleService.find(summary.id));
           const [first, ...others] = order.items;
           if (!others.length && first?.productId === item.productId)
-            if (first.quantity === item.quantity) return this.show(order);
+            if (first.packagingId === item.packagingId && packagesOf(first) === item.quantity)
+              return this.show(order);
         }
         throw notSaved(`O item não foi gravado: ${TIMED_OUT}. Leia de novo.`);
       });
@@ -337,5 +345,15 @@ export class SaleStore {
   }
 }
 
-const quantityOf = (order: Order, productId: number): number =>
-  order.items.find((i) => i.productId === productId)?.quantity ?? 0;
+const lineOf = (
+  order: Order,
+  productId: number,
+  packagingId: number | null | undefined,
+): OrderItem | undefined =>
+  order.items.find((i) => i.productId === productId && i.packagingId === (packagingId ?? null));
+
+/** Na unidade em que a linha é vendida: embalagens ou unidades. */
+const quantityOf = (order: Order, productId: number, packagingId: number | null): number => {
+  const line = lineOf(order, productId, packagingId);
+  return line ? packagesOf(line) : 0;
+};

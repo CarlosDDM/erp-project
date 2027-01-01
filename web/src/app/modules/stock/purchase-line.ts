@@ -11,6 +11,8 @@ export interface PurchaseItem {
   freight: number | null;
   addedTaxes: number | null;
   recoverableTaxes: number | null;
+  /** Quando o código lido foi o de uma caixa. */
+  note?: string | null;
 }
 
 const costs = [
@@ -37,6 +39,9 @@ export function lineCost(l: Omit<PurchaseItem, 'product'>): { real: number; net:
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<fieldset>
     <legend>{{ item().product.name }}</legend>
+    @if (item().note; as note) {
+      <p class="soft">{{ note }}</p>
+    }
     @if (warning()) {
       <p class="bad strong" role="alert">{{ warning() }}</p>
     }

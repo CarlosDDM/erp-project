@@ -1,0 +1,872 @@
+{
+  "report/sales?groupBy=Product": {
+    "groupBy": "Product",
+    "from": null,
+    "to": null,
+    "total": {
+      "id": null,
+      "name": "Total",
+      "quantity": 11.375,
+      "quantityPercent": 100,
+      "revenue": 106.54,
+      "revenuePercent": 100,
+      "netCost": 63.5,
+      "profit": 41.04,
+      "profitPercent": 100,
+      "marginPercent": 39.26,
+      "markupPercent": 64.63,
+      "revenueWithoutCost": 2,
+      "categoryId": null
+    },
+    "rows": [
+      {
+        "id": 1,
+        "name": "Refrigerante",
+        "quantity": 10,
+        "quantityPercent": 87.91,
+        "revenue": 87.33,
+        "revenuePercent": 81.97,
+        "netCost": 54,
+        "profit": 33.33,
+        "profitPercent": 81.21,
+        "marginPercent": 38.17,
+        "markupPercent": 61.72,
+        "revenueWithoutCost": 0,
+        "categoryId": 1
+      },
+      {
+        "id": 2,
+        "name": "Queijo",
+        "quantity": 0.375,
+        "quantityPercent": 3.3,
+        "revenue": 17.21,
+        "revenuePercent": 16.15,
+        "netCost": 9.5,
+        "profit": 7.71,
+        "profitPercent": 18.79,
+        "marginPercent": 44.8,
+        "markupPercent": 81.16,
+        "revenueWithoutCost": 0,
+        "categoryId": null
+      },
+      {
+        "id": 3,
+        "name": "Refrigerante antigo",
+        "quantity": 1,
+        "quantityPercent": 8.79,
+        "revenue": 2,
+        "revenuePercent": 1.88,
+        "netCost": 0,
+        "profit": null,
+        "profitPercent": null,
+        "marginPercent": null,
+        "markupPercent": null,
+        "revenueWithoutCost": 2,
+        "categoryId": 1
+      }
+    ]
+  },
+  "report/sales?groupBy=Day": {
+    "groupBy": "Day",
+    "from": null,
+    "to": null,
+    "total": {
+      "id": null,
+      "name": "Total",
+      "quantity": 11.375,
+      "quantityPercent": 100,
+      "revenue": 106.54,
+      "revenuePercent": 100,
+      "netCost": 63.5,
+      "profit": 41.04,
+      "profitPercent": 100,
+      "marginPercent": 39.26,
+      "markupPercent": 64.63,
+      "revenueWithoutCost": 2,
+      "categoryId": null
+    },
+    "rows": [
+      {
+        "id": null,
+        "name": "2026-03-10",
+        "quantity": 4.375,
+        "quantityPercent": 38.46,
+        "revenue": 48.21,
+        "revenuePercent": 45.25,
+        "netCost": 23,
+        "profit": 23.21,
+        "profitPercent": 56.55,
+        "marginPercent": 50.23,
+        "markupPercent": 100.91,
+        "revenueWithoutCost": 2,
+        "categoryId": null
+      },
+      {
+        "id": null,
+        "name": "2026-04-02",
+        "quantity": 7,
+        "quantityPercent": 61.54,
+        "revenue": 58.33,
+        "revenuePercent": 54.75,
+        "netCost": 40.5,
+        "profit": 17.83,
+        "profitPercent": 43.45,
+        "marginPercent": 30.57,
+        "markupPercent": 44.02,
+        "revenueWithoutCost": 0,
+        "categoryId": null
+      }
+    ]
+  },
+  "report/sales?groupBy=Month": {
+    "groupBy": "Month",
+    "from": null,
+    "to": null,
+    "total": {
+      "id": null,
+      "name": "Total",
+      "quantity": 11.375,
+      "quantityPercent": 100,
+      "revenue": 106.54,
+      "revenuePercent": 100,
+      "netCost": 63.5,
+      "profit": 41.04,
+      "profitPercent": 100,
+      "marginPercent": 39.26,
+      "markupPercent": 64.63,
+      "revenueWithoutCost": 2,
+      "categoryId": null
+    },
+    "rows": [
+      {
+        "id": null,
+        "name": "2026-03",
+        "quantity": 4.375,
+        "quantityPercent": 38.46,
+        "revenue": 48.21,
+        "revenuePercent": 45.25,
+        "netCost": 23,
+        "profit": 23.21,
+        "profitPercent": 56.55,
+        "marginPercent": 50.23,
+        "markupPercent": 100.91,
+        "revenueWithoutCost": 2,
+        "categoryId": null
+      },
+      {
+        "id": null,
+        "name": "2026-04",
+        "quantity": 7,
+        "quantityPercent": 61.54,
+        "revenue": 58.33,
+        "revenuePercent": 54.75,
+        "netCost": 40.5,
+        "profit": 17.83,
+        "profitPercent": 43.45,
+        "marginPercent": 30.57,
+        "markupPercent": 44.02,
+        "revenueWithoutCost": 0,
+        "categoryId": null
+      }
+    ]
+  },
+  "report/sales?groupBy=Brand": {
+    "groupBy": "Brand",
+    "from": null,
+    "to": null,
+    "total": {
+      "id": null,
+      "name": "Total",
+      "quantity": 11.375,
+      "quantityPercent": 100,
+      "revenue": 106.54,
+      "revenuePercent": 100,
+      "netCost": 63.5,
+      "profit": 41.04,
+      "profitPercent": 100,
+      "marginPercent": 39.26,
+      "markupPercent": 64.63,
+      "revenueWithoutCost": 2,
+      "categoryId": null
+    },
+    "rows": [
+      {
+        "id": null,
+        "name": "Boa",
+        "quantity": 11,
+        "quantityPercent": 96.7,
+        "revenue": 89.33,
+        "revenuePercent": 83.85,
+        "netCost": 54,
+        "profit": 33.33,
+        "profitPercent": 81.21,
+        "marginPercent": 38.17,
+        "markupPercent": 61.72,
+        "revenueWithoutCost": 2,
+        "categoryId": null
+      },
+      {
+        "id": null,
+        "name": "Sem marca",
+        "quantity": 0.375,
+        "quantityPercent": 3.3,
+        "revenue": 17.21,
+        "revenuePercent": 16.15,
+        "netCost": 9.5,
+        "profit": 7.71,
+        "profitPercent": 18.79,
+        "marginPercent": 44.8,
+        "markupPercent": 81.16,
+        "revenueWithoutCost": 0,
+        "categoryId": null
+      }
+    ]
+  },
+  "report/sales?groupBy=Company": {
+    "groupBy": "Company",
+    "from": null,
+    "to": null,
+    "total": {
+      "id": null,
+      "name": "Total",
+      "quantity": 11.375,
+      "quantityPercent": 100,
+      "revenue": 106.54,
+      "revenuePercent": 100,
+      "netCost": 63.5,
+      "profit": 41.04,
+      "profitPercent": 100,
+      "marginPercent": 39.26,
+      "markupPercent": 64.63,
+      "revenueWithoutCost": 2,
+      "categoryId": null
+    },
+    "rows": [
+      {
+        "id": 1,
+        "name": "Loja Antiga",
+        "quantity": 11.375,
+        "quantityPercent": 100,
+        "revenue": 106.54,
+        "revenuePercent": 100,
+        "netCost": 63.5,
+        "profit": 41.04,
+        "profitPercent": 100,
+        "marginPercent": 39.26,
+        "markupPercent": 64.63,
+        "revenueWithoutCost": 2,
+        "categoryId": null
+      }
+    ]
+  },
+  "report/sales?groupBy=User": {
+    "groupBy": "User",
+    "from": null,
+    "to": null,
+    "total": {
+      "id": null,
+      "name": "Total",
+      "quantity": 11.375,
+      "quantityPercent": 100,
+      "revenue": 106.54,
+      "revenuePercent": 100,
+      "netCost": 63.5,
+      "profit": 41.04,
+      "profitPercent": 100,
+      "marginPercent": 39.26,
+      "markupPercent": 64.63,
+      "revenueWithoutCost": 2,
+      "categoryId": null
+    },
+    "rows": [
+      {
+        "id": 1,
+        "name": "Operadora",
+        "quantity": 11.375,
+        "quantityPercent": 100,
+        "revenue": 106.54,
+        "revenuePercent": 100,
+        "netCost": 63.5,
+        "profit": 41.04,
+        "profitPercent": 100,
+        "marginPercent": 39.26,
+        "markupPercent": 64.63,
+        "revenueWithoutCost": 2,
+        "categoryId": null
+      }
+    ]
+  },
+  "report/sales?groupBy=Category": {
+    "groupBy": "Category",
+    "from": null,
+    "to": null,
+    "total": {
+      "id": null,
+      "name": "Total",
+      "quantity": 11.375,
+      "quantityPercent": 100,
+      "revenue": 106.54,
+      "revenuePercent": 100,
+      "netCost": 63.5,
+      "profit": 41.04,
+      "profitPercent": 100,
+      "marginPercent": 39.26,
+      "markupPercent": 64.63,
+      "revenueWithoutCost": 2,
+      "categoryId": null
+    },
+    "rows": [
+      {
+        "id": null,
+        "name": "Sem categoria",
+        "quantity": 11.375,
+        "quantityPercent": 100,
+        "revenue": 106.54,
+        "revenuePercent": 100,
+        "netCost": 63.5,
+        "profit": 41.04,
+        "profitPercent": 100,
+        "marginPercent": 39.26,
+        "markupPercent": 64.63,
+        "revenueWithoutCost": 2,
+        "categoryId": null
+      }
+    ]
+  },
+  "report/sales?groupBy=Section": {
+    "groupBy": "Section",
+    "from": null,
+    "to": null,
+    "total": {
+      "id": null,
+      "name": "Total",
+      "quantity": 11.375,
+      "quantityPercent": 100,
+      "revenue": 106.54,
+      "revenuePercent": 100,
+      "netCost": 63.5,
+      "profit": 41.04,
+      "profitPercent": 100,
+      "marginPercent": 39.26,
+      "markupPercent": 64.63,
+      "revenueWithoutCost": 2,
+      "categoryId": null
+    },
+    "rows": [
+      {
+        "id": null,
+        "name": "Sem seção",
+        "quantity": 11.375,
+        "quantityPercent": 100,
+        "revenue": 106.54,
+        "revenuePercent": 100,
+        "netCost": 63.5,
+        "profit": 41.04,
+        "profitPercent": 100,
+        "marginPercent": 39.26,
+        "markupPercent": 64.63,
+        "revenueWithoutCost": 2,
+        "categoryId": null
+      }
+    ]
+  },
+  "report/sales?groupBy=Department": {
+    "groupBy": "Department",
+    "from": null,
+    "to": null,
+    "total": {
+      "id": null,
+      "name": "Total",
+      "quantity": 11.375,
+      "quantityPercent": 100,
+      "revenue": 106.54,
+      "revenuePercent": 100,
+      "netCost": 63.5,
+      "profit": 41.04,
+      "profitPercent": 100,
+      "marginPercent": 39.26,
+      "markupPercent": 64.63,
+      "revenueWithoutCost": 2,
+      "categoryId": null
+    },
+    "rows": [
+      {
+        "id": 1,
+        "name": "Mercearia",
+        "quantity": 11,
+        "quantityPercent": 96.7,
+        "revenue": 89.33,
+        "revenuePercent": 83.85,
+        "netCost": 54,
+        "profit": 33.33,
+        "profitPercent": 81.21,
+        "marginPercent": 38.17,
+        "markupPercent": 61.72,
+        "revenueWithoutCost": 2,
+        "categoryId": null
+      },
+      {
+        "id": null,
+        "name": "Sem departamento",
+        "quantity": 0.375,
+        "quantityPercent": 3.3,
+        "revenue": 17.21,
+        "revenuePercent": 16.15,
+        "netCost": 9.5,
+        "profit": 7.71,
+        "profitPercent": 18.79,
+        "marginPercent": 44.8,
+        "markupPercent": 81.16,
+        "revenueWithoutCost": 0,
+        "categoryId": null
+      }
+    ]
+  },
+  "report/abc?groupBy=Product&metric=Revenue": {
+    "metric": "Revenue",
+    "groupBy": "Product",
+    "total": 106.54,
+    "classes": [
+      {
+        "class": "A",
+        "items": 1,
+        "value": 87.33,
+        "percent": 81.97
+      },
+      {
+        "class": "B",
+        "items": 1,
+        "value": 17.21,
+        "percent": 16.15
+      },
+      {
+        "class": "C",
+        "items": 1,
+        "value": 2,
+        "percent": 1.88
+      }
+    ],
+    "rows": [
+      {
+        "id": 1,
+        "name": "Refrigerante",
+        "value": 87.33,
+        "percent": 81.97,
+        "accumulatedPercent": 81.97,
+        "class": "A"
+      },
+      {
+        "id": 2,
+        "name": "Queijo",
+        "value": 17.21,
+        "percent": 16.15,
+        "accumulatedPercent": 98.12,
+        "class": "B"
+      },
+      {
+        "id": 3,
+        "name": "Refrigerante antigo",
+        "value": 2,
+        "percent": 1.88,
+        "accumulatedPercent": 100,
+        "class": "C"
+      }
+    ]
+  },
+  "report/abc?groupBy=Product&metric=Profit": {
+    "metric": "Profit",
+    "groupBy": "Product",
+    "total": 41.04,
+    "classes": [
+      {
+        "class": "A",
+        "items": 1,
+        "value": 33.33,
+        "percent": 81.21
+      },
+      {
+        "class": "B",
+        "items": 1,
+        "value": 7.71,
+        "percent": 18.79
+      },
+      {
+        "class": "C",
+        "items": 0,
+        "value": 0,
+        "percent": 0
+      }
+    ],
+    "rows": [
+      {
+        "id": 1,
+        "name": "Refrigerante",
+        "value": 33.33,
+        "percent": 81.21,
+        "accumulatedPercent": 81.21,
+        "class": "A"
+      },
+      {
+        "id": 2,
+        "name": "Queijo",
+        "value": 7.71,
+        "percent": 18.79,
+        "accumulatedPercent": 100,
+        "class": "B"
+      },
+      {
+        "id": 3,
+        "name": "Refrigerante antigo",
+        "value": null,
+        "percent": null,
+        "accumulatedPercent": null,
+        "class": null
+      }
+    ]
+  },
+  "report/abc?groupBy=Product&metric=Quantity": {
+    "metric": "Quantity",
+    "groupBy": "Product",
+    "total": 11.375,
+    "classes": [
+      {
+        "class": "A",
+        "items": 1,
+        "value": 10,
+        "percent": 87.91
+      },
+      {
+        "class": "B",
+        "items": 1,
+        "value": 1,
+        "percent": 8.79
+      },
+      {
+        "class": "C",
+        "items": 1,
+        "value": 0.375,
+        "percent": 3.3
+      }
+    ],
+    "rows": [
+      {
+        "id": 1,
+        "name": "Refrigerante",
+        "value": 10,
+        "percent": 87.91,
+        "accumulatedPercent": 87.91,
+        "class": "A"
+      },
+      {
+        "id": 3,
+        "name": "Refrigerante antigo",
+        "value": 1,
+        "percent": 8.79,
+        "accumulatedPercent": 96.7,
+        "class": "B"
+      },
+      {
+        "id": 2,
+        "name": "Queijo",
+        "value": 0.375,
+        "percent": 3.3,
+        "accumulatedPercent": 100,
+        "class": "C"
+      }
+    ]
+  },
+  "order": {
+    "items": [
+      {
+        "id": 4,
+        "companyId": 1,
+        "companyName": "Loja Antiga",
+        "userId": 1,
+        "userName": "Operadora",
+        "amount": 19.8,
+        "status": "Pending",
+        "createdAt": "2026-04-04T15:00:00Z",
+        "paidAt": null,
+        "canceledAt": null,
+        "paymentMethods": [],
+        "hasDevolution": false,
+        "channelName": null
+      },
+      {
+        "id": 3,
+        "companyId": 1,
+        "companyName": "Loja Antiga",
+        "userId": 1,
+        "userName": "Operadora",
+        "amount": 9.9,
+        "status": "Canceled",
+        "createdAt": "2026-04-03T15:00:00Z",
+        "paidAt": "2026-04-03T15:01:00Z",
+        "canceledAt": "2026-04-03T16:00:00Z",
+        "paymentMethods": [
+          "DebitCard"
+        ],
+        "hasDevolution": false,
+        "channelName": null
+      },
+      {
+        "id": 2,
+        "companyId": 1,
+        "companyName": "Loja Antiga",
+        "userId": 1,
+        "userName": "Operadora",
+        "amount": 100,
+        "status": "Approved",
+        "createdAt": "2026-04-02T15:00:00Z",
+        "paidAt": "2026-04-02T15:01:00Z",
+        "canceledAt": null,
+        "paymentMethods": [
+          "Pix"
+        ],
+        "hasDevolution": true,
+        "channelName": null
+      },
+      {
+        "id": 1,
+        "companyId": 1,
+        "companyName": "Loja Antiga",
+        "userId": 1,
+        "userName": "Operadora",
+        "amount": 48.21,
+        "status": "Approved",
+        "createdAt": "2026-03-10T13:00:00Z",
+        "paidAt": "2026-03-10T13:05:00Z",
+        "canceledAt": null,
+        "paymentMethods": [
+          "Cash"
+        ],
+        "hasDevolution": false,
+        "channelName": null
+      }
+    ],
+    "page": 1,
+    "pageSize": 30,
+    "totalCount": 4,
+    "paidAmount": 148.21
+  },
+  "order/1": {
+    "id": 1,
+    "companyId": 1,
+    "companyName": "Loja Antiga",
+    "userId": 1,
+    "userName": "Operadora",
+    "amount": 48.21,
+    "status": "Approved",
+    "createdAt": "2026-03-10T13:00:00Z",
+    "updatedAt": null,
+    "paidAt": "2026-03-10T13:05:00Z",
+    "canceledAt": null,
+    "cancelReason": null,
+    "change": 1.79,
+    "items": [
+      {
+        "id": 1,
+        "productId": 1,
+        "productName": "Refrigerante",
+        "barcode": "7890000000017",
+        "quantity": 3,
+        "unitPrice": 9.9,
+        "discount": 0.7,
+        "total": 29
+      },
+      {
+        "id": 2,
+        "productId": 2,
+        "productName": "Queijo",
+        "barcode": "7890000000024",
+        "quantity": 0.375,
+        "unitPrice": 45.9,
+        "discount": 0,
+        "total": 17.21
+      },
+      {
+        "id": 3,
+        "productId": 3,
+        "productName": "Refrigerante antigo",
+        "barcode": "7890000000017",
+        "quantity": 1,
+        "unitPrice": 8,
+        "discount": 6,
+        "total": 2
+      }
+    ],
+    "payments": [
+      {
+        "id": 1,
+        "method": "Cash",
+        "amount": 48.21,
+        "receivedAmount": 50,
+        "change": 1.79
+      }
+    ],
+    "channelName": null
+  },
+  "order/2": {
+    "id": 2,
+    "companyId": 1,
+    "companyName": "Loja Antiga",
+    "userId": 1,
+    "userName": "Operadora",
+    "amount": 100,
+    "status": "Approved",
+    "createdAt": "2026-04-02T15:00:00Z",
+    "updatedAt": null,
+    "paidAt": "2026-04-02T15:01:00Z",
+    "canceledAt": null,
+    "cancelReason": null,
+    "change": 0,
+    "items": [
+      {
+        "id": 4,
+        "productId": 1,
+        "productName": "Refrigerante",
+        "barcode": "7890000000017",
+        "quantity": 12,
+        "unitPrice": 8.34,
+        "discount": 0.08,
+        "total": 100
+      }
+    ],
+    "payments": [
+      {
+        "id": 2,
+        "method": "Pix",
+        "amount": 100,
+        "receivedAmount": 100,
+        "change": 0
+      }
+    ],
+    "channelName": null
+  },
+  "order/3": {
+    "id": 3,
+    "companyId": 1,
+    "companyName": "Loja Antiga",
+    "userId": 1,
+    "userName": "Operadora",
+    "amount": 9.9,
+    "status": "Canceled",
+    "createdAt": "2026-04-03T15:00:00Z",
+    "updatedAt": null,
+    "paidAt": "2026-04-03T15:01:00Z",
+    "canceledAt": "2026-04-03T16:00:00Z",
+    "cancelReason": "Engano",
+    "change": 0,
+    "items": [
+      {
+        "id": 5,
+        "productId": 1,
+        "productName": "Refrigerante",
+        "barcode": "7890000000017",
+        "quantity": 1,
+        "unitPrice": 9.9,
+        "discount": 0,
+        "total": 9.9
+      }
+    ],
+    "payments": [
+      {
+        "id": 3,
+        "method": "DebitCard",
+        "amount": 9.9,
+        "receivedAmount": 9.9,
+        "change": 0
+      }
+    ],
+    "channelName": null
+  },
+  "order/4": {
+    "id": 4,
+    "companyId": 1,
+    "companyName": "Loja Antiga",
+    "userId": 1,
+    "userName": "Operadora",
+    "amount": 19.8,
+    "status": "Pending",
+    "createdAt": "2026-04-04T15:00:00Z",
+    "updatedAt": null,
+    "paidAt": null,
+    "canceledAt": null,
+    "cancelReason": null,
+    "change": 0,
+    "items": [
+      {
+        "id": 6,
+        "productId": 1,
+        "productName": "Refrigerante",
+        "barcode": "7890000000017",
+        "quantity": 2,
+        "unitPrice": 9.9,
+        "discount": 0,
+        "total": 19.8
+      }
+    ],
+    "payments": [],
+    "channelName": null
+  },
+  "devolution": {
+    "items": [
+      {
+        "id": 1,
+        "orderId": 2,
+        "companyId": 1,
+        "companyName": "Loja Antiga",
+        "userId": 1,
+        "userName": "Operadora",
+        "reason": "Sobrou",
+        "refundTotal": 41.67,
+        "createdAt": "2026-04-05T12:00:00Z",
+        "updatedAt": null,
+        "hasPendingItems": false
+      }
+    ],
+    "page": 1,
+    "pageSize": 30,
+    "totalCount": 1,
+    "totalPages": 1
+  },
+  "devolution/1": {
+    "id": 1,
+    "orderId": 2,
+    "companyId": 1,
+    "companyName": "Loja Antiga",
+    "userId": 1,
+    "userName": "Operadora",
+    "reason": "Sobrou",
+    "refundTotal": 41.67,
+    "createdAt": "2026-04-05T12:00:00Z",
+    "updatedAt": null,
+    "items": [
+      {
+        "id": 1,
+        "orderItemId": 4,
+        "productId": 1,
+        "productName": "Refrigerante",
+        "barcode": "7890000000017",
+        "quantity": 3,
+        "returnToStock": true,
+        "refundAmount": 25,
+        "status": "Approved",
+        "createdAt": "2026-04-05T12:00:00Z"
+      },
+      {
+        "id": 2,
+        "orderItemId": 4,
+        "productId": 1,
+        "productName": "Refrigerante",
+        "barcode": "7890000000017",
+        "quantity": 2,
+        "returnToStock": false,
+        "refundAmount": 16.67,
+        "status": "Approved",
+        "createdAt": "2026-04-05T12:00:00Z"
+      }
+    ],
+    "channelName": null
+  }
+}

@@ -9,6 +9,7 @@ import {
 import { Session } from '../../core/session';
 import { createTask } from '../../core/task';
 import { blockFor, blockMessage } from '../../shared/catalog/blocks';
+import { inUnits } from '../../shared/catalog/packaging';
 import { PickedProduct, Product, ProductSearch } from '../../shared/catalog/product-search';
 import { CompanySelect } from '../../shared/stores/company-select';
 import { UI } from '../../ui';
@@ -17,6 +18,7 @@ import { TransfersService } from './transfers.service';
 interface Line {
   product: Product;
   quantity: number | null;
+  note: string | null;
 }
 
 @Component({
@@ -42,6 +44,9 @@ interface Line {
             <tr>
               <td>
                 {{ l.product.name }}
+                @if (l.note) {
+                  <div class="soft">{{ l.note }}</div>
+                }
                 @if (warningOf(l); as text) {
                   <div class="bad strong" role="alert">{{ text }}</div>
                 }
@@ -99,11 +104,12 @@ export class TransferForm {
     return block ? blockMessage(line.product, block, 'na loja de destino') : null;
   }
 
-  protected add({ product, quantity }: PickedProduct): void {
+  protected add({ product, quantity: typed }: PickedProduct): void {
+    const { quantity, note } = inUnits(product, typed);
     this.lines.update((list) =>
       list.some((l) => l.product.id === product.id)
         ? list
-        : [...list, { product, quantity: quantity ?? 1 }],
+        : [...list, { product, quantity: quantity ?? 1, note }],
     );
   }
   protected edit(line: Line, quantity: number | null): void {
