@@ -125,7 +125,7 @@ export class ReturnDetail {
           userId: this.session.current.userId,
           refundMethod: this.refundMethod(),
         }),
-      'Devolução aprovada.',
+      this.refundMethod() === null ? 'Devolução aprovada.' : 'Devolução aprovada e reembolsada.',
     );
     if (ok) this.refresh();
   }

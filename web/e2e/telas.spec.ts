@@ -103,7 +103,7 @@ test('a tela de módulos leva a cada um, e endereço inventado volta para ela', 
   await page.getByRole('button', { name: 'Entrar' }).click();
   await expect(page).toHaveURL(/\/inicio$/);
   const tiles = page.getByRole('navigation', { name: 'Módulos' });
-  await expect(tiles.getByRole('link')).toHaveCount(6);
+  await expect(tiles.getByRole('link')).toHaveCount(7);
 
   for (const [name, heading] of [
     ['Vendas', 'Vendas'],
@@ -111,6 +111,7 @@ test('a tela de módulos leva a cada um, e endereço inventado volta para ela', 
     ['Estoque', 'Estoque'],
     ['Gestão', 'Resumo'],
     ['Cadastros', 'Lojas'],
+    ['Integrações', 'Pedidos recebidos'],
   ]) {
     await tiles.getByRole('link', { name, exact: true }).click();
     await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();

@@ -153,7 +153,9 @@ const front = createServer(async (req, res) => {
     return res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' }).end(report());
   // Para os testes olharem e travarem o banco temporário.
   if (req.url === '/__teste/banco')
-    return res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(connection));
+    return res
+      .writeHead(200, { 'content-type': 'application/json' })
+      .end(JSON.stringify(connection));
   const control = /^\/__teste\/(gerencial2|gerencial|pdv)\/(parar|iniciar)$/.exec(req.url);
   if (control) {
     await (control[2] === 'parar' ? halt : start)(control[1]);
