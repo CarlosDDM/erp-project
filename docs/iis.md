@@ -59,7 +59,7 @@ No Gerenciador do IIS:
 4. Dê leitura nas pastas a `IIS AppPool\ERP-PDV` e `IIS AppPool\ERP-Gerencial`, cada um na sua.
 5. Libere as portas no Firewall do Windows para a rede da loja e configure o HTTPS em cada site.
 
-Confira: `http://servidor/api/status` e `http://servidor:8081/api/status` respondem `Healthy`. Depois abra `http://servidor/` no escritório e `http://servidor:8081/` nos caixas.
+Confira: `http://servidor/api/status` e `http://servidor:8081/api/status` respondem `Healthy`. Depois abra `http://servidor/` no escritório e `http://servidor:8081/` nos caixas. Nos caixas, se quiser, instale o programa do PDV: `docs/pdv-instalado.md`.
 
 ### Quem já publicou em /gerencial e /pdv
 

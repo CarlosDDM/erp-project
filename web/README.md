@@ -89,6 +89,8 @@ Com **múltiplo de venda** (de 6 em 6), bipar a unidade soma 6, e o pagamento s�
 e em caixas, fecha o múltiplo. Reduzir e retirar nunca são recusados. Vale também nas Integrações, e não em compra,
 ajuste ou transferência.
 
+No programa instalado (opcional, em `desktop/`; veja `docs/pdv-instalado.md`), **Imprimir** manda o cupom direto para a impressora; no navegador, abre a janela de impressão.
+
 Na tela de venda, F4 a F7 não chegam ao navegador. Cartão e Pix pedem uma confirmação; em dinheiro, o valor exato ou uma nota finalizam de uma vez.
 
 ## Organização
