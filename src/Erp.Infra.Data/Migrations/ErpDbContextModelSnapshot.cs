@@ -16,7 +16,7 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261231154535_AddMvpFlows";
+    public override string LastMigrationId => "20270101000645_AddCashRegister";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -26,6 +26,159 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("Erp.Domain.Entities.CashClosing", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("CashSessionId")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("Counted")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<decimal>("Expected")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<string>("PaymentMethod")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CashSessionId", "PaymentMethod")
+                    .IsUnique()
+                    .HasDatabaseName("IX_CashClosings_CashSessionId_PaymentMethod");
+
+                b.ToTable("CashClosings");
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.CashMovement", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<decimal>("Amount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<int>("CashSessionId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int?>("DevolutionId")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("OrderId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("PaymentMethod")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<string>("Reason")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CashSessionId")
+                    .HasDatabaseName("IX_CashMovements_CashSessionId");
+
+                b.HasIndex("DevolutionId")
+                    .HasDatabaseName("IX_CashMovements_DevolutionId");
+
+                b.HasIndex("OrderId")
+                    .HasDatabaseName("IX_CashMovements_OrderId");
+
+                b.HasIndex("UserId")
+                    .HasDatabaseName("IX_CashMovements_UserId");
+
+                b.ToTable("CashMovements");
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.CashSession", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTime?>("ClosedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int?>("ClosedByUserId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("ClosingNote")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<int>("CompanyId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("OpenedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<decimal>("OpeningAmount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("integer");
+
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ClosedByUserId")
+                    .HasDatabaseName("IX_CashSessions_ClosedByUserId");
+
+                b.HasIndex("CompanyId", "OpenedAt")
+                    .HasDatabaseName("IX_CashSessions_CompanyId_OpenedAt");
+
+                b.HasIndex(new[] { "UserId" }, "IX_CashSessions_UserId");
+
+                b.HasIndex(new[] { "UserId" }, "IX_CashSessions_UserId_Open")
+                    .IsUnique()
+                    .HasFilter("\"Status\" = 'Open'");
+
+                b.ToTable("CashSessions");
+            });
 
         modelBuilder.Entity("Erp.Domain.Entities.Company", b =>
             {
@@ -205,6 +358,9 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime?>("CanceledAt")
                     .HasColumnType("timestamp with time zone");
 
+                b.Property<int?>("CashSessionId")
+                    .HasColumnType("integer");
+
                 b.Property<int>("CompanyId")
                     .HasColumnType("integer");
 
@@ -232,6 +388,9 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasColumnName("xmin");
 
                 b.HasKey("Id");
+
+                b.HasIndex("CashSessionId")
+                    .HasDatabaseName("IX_Orders_CashSessionId");
 
                 b.HasIndex("UserId")
                     .HasDatabaseName("IX_Orders_UserId");
@@ -793,6 +952,60 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("UserCompanies");
             });
 
+        modelBuilder.Entity("Erp.Domain.Entities.CashClosing", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.CashSession", null)
+                    .WithMany("Closings")
+                    .HasForeignKey("CashSessionId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.CashMovement", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.CashSession", null)
+                    .WithMany("Movements")
+                    .HasForeignKey("CashSessionId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Erp.Domain.Entities.Devolution", null)
+                    .WithMany()
+                    .HasForeignKey("DevolutionId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Erp.Domain.Entities.Order", null)
+                    .WithMany()
+                    .HasForeignKey("OrderId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Erp.Domain.Entities.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.CashSession", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.User", null)
+                    .WithMany()
+                    .HasForeignKey("ClosedByUserId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Erp.Domain.Entities.Company", null)
+                    .WithMany()
+                    .HasForeignKey("CompanyId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Erp.Domain.Entities.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("Erp.Domain.Entities.Company", b =>
             {
                 b.HasOne("Erp.Domain.Entities.Company", null)
@@ -901,6 +1114,11 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Erp.Domain.Entities.Order", b =>
             {
+                b.HasOne("Erp.Domain.Entities.CashSession", null)
+                    .WithMany()
+                    .HasForeignKey("CashSessionId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
                 b.HasOne("Erp.Domain.Entities.Company", null)
                     .WithMany()
                     .HasForeignKey("CompanyId")
@@ -1096,6 +1314,13 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.CashSession", b =>
+            {
+                b.Navigation("Closings");
+
+                b.Navigation("Movements");
             });
 
         modelBuilder.Entity("Erp.Domain.Entities.Company", b =>
