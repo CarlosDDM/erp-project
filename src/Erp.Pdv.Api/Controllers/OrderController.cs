@@ -38,14 +38,15 @@ public sealed class OrderController : OrderControllerBase
     [ProducesResponseType<OrderResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
     public Task<IActionResult> UpdateItem([FromRoute] int id, [FromRoute] int productId,
-        [FromBody] UpdateOrderItemRequest request, CancellationToken ct = default)
-        => SendAsync(new UpdateOrderItemCommand(id, productId, request.Quantity, request.Discount), ct);
+        [FromBody] UpdateOrderItemRequest request, [FromQuery] int? packagingId = null, CancellationToken ct = default)
+        => SendAsync(new UpdateOrderItemCommand(id, productId, request.Quantity, request.Discount, packagingId), ct);
 
     [HttpDelete("{id:int}/items/{productId:int}")]
     [ProducesResponseType<OrderResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
-    public Task<IActionResult> RemoveItem([FromRoute] int id, [FromRoute] int productId, CancellationToken ct = default)
-        => SendAsync(new RemoveOrderItemCommand(id, productId), ct);
+    public Task<IActionResult> RemoveItem([FromRoute] int id, [FromRoute] int productId, [FromQuery] int? packagingId = null,
+        CancellationToken ct = default)
+        => SendAsync(new RemoveOrderItemCommand(id, productId, packagingId), ct);
 
     [HttpPost("{id:int}/checkout")]
     [ProducesResponseType<OrderResponse>(StatusCodes.Status200OK)]

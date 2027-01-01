@@ -45,7 +45,9 @@ psql -h SERVIDOR -U USUARIO -d BANCO -f migracao.sql
 
 Faça uma cópia do banco antes.
 
-**Esta versão tem uma migration (`AddCashOptions`).** Ela cria a tabela das opções e muda o caixa: sem ela, a versão nova não funciona, nos dois serviços. Os caixas que já existem continuam com contagem. Nas lojas, as duas opções do caixa começam **desligadas**: quem quer continuar informando o dinheiro na abertura e contando no fechamento liga em Configurações, Opções, logo depois de atualizar.
+**Esta versão tem a migration `AddProductPackagings`** (caixas, fardos e múltiplos de venda). Sem ela, a versão nova não funciona, nos dois serviços. Ela não muda nenhuma venda já feita: as linhas antigas viram vendas avulsas. Cria também a tabela `Barcodes` e os gatilhos que não deixam um código de barras se repetir entre produtos e embalagens.
+
+**A versão anterior tinha uma migration (`AddCashOptions`).** Ela cria a tabela das opções e muda o caixa: sem ela, a versão nova não funciona, nos dois serviços. Os caixas que já existem continuam com contagem. Nas lojas, as duas opções do caixa começam **desligadas**: quem quer continuar informando o dinheiro na abertura e contando no fechamento liga em Configurações, Opções, logo depois de atualizar.
 
 ## 4. Criar os pools e os sites (uma vez)
 

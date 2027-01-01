@@ -38,9 +38,10 @@ public sealed class UpdateOrderItemHandler : IRequestHandler<UpdateOrderItemComm
         if (order is null)
             return Fail(OrderRules.OrderNotFound(command.OrderId));
 
-        var previous = order.OrderItems.FirstOrDefault(i => i.ProductId == command.ProductId)?.Quantity ?? 0;
+        var previous = order.OrderItems
+            .FirstOrDefault(i => i.ProductId == command.ProductId && i.PackagingId == command.PackagingId)?.Packages ?? 0;
 
-        var updated = order.UpdateItem(command.ProductId, command.Quantity, command.Discount);
+        var updated = order.UpdateItem(command.ProductId, command.Quantity, command.Discount, command.PackagingId);
 
         if (updated.IsFailure)
             return Fail(updated);

@@ -18,6 +18,9 @@ public sealed class Product
     /// <summary>Markup próprio, em %; nulo herda da classificação.</summary>
     public decimal? MarkupPercent { get; private set; }
 
+    /// <summary>Vendido só de tantos em tantos, como de 6 em 6; nulo é de um em um. Só para produto por unidade.</summary>
+    public int? SaleMultiple { get; private set; }
+
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
     public bool IsDeleted { get; private set; } = false;
@@ -29,12 +32,14 @@ public sealed class Product
     private readonly List<SupplierPurchasing> _suppliersPurchasing = [];
     private readonly List<Stock> _stocks = [];
     private readonly List<ProductBlock> _blocks = [];
+    private readonly List<ProductPackaging> _packagings = [];
 
     public IReadOnlyCollection<SellingPrice> SellingPrices => _sellingPrices.AsReadOnly();
     public IReadOnlyCollection<OrderItem> OrderItems => _orderItems.AsReadOnly();
     public IReadOnlyCollection<SupplierPurchasing> SuppliersPurchasing => _suppliersPurchasing.AsReadOnly();
     public IReadOnlyCollection<Stock> Stocks => _stocks.AsReadOnly();
     public IReadOnlyCollection<ProductBlock> Blocks => _blocks.AsReadOnly();
+    public IReadOnlyCollection<ProductPackaging> Packagings => _packagings.AsReadOnly();
 
     public SellingPrice? CurrentPrice => _sellingPrices
         .Where(sp => sp.CompanyId is null)
@@ -109,6 +114,9 @@ public sealed class Product
         if (barcode is not null && (barcode.Length < 8 || barcode.Length > 20))
             return Result.Fail("O código de barras deve ter entre 8 e 20 caracteres");
 
+        if (type != ProductType.Unit && (this.SaleMultiple is not null || _packagings.Any(p => p.IsActive)))
+            return Result.Fail("Só produto por unidade tem embalagem e múltiplo de venda. Retire-os antes de mudar.");
+
         UpdateProduct(name, type, brand, barcode);
         return Result.Ok();
     }
@@ -162,6 +170,36 @@ public sealed class Product
 
         return Result.Ok();
     }
+
+    /// <summary>Um ou nulo tiram o múltiplo.</summary>
+    public Result SetSaleMultiple(int? multiple)
+    {
+        if (multiple is < 1 or > ProductPackaging.MaxUnits)
+            return Result.Fail($"O múltiplo de venda deve ser de 1 a {ProductPackaging.MaxUnits}.");
+
+        if (multiple > 1 && this.Type != ProductType.Unit)
+            return Result.Fail("Só produto por unidade tem múltiplo de venda.");
+
+        this.SaleMultiple = multiple > 1 ? multiple : null;
+        this.UpdatedAt = DateTime.UtcNow;
+        return Result.Ok();
+    }
+
+    /// <summary>A soma das unidades do produto na venda precisa fechar o múltiplo.</summary>
+    public Result ValidateSaleMultiple(decimal units)
+    {
+        if (this.SaleMultiple is not int multiple || units % multiple == 0)
+            return Result.Ok();
+
+        var missing = multiple - units % multiple;
+
+        return Result.Fail(
+            $"'{this.Name}' é vendido de {multiple} em {multiple}: a venda tem {units:0.###}, faltam {missing:0.###}.");
+    }
+
+    /// <summary>A embalagem em uso que tem este código de barras.</summary>
+    public ProductPackaging? PackagingByBarcode(string? barcode)
+        => barcode is null ? null : _packagings.FirstOrDefault(p => p.IsActive && p.Barcode == barcode);
 
     public Result AddSellingPrice(SellingPrice sellingPrice)
     {

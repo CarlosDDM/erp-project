@@ -31,7 +31,8 @@ public sealed class PricingRepository : IPricingRepository
         if (!string.IsNullOrWhiteSpace(search))
         {
             var term = search.Trim().ToLowerInvariant();
-            products = products.Where(p => p.Name.ToLower().Contains(term) || p.Barcode == term);
+            products = products.Where(p => p.Name.ToLower().Contains(term) || p.Barcode == term
+                || p.Packagings.Any(k => k.IsActive && k.Barcode == term));
         }
 
         var query =

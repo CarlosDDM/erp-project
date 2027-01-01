@@ -31,7 +31,7 @@ public sealed class RemoveOrderItemHandler : IRequestHandler<RemoveOrderItemComm
         if (order is null)
             return Fail(OrderRules.OrderNotFound(command.OrderId));
 
-        var removed = order.RemoveItem(command.ProductId);
+        var removed = order.RemoveItem(command.ProductId, command.PackagingId);
 
         if (removed.IsFailure)
             return Fail(removed);

@@ -26,5 +26,6 @@ public enum IntegrationErrorCode
     ChangedAfterSale = 18,
     CanceledWithReturns = 19,
     ReactivatedAfterCancel = 20,
-    RefundedInChannel = 21
+    RefundedInChannel = 21,
+    QuantityNotMultiple = 22
 }

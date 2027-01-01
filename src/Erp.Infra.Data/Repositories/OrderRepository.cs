@@ -49,7 +49,7 @@ public sealed class OrderRepository : IOrderRepository
             where item.OrderId == id
             orderby item.Id
             select new OrderItemDetail(item.Id, product.Id, product.Name, product.Barcode, item.Quantity, item.UnitPrice,
-                item.Discount))
+                item.Discount, item.PackagingId, item.PackagingName, item.PackageUnits, product.SaleMultiple))
             .ToListAsync(ct);
 
         var payments = await _context.Set<OrderPayment>()

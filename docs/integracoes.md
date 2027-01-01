@@ -80,6 +80,13 @@ Em **Integrações, Canais**, cada origem tem nome, tipo (loja virtual ou força
 
 **Produto:** é procurado pelo `productId` (só na entrada dos serviços), depois pelo código de barras e depois pelo SKU, os dois comparados com o **código de barras** do cadastro. O cadastro aceita códigos de 8 a 20 caracteres.
 
+**Embalagem:** se o código de barras ou o SKU for o de uma caixa ou fardo do cadastro, `quantity` e `unitPrice` são da
+embalagem (2 caixas a 100,00), e o estoque baixa em unidades. Com `productId`, o código da caixa em `barcode` ou `sku`
+escolhe a embalagem.
+
+**Múltiplo de venda:** se o produto é vendido de 6 em 6, a soma das unidades dele no pedido (avulsas e em caixas)
+precisa ser múltipla de 6; se não for, o pedido fica com o erro `QuantityNotMultiple`.
+
 **Depois que virou venda**, ela não é alterada sozinha: se o pedido mudar no canal, for reembolsado ou voltar a ficar pago depois de cancelado, ele aparece como **Conferir**. Um cancelamento no canal cancela a venda e devolve o estoque, a não ser que já tenha devolução.
 
 ## Entrada dos outros serviços
@@ -161,7 +168,7 @@ Situações: `Received` (na fila), `AwaitingPayment`, `AwaitingApproval`, `Faile
 
 ### Produtos
 
-Cada item traz `id`, `name`, `brand`, `barcode`, `type` (`Unit`, `Kg`, `Lt`), `price` (nulo sem preço), `stock`, `blocked` (venda bloqueada na loja), `deleted` e `changedAt`. Custo e margem nunca saem. Com `updatedSince`, vêm só os que mudaram em cadastro, preço, saldo ou bloqueio, incluindo os excluídos (`deleted: true`).
+Cada item traz `id`, `name`, `brand`, `barcode`, `type` (`Unit`, `Kg`, `Lt`), `price` (nulo sem preço), `stock` (sempre em unidades), `blocked` (venda bloqueada na loja), `deleted`, `changedAt`, `saleMultiple` (nulo é de um em um) e `packagings` (as caixas e fardos à venda, com `name`, `units`, `barcode` e `price`). Custo e margem nunca saem. Com `updatedSince`, vêm só os que mudaram em cadastro, preço, saldo ou bloqueio, incluindo os excluídos (`deleted: true`).
 
 ### Respostas
 
@@ -190,6 +197,7 @@ Os códigos não mudam; as mensagens podem mudar.
 | `InsufficientStock` | Saldo menor que o pedido | Dar entrada no estoque |
 | `SaleBlocked` | Venda bloqueada na loja | Liberar ou recusar |
 | `InvalidQuantity` | Quantidade fracionada em produto por unidade, zero ou negativa | Corrigir no canal ou o tipo do produto |
+| `QuantityNotMultiple` | A soma das unidades não fecha o múltiplo de venda | Acertar no canal ou mudar o múltiplo no cadastro |
 | `InvalidValue` | Preço ou desconto impossível | Corrigir no canal |
 | `TotalMismatch` | O total não fecha com itens, frete e taxas | Conferir no canal; se preciso, vender à mão e descartar |
 | `PaymentNotMapped` | Código de pagamento não configurado | Configurar no canal |

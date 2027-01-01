@@ -30,6 +30,8 @@ public sealed record DevolutionItemDetail(
     bool ReturnToStock,
     decimal RefundAmount,
     DevolutionItemStatus Status,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    string? PackagingName = null,
+    int PackageUnits = 1);
 
 public sealed record DevolutionDetail(DevolutionSummary Devolution, IReadOnlyList<DevolutionItemDetail> Items);

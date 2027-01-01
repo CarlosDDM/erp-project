@@ -99,4 +99,10 @@ public sealed record ChannelProduct(
     decimal Stock,
     bool Blocked,
     bool Deleted,
-    DateTime ChangedAt);
+    DateTime ChangedAt,
+    // Vendido só de tantos em tantos (em unidades); nulo é de um em um.
+    int? SaleMultiple = null,
+    IReadOnlyList<ChannelPackaging>? Packagings = null);
+
+/// <summary>Embalagem à venda: o canal manda o código dela e a quantidade de embalagens.</summary>
+public sealed record ChannelPackaging(string Name, int Units, string? Barcode, decimal? Price);

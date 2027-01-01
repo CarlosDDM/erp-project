@@ -32,6 +32,8 @@ public static class IssueFixes
         IntegrationErrorCode.ReactivatedAfterCancel =>
             "A venda foi cancelada e não é refeita sozinha. Se o pedido vale, registre a venda no PDV.",
         IntegrationErrorCode.RefundedInChannel => "Registre a devolução ou o cancelamento da venda, se for o caso.",
+        IntegrationErrorCode.QuantityNotMultiple =>
+            "Acerte a quantidade no canal, ou mude o múltiplo de venda no cadastro do produto, e processe de novo.",
         _ => "Confira o pedido."
     };
 }

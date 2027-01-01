@@ -69,6 +69,11 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasForeignKey(b => b.ProductId)
             .OnDelete(DeleteBehavior.NoAction);
 
+        builder.HasMany(p => p.Packagings)
+            .WithOne()
+            .HasForeignKey(k => k.ProductId)
+            .OnDelete(DeleteBehavior.NoAction);
+
         builder.HasMany(p => p.OrderItems)
             .WithOne()
             .HasForeignKey(oi => oi.ProductId)

@@ -14,6 +14,13 @@ public sealed class OrderItemRequestValidator : AbstractValidator<OrderItemReque
         RuleFor(x => x.ProductId)
             .GreaterThan(0).WithMessage("O Id do produto não pode ser zerado ou negativo.");
 
+        RuleFor(x => x.PackagingId)
+            .GreaterThan(0).WithMessage("O Id da embalagem não pode ser zerado ou negativo.");
+
+        RuleFor(x => x)
+            .Must(x => x.PackagingId is null || x.ProductId is not null)
+            .WithMessage("Informe o Id do produto junto com o da embalagem.");
+
         RuleFor(x => x.Barcode)
             .MaximumLength(20).WithMessage("O código de barras deve ter no máximo 20 caracteres.");
 

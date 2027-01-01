@@ -34,6 +34,14 @@ public sealed class UnitOfWork : IUnitOfWork
         {
             return Result.Fail("O caixa acabou de ser aberto por outra operação. Tente de novo.", ErrorType.Conflict);
         }
+        // A tabela que junta os códigos de produtos e embalagens.
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "PK_Barcodes"
+        })
+        {
+            return Result.Fail("O código de barras já existe.", ErrorType.Conflict);
+        }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
             return Result.Fail("Já existe um registro com os mesmos dados.", ErrorType.Conflict);

@@ -80,10 +80,10 @@ public sealed class Order
     }
 
     /// <summary>
-    /// Uma linha por produto: se o produto já está no pedido, soma a quantidade e o desconto
-    /// e mantém o preço unitário original.
+    /// Uma linha por produto e embalagem (a venda avulsa é uma linha à parte): se já está no pedido, soma a
+    /// quantidade e o desconto e mantém o preço original. A quantidade é em embalagens, ou em unidades na avulsa.
     /// </summary>
-    public Result AddItem(int productId, decimal quantity, decimal unitPrice, decimal discount)
+    public Result AddItem(int productId, decimal quantity, decimal unitPrice, decimal discount, SalePackage? package = null)
     {
         var pending = EnsurePending();
 
@@ -96,22 +96,30 @@ public sealed class Order
         if (increment.IsFailure)
             return increment;
 
-        var item = FindItem(productId);
-        var lineQuantity = (item?.Quantity ?? 0) + quantity;
+        var units = package?.Units ?? 1;
+        var item = FindItem(productId, package?.Id);
+
+        // A embalagem mudou de tamanho com a venda aberta: somar misturaria caixas diferentes na mesma linha.
+        if (item is not null && item.PackageUnits != units)
+            return Result.Fail(
+                $"A embalagem '{item.PackagingName}' mudou. Retire a linha dela da venda e leia de novo.",
+                ErrorType.Conflict);
+
+        var lineQuantity = (item?.Packages ?? 0) + quantity;
         var linePrice = item?.UnitPrice ?? unitPrice;
         var lineDiscount = (item?.Discount ?? 0) + discount;
 
         if (linePrice <= 0)
             return Result.Fail("O preço unitário deve ser maior que zero.");
 
-        var line = ValidateLine(item, lineQuantity, linePrice, lineDiscount);
+        var line = ValidateLine(item, lineQuantity, units, linePrice, lineDiscount);
 
         if (line.IsFailure)
             return line;
 
         if (item is null)
         {
-            var created = OrderItem.CreateLine(this.Id, productId, quantity, unitPrice, discount);
+            var created = OrderItem.CreateLine(this.Id, productId, quantity, unitPrice, discount, package);
 
             if (created.IsFailure)
                 return created;
@@ -127,14 +135,14 @@ public sealed class Order
         return Result.Ok();
     }
 
-    public Result UpdateItem(int productId, decimal quantity, decimal discount)
+    public Result UpdateItem(int productId, decimal quantity, decimal discount, int? packagingId = null)
     {
         var pending = EnsurePending();
 
         if (pending.IsFailure)
             return pending;
 
-        var item = FindItem(productId);
+        var item = FindItem(productId, packagingId);
 
         if (item is null)
             return ItemNotFound(productId);
@@ -144,7 +152,7 @@ public sealed class Order
         if (values.IsFailure)
             return values;
 
-        var line = ValidateLine(item, quantity, item.UnitPrice, discount);
+        var line = ValidateLine(item, quantity, item.PackageUnits, item.UnitPrice, discount);
 
         if (line.IsFailure)
             return line;
@@ -154,14 +162,14 @@ public sealed class Order
         return Result.Ok();
     }
 
-    public Result RemoveItem(int productId)
+    public Result RemoveItem(int productId, int? packagingId = null)
     {
         var pending = EnsurePending();
 
         if (pending.IsFailure)
             return pending;
 
-        var item = FindItem(productId);
+        var item = FindItem(productId, packagingId);
 
         if (item is null)
             return ItemNotFound(productId);
@@ -250,7 +258,11 @@ public sealed class Order
     public void RegisterCosts(IEnumerable<Stock> stocks)
     {
         foreach (var stock in stocks.Where(s => s.CompanyId == this.CompanyId))
-            FindItem(stock.ProductId)?.RegisterCost(stock.Cost);
+        {
+            // O custo é por unidade: vale para a linha avulsa e para as de embalagem do mesmo produto.
+            foreach (var item in _orderItems.Where(i => i.ProductId == stock.ProductId))
+                item.RegisterCost(stock.Cost);
+        }
     }
 
     /// <summary>Exige as devoluções e seus itens carregados.</summary>
@@ -348,17 +360,25 @@ public sealed class Order
         ? Result.Ok()
         : Result.Fail("Apenas pedidos pendentes podem ser alterados.", ErrorType.Conflict);
 
-    private OrderItem? FindItem(int productId) => _orderItems.FirstOrDefault(i => i.ProductId == productId);
+    private OrderItem? FindItem(int productId, int? packagingId)
+        => _orderItems.FirstOrDefault(i => i.ProductId == productId && i.PackagingId == packagingId);
 
     private static Result ItemNotFound(int productId)
         => Result.Fail($"O produto {productId} não está no pedido.", ErrorType.NotFound);
 
-    private Result ValidateLine(OrderItem? current, decimal quantity, decimal unitPrice, decimal discount)
+    /// <summary>A quantidade é a de embalagens; o preço é o de cada uma.</summary>
+    private Result ValidateLine(OrderItem? current, decimal quantity, int packageUnits, decimal unitPrice, decimal discount)
     {
+        if (packageUnits > 1 && decimal.Truncate(quantity) != quantity)
+            return Result.Fail("A quantidade de embalagens deve ser inteira.");
+
         var line = OrderItem.ValidateLine(quantity, unitPrice, discount);
 
         if (line.IsFailure)
             return line;
+
+        if (quantity * packageUnits > OrderItem.MaxQuantity)
+            return Result.Fail("A quantidade está fora do limite permitido.");
 
         if (this.Amount - (current?.Total ?? 0) + OrderItem.CalculateTotal(quantity, unitPrice, discount) > MaxAmount)
             return Result.Fail("O total do pedido está fora do limite permitido.");

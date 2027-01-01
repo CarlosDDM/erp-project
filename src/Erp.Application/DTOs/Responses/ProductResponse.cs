@@ -16,7 +16,12 @@ public sealed record ProductResponse(
     IReadOnlyList<ProductBlockResponse> Blocks,
     int? CategoryId = null,
     // Saldo na loja informada; nulo sem loja e fora da listagem.
-    decimal? StockQuantity = null
+    decimal? StockQuantity = null,
+    // Vendido só de tantos em tantos; nulo é de um em um.
+    int? SaleMultiple = null,
+    IReadOnlyList<ProductPackagingResponse>? Packagings = null,
+    // A busca pelo código de barras achou esta embalagem, e não o produto avulso.
+    int? ScannedPackagingId = null
 );
 
 /// <summary>Sem loja, o bloqueio vale para todas.</summary>

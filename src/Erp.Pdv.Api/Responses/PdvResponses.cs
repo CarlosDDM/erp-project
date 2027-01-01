@@ -8,6 +8,8 @@ namespace Erp.Pdv.Api.Responses;
 
 public sealed record PdvPriceResponse(decimal Price);
 
+public sealed record PdvPackagingResponse(int Id, string Name, int Units, string? Barcode, decimal? Price);
+
 public sealed record PdvProductResponse(
     int Id,
     string? Barcode,
@@ -17,7 +19,10 @@ public sealed record PdvProductResponse(
     string? ImageUrl,
     PdvPriceResponse? CurrentPrice,
     IReadOnlyList<ProductBlockResponse> Blocks,
-    int? CategoryId)
+    int? CategoryId,
+    int? SaleMultiple,
+    IReadOnlyList<PdvPackagingResponse> Packagings,
+    int? ScannedPackagingId)
 {
     public static PdvProductResponse From(ProductResponse product) => new(
         product.Id,
@@ -29,7 +34,13 @@ public sealed record PdvProductResponse(
         product.CurrentPrice is null ? null : new PdvPriceResponse(product.CurrentPrice.Price),
         // Bloqueio de entrada no estoque não interessa ao caixa.
         product.Blocks.Where(b => b.Type == ProductBlockType.Sale).ToList(),
-        product.CategoryId);
+        product.CategoryId,
+        product.SaleMultiple,
+        (product.Packagings ?? [])
+            .Where(p => p.IsActive)
+            .Select(p => new PdvPackagingResponse(p.Id, p.Name, p.Units, p.Barcode, p.Price))
+            .ToList(),
+        product.ScannedPackagingId);
 }
 
 /// <summary>Departamento, seção ou categoria, sem o markup.</summary>

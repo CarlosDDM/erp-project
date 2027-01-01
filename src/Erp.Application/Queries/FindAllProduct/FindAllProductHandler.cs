@@ -98,7 +98,9 @@ public sealed class FindAllProductHandler : IRequestHandler<FindAllProductQuery,
             p.UpdatedAt,
             ProductBlockResponse.From(p),
             p.CategoryId,
-            stock?.GetValueOrDefault(p.Id)
+            stock?.GetValueOrDefault(p.Id),
+            p.SaleMultiple,
+            ProductPackagingResponse.From(p, company)
             );
         }).ToList();
 

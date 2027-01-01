@@ -12,7 +12,14 @@ public sealed record OrderItemResponse(
     decimal Quantity,
     decimal UnitPrice,
     decimal Discount,
-    decimal Total);
+    decimal Total,
+    // Numa linha de embalagem, Quantity continua em unidades e UnitPrice é o preço de cada embalagem:
+    // a quantidade de embalagens é Quantity / PackageUnits.
+    int? PackagingId,
+    string? PackagingName,
+    int PackageUnits,
+    // O múltiplo de venda do produto hoje, para a tela avisar antes de receber.
+    int? SaleMultiple);
 
 /// <summary>Amount é o líquido aplicado à venda e ReceivedAmount o valor entregue.</summary>
 public sealed record OrderPaymentResponse(int Id, OrderPaymentMethod Method, decimal Amount, decimal ReceivedAmount, decimal Change);
@@ -41,7 +48,8 @@ public sealed record OrderResponse(
 
         var items = detail.Items
             .Select(i => new OrderItemResponse(i.Id, i.ProductId, i.ProductName, i.Barcode, i.Quantity, i.UnitPrice,
-                i.Discount, OrderItem.CalculateTotal(i.Quantity, i.UnitPrice, i.Discount)))
+                i.Discount, OrderItem.CalculateTotal(i.Quantity / i.PackageUnits, i.UnitPrice, i.Discount),
+                i.PackagingId, i.PackagingName, i.PackageUnits, i.SaleMultiple))
             .ToList();
 
         var payments = detail.Payments

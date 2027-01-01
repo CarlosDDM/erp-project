@@ -68,7 +68,9 @@ public sealed class FindProductHandler : IRequestHandler<FindProductQuery, Resul
             CreatedAt: product.CreatedAt,
             UpdatedAt: product.UpdatedAt,
             Blocks: ProductBlockResponse.From(product),
-            CategoryId: product.CategoryId
+            CategoryId: product.CategoryId,
+            SaleMultiple: product.SaleMultiple,
+            Packagings: ProductPackagingResponse.From(product, company)
         );
 
         return Result<ProductResponse>.Ok(response);  

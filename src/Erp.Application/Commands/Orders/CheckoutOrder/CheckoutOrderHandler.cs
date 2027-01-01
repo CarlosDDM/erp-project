@@ -93,6 +93,15 @@ public sealed class CheckoutOrderHandler : IRequestHandler<CheckoutOrderCommand,
                 return Fail(quantity);
         }
 
+        // O múltiplo vale para a soma do produto, avulso e em embalagens. Só aqui: tirar itens nunca trava a venda.
+        foreach (var line in order.OrderItems.GroupBy(i => i.ProductId))
+        {
+            var multiple = products[line.Key].ValidateSaleMultiple(line.Sum(i => i.Quantity));
+
+            if (multiple.IsFailure)
+                return Fail(multiple);
+        }
+
         // O bloqueio pode ter entrado com a venda já aberta, como num recolhimento.
         var allowed = await _blockRepository.ValidateSaleAllowedAsync(order.CompanyId, products.Keys, ct);
 

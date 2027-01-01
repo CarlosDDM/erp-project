@@ -67,6 +67,58 @@ public sealed class InboundProcessorTests
     }
 
     [Fact]
+    public async Task GtinDaCaixa_VendeEmUnidadesPeloPrecoDaCaixa()
+    {
+        Canal();
+        OrderScenario.Embalagem(_scenario.Catalog[0], 3, "Caixa com 4", 4, "7890000000048", price: 36m);
+        var inbound = Recebido(total: 82, items:
+        [
+            Item(quantity: 2, price: 36, barcode: "7890000000048"),
+            Item(quantity: 1, price: 10)
+        ]);
+
+        await Processar();
+
+        Assert.Equal(InboundOrderStatus.Completed, inbound.Status);
+        Assert.Empty(inbound.Issues);
+        var order = Assert.Single(_scenario.Added);
+        Assert.Equal([(8m, 36m, 4), (1m, 10m, 1)],
+            order.OrderItems.Select(i => (i.Quantity, i.UnitPrice, i.PackageUnits)));
+        Assert.Equal(82m, order.Amount);
+        Assert.Equal(1m, Saldo());
+    }
+
+    [Fact]
+    public async Task IdDoProdutoComSkuDaCaixa_VendeACaixa_EPrecoDiferenteAvisa()
+    {
+        Canal();
+        OrderScenario.Embalagem(_scenario.Catalog[0], 3, "Caixa com 4", 4, "7890000000048");
+        var inbound = Recebido(total: 35, items:
+        [
+            new IncomingItem("1", 1, "7890000000048", null, "Caixa", 1, 35m, 0m)
+        ]);
+
+        await Processar();
+
+        Assert.Equal(4m, Assert.Single(Assert.Single(_scenario.Added).OrderItems).Quantity);
+        Assert.Equal(IntegrationErrorCode.PriceDifference, Assert.Single(inbound.Issues).Code);
+    }
+
+    [Fact]
+    public async Task ForaDoMultiplo_FicaComErroProprio()
+    {
+        Canal();
+        _scenario.Catalog[0].SetSaleMultiple(6);
+        var inbound = Recebido();
+
+        await Processar();
+
+        Assert.Equal(InboundOrderStatus.Failed, inbound.Status);
+        Assert.Equal([IntegrationErrorCode.QuantityNotMultiple], Erros(inbound));
+        Assert.Empty(_scenario.Added);
+    }
+
+    [Fact]
     public async Task VariosProblemas_SaoTodosApontadosDeUmaVez()
     {
         Canal();

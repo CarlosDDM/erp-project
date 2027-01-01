@@ -225,7 +225,7 @@ public sealed class InboundProcessor
             Error(IntegrationErrorCode.NoItems, "O pedido veio sem produtos.");
 
         var found = new Dictionary<int, Product>();
-        var lines = new List<(InboundOrderItem Item, Product Product)>();
+        var lines = new List<(InboundOrderItem Item, Product Product, ProductPackaging? Packaging)>();
 
         if (company.IsSuccess && items.Count > 0)
         {
@@ -236,9 +236,7 @@ public sealed class InboundProcessor
             foreach (var item in items)
             {
                 var label = item.Name ?? item.Sku ?? item.Barcode ?? item.ExternalCode ?? $"item {item.Line}";
-                var product = products.FirstOrDefault(p => p.Id == item.RequestedProductId)
-                    ?? products.FirstOrDefault(p => item.Barcode is not null && p.Barcode == item.Barcode)
-                    ?? products.FirstOrDefault(p => item.Sku is not null && p.Barcode == item.Sku);
+                var (product, packaging) = Find(products, item);
 
                 item.Match(product?.Id);
 
@@ -252,9 +250,14 @@ public sealed class InboundProcessor
                 }
 
                 found[product.Id] = product;
-                lines.Add((item, product));
+                lines.Add((item, product, packaging));
 
-                var price = product.GetCurrentPriceForCompany(company.Value!);
+                var described = packaging is null ? product.Name : $"{product.Name} ({packaging.Name})";
+                var unit = product.GetCurrentPriceForCompany(company.Value!)?.Price;
+                // Numa embalagem, a quantidade e o preço do canal são dela.
+                var price = packaging is null
+                    ? unit
+                    : packaging.PriceFor(unit, company.Value!.Id, company.Value.ParentCompanyId);
                 var values = OrderItem.ValidateValues(item.Quantity, item.Discount);
                 var quantity = values.IsSuccess ? product.ValidateQuantity(item.Quantity) : values;
 
@@ -272,7 +275,7 @@ public sealed class InboundProcessor
 
                 if (price is null)
                 {
-                    Error(IntegrationErrorCode.ProductWithoutPrice, $"{product.Name} não tem preço de venda nesta loja.",
+                    Error(IntegrationErrorCode.ProductWithoutPrice, $"{described} não tem preço de venda nesta loja.",
                         item.Line, product.Id);
                     continue;
                 }
@@ -281,17 +284,17 @@ public sealed class InboundProcessor
                 {
                     // Vale o que o cliente vai pagar pela linha: desconto também é preço diferente.
                     var asked = Gross(item.Quantity, item.UnitPrice) - item.Discount;
-                    var current = Gross(item.Quantity, price.Price);
+                    var current = Gross(item.Quantity, price.Value);
 
                     if (asked != current && !inbound.PriceApproved)
                         approval.Add(new InboundOrderIssue(IntegrationErrorCode.PriceMismatch,
-                            $"{product.Name}: o pedido cobra {Money(asked)} e o preço atual dá {Money(current)}.",
+                            $"{described}: o pedido cobra {Money(asked)} e o preço atual dá {Money(current)}.",
                             item.Line, product.Id));
                 }
-                else if (item.UnitPrice != price.Price)
+                else if (item.UnitPrice != price)
                 {
                     issues.Add(new InboundOrderIssue(IntegrationErrorCode.PriceDifference,
-                        $"{product.Name}: cobrado {Money(item.UnitPrice)}, preço atual {Money(price.Price)}.",
+                        $"{described}: cobrado {Money(item.UnitPrice)}, preço atual {Money(price.Value)}.",
                         item.Line, product.Id, isWarning: true));
                 }
             }
@@ -302,8 +305,12 @@ public sealed class InboundProcessor
 
                 foreach (var group in lines.GroupBy(l => l.Product.Id))
                 {
-                    var wanted = group.Sum(l => l.Item.Quantity);
+                    var wanted = group.Sum(l => l.Packaging?.ToUnits(l.Item.Quantity) ?? l.Item.Quantity);
                     var available = balances.GetValueOrDefault(group.Key);
+                    var multiple = group.First().Product.ValidateSaleMultiple(wanted);
+
+                    if (multiple.IsFailure && wanted > 0)
+                        Error(IntegrationErrorCode.QuantityNotMultiple, multiple.Error, group.First().Item.Line, group.Key);
 
                     if (wanted > available)
                         Error(IntegrationErrorCode.InsufficientStock,
@@ -348,10 +355,12 @@ public sealed class InboundProcessor
 
         var order = created.Value!;
 
-        foreach (var group in lines.GroupBy(l => l.Product.Id))
+        foreach (var group in lines.GroupBy(l => (l.Product.Id, PackagingId: l.Packaging?.Id)))
         {
             var (quantity, unitPrice, discount) = Merge(group.Select(l => l.Item).ToList());
-            var added = order.AddItem(group.Key, quantity, unitPrice, discount);
+            var packaging = group.First().Packaging;
+            var added = order.AddItem(group.Key.Id, quantity, unitPrice, discount,
+                packaging is null ? null : new SalePackage(packaging.Id, packaging.Name, packaging.Units));
 
             if (added.IsFailure)
                 return Reject(inbound, IntegrationErrorCode.InvalidValue, added.Error, now);
@@ -386,7 +395,38 @@ public sealed class InboundProcessor
     }
 
     /// <summary>
-    /// A venda tem uma linha por produto. Linhas do mesmo produto com preços diferentes viram uma com o preço
+    /// O produto pelo Id e, sem ele, pelo código de barras e depois pelo SKU, que podem ser do produto (venda avulsa)
+    /// ou de uma embalagem dele.
+    /// </summary>
+    private static (Product? Product, ProductPackaging? Packaging) Find(IReadOnlyCollection<Product> products,
+        InboundOrderItem item)
+    {
+        string?[] codes = [item.Barcode, item.Sku];
+        var byId = products.FirstOrDefault(p => p.Id == item.RequestedProductId);
+
+        if (byId is not null)
+        {
+            var own = codes.Any(c => c is not null && c == byId.Barcode);
+            return (byId, own ? null : codes.Select(byId.PackagingByBarcode).FirstOrDefault(k => k is not null));
+        }
+
+        foreach (var code in codes.OfType<string>())
+        {
+            if (products.FirstOrDefault(p => p.Barcode == code) is { } product)
+                return (product, null);
+
+            foreach (var candidate in products)
+            {
+                if (candidate.PackagingByBarcode(code) is { } packaging)
+                    return (candidate, packaging);
+            }
+        }
+
+        return (null, null);
+    }
+
+    /// <summary>
+    /// A venda tem uma linha por produto e embalagem. Linhas do mesmo produto com preços diferentes viram uma com o preço
     /// médio arredondado para cima e o que sobrar no desconto, para o total da linha não mudar nem um centavo.
     /// </summary>
     public static (decimal Quantity, decimal UnitPrice, decimal Discount) Merge(IReadOnlyCollection<InboundOrderItem> items)

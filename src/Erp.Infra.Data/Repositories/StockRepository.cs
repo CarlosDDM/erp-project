@@ -93,7 +93,8 @@ public sealed class StockRepository : IStockRepository
         {
             var pattern = ContainsPattern(search);
             products = products.Where(p => EF.Functions.ILike(p.Name, pattern, LikeEscape)
-                || (p.Barcode != null && EF.Functions.ILike(p.Barcode, pattern, LikeEscape)));
+                || (p.Barcode != null && EF.Functions.ILike(p.Barcode, pattern, LikeEscape))
+                || p.Packagings.Any(k => k.IsActive && k.Barcode != null && EF.Functions.ILike(k.Barcode, pattern, LikeEscape)));
         }
 
         var query =

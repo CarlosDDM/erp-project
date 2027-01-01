@@ -41,7 +41,8 @@ internal sealed class OrderScenario
                 Arg.Any<Company>(), Arg.Any<CancellationToken>())
             .Returns(call => Catalog
                 .Where(p => call.ArgAt<IReadOnlyCollection<int>>(0).Contains(p.Id)
-                    || (p.Barcode is not null && call.ArgAt<IReadOnlyCollection<string>>(1).Contains(p.Barcode)))
+                    || (p.Barcode is not null && call.ArgAt<IReadOnlyCollection<string>>(1).Contains(p.Barcode))
+                    || call.ArgAt<IReadOnlyCollection<string>>(1).Any(code => p.PackagingByBarcode(code) is not null))
                 .ToList());
         Base.Products.ListByIdsAsync(Arg.Any<IReadOnlyCollection<int>>(), Arg.Any<CancellationToken>())
             .Returns(call => Catalog.Where(p => call.ArgAt<IReadOnlyCollection<int>>(0).Contains(p.Id)).ToList());
@@ -64,6 +65,22 @@ internal sealed class OrderScenario
             product.AddSellingPrice(SellingPrice.Create(id, price.Value).Value!);
 
         return product;
+    }
+
+    public static ProductPackaging Embalagem(Product product, int id, string name, int units, string? barcode = null,
+        decimal? price = null)
+    {
+        var packaging = ProductPackaging.Create(product.Id, name, units, barcode).Value!;
+        typeof(ProductPackaging).GetProperty(nameof(ProductPackaging.Id))!.SetValue(packaging, id);
+
+        if (price is not null)
+            packaging.AddPrice(PackagingPrice.Create(id, price).Value!);
+
+        var list = (List<ProductPackaging>)typeof(Product)
+            .GetField("_packagings", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .GetValue(product)!;
+        list.Add(packaging);
+        return packaging;
     }
 
     public CashSession CaixaAberto(int id, int userId, int companyId = 1, decimal openingAmount = 100m)

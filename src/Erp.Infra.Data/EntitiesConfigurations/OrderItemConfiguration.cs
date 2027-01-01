@@ -43,11 +43,33 @@ public sealed class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
         builder.HasIndex(oi => oi.ProductId)             
             .HasDatabaseName("IX_OrderItems_ProductId");
 
+        builder.Property(oi => oi.PackagingName)
+            .HasMaxLength(ProductPackaging.NameMaxLength);
+
+        builder.Property(oi => oi.PackageUnits)
+            .HasDefaultValue(1);
+
+        builder.HasIndex(oi => oi.OrderId)
+            .HasDatabaseName("IX_OrderItems_OrderId");
+
+        // Uma linha avulsa por produto e uma por embalagem dele.
         builder.HasIndex(oi => new { oi.OrderId, oi.ProductId })
             .IsUnique()
+            .HasFilter("\"PackagingId\" IS NULL")
             .HasDatabaseName("IX_OrderItems_OrderId_ProductId");
 
+        builder.HasIndex(oi => new { oi.OrderId, oi.ProductId, oi.PackagingId })
+            .IsUnique()
+            .HasFilter("\"PackagingId\" IS NOT NULL")
+            .HasDatabaseName("IX_OrderItems_OrderId_ProductId_PackagingId");
+
+        builder.HasOne<ProductPackaging>()
+            .WithMany()
+            .HasForeignKey(oi => oi.PackagingId)
+            .OnDelete(DeleteBehavior.NoAction);
+
         builder.Ignore(oi => oi.Total);
+        builder.Ignore(oi => oi.Packages);
 
         builder.HasMany(oi => oi.DevolutionItems)
             .WithOne()

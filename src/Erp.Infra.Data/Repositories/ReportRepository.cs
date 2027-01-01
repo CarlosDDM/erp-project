@@ -141,7 +141,9 @@ public sealed class ReportRepository : IReportRepository
                 UserName = user.Name,
                 PaidAt = order.PaidAt!.Value,
                 Quantity = item.Quantity - ((decimal?)returned.Quantity ?? 0),
-                Revenue = Math.Round(item.Quantity * item.UnitPrice, 2) - item.Discount - ((decimal?)returned.Refund ?? 0),
+                // O preço é o de cada embalagem: multiplicar antes de dividir mantém a conta exata.
+                Revenue = Math.Round(item.Quantity * item.UnitPrice / item.PackageUnits, 2) - item.Discount
+                    - ((decimal?)returned.Refund ?? 0),
                 // Item devolvido que não voltou ao estoque é perda: o custo continua contando.
                 CostedQuantity = item.Quantity - ((decimal?)returned.Restocked ?? 0),
                 UnitNetCost = item.UnitNetCost

@@ -2,13 +2,17 @@ using Erp.Domain.Enums;
 
 namespace Erp.Application.DTOs.Requests;
 
-/// <summary>Informe o produto pelo Id ou pelo código de barras. O preço é sempre definido pelo servidor.</summary>
+/// <summary>
+/// Informe o produto pelo Id ou pelo código de barras (do produto ou de uma embalagem). Numa embalagem, indicada
+/// por PackagingId ou pelo código dela, Quantity e ExpectedQuantity contam embalagens. O preço é sempre definido
+/// pelo servidor.
+/// </summary>
 /// <remarks>
 /// ExpectedQuantity é opcional e só vale ao incluir em uma venda: quanto do produto (pelo Id) a venda tinha. Se
 /// não bater, a inclusão é recusada, para uma gravação repetida depois de uma demora não somar duas vezes.
 /// </remarks>
 public sealed record OrderItemRequest(int? ProductId, string? Barcode, decimal Quantity, decimal Discount = 0,
-    decimal? ExpectedQuantity = null);
+    decimal? ExpectedQuantity = null, int? PackagingId = null);
 
 public sealed record CreateOrderRequest(int CompanyId, int UserId, List<OrderItemRequest>? Items = null);
 

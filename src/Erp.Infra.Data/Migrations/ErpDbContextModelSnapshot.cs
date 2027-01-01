@@ -16,7 +16,7 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101214421_AddCashOptions";
+    public override string LastMigrationId => "20270101221319_AddProductPackagings";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -786,6 +786,18 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("OrderId")
                     .HasColumnType("integer");
 
+                b.Property<int>("PackageUnits")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer")
+                    .HasDefaultValue(1);
+
+                b.Property<int?>("PackagingId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("PackagingName")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
                 b.Property<int>("ProductId")
                     .HasColumnType("integer");
 
@@ -807,12 +819,23 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
+                b.HasIndex("OrderId")
+                    .HasDatabaseName("IX_OrderItems_OrderId");
+
+                b.HasIndex("PackagingId");
+
                 b.HasIndex("ProductId")
                     .HasDatabaseName("IX_OrderItems_ProductId");
 
                 b.HasIndex("OrderId", "ProductId")
                     .IsUnique()
-                    .HasDatabaseName("IX_OrderItems_OrderId_ProductId");
+                    .HasDatabaseName("IX_OrderItems_OrderId_ProductId")
+                    .HasFilter("\"PackagingId\" IS NULL");
+
+                b.HasIndex("OrderId", "ProductId", "PackagingId")
+                    .IsUnique()
+                    .HasDatabaseName("IX_OrderItems_OrderId_ProductId_PackagingId")
+                    .HasFilter("\"PackagingId\" IS NOT NULL");
 
                 b.ToTable("OrderItems");
             });
@@ -853,6 +876,37 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("IX_OrderPayments_PaymentMethod_CreatedAt");
 
                 b.ToTable("OrderPayments");
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.PackagingPrice", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int?>("CompanyId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("PackagingId")
+                    .HasColumnType("integer");
+
+                b.Property<decimal?>("Price")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CompanyId");
+
+                b.HasIndex("PackagingId", "CompanyId", "CreatedAt")
+                    .HasDatabaseName("IX_PackagingPrices_PackagingId_CompanyId_CreatedAt");
+
+                b.ToTable("PackagingPrices");
             });
 
         modelBuilder.Entity("Erp.Domain.Entities.Product", b =>
@@ -897,6 +951,9 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(100)
                     .HasColumnType("character varying(100)");
+
+                b.Property<int?>("SaleMultiple")
+                    .HasColumnType("integer");
 
                 b.Property<string>("Type")
                     .IsRequired()
@@ -967,6 +1024,49 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("IX_ProductBlocks_ProductId_Type_CompanyId");
 
                 b.ToTable("ProductBlocks");
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.ProductPackaging", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Barcode")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<int>("ProductId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Units")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Barcode")
+                    .HasDatabaseName("IX_ProductPackagings_Barcode");
+
+                b.HasIndex("ProductId")
+                    .HasDatabaseName("IX_ProductPackagings_ProductId");
+
+                b.ToTable("ProductPackagings");
             });
 
         modelBuilder.Entity("Erp.Domain.Entities.Role", b =>
@@ -1786,6 +1886,11 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.ClientCascade)
                     .IsRequired();
 
+                b.HasOne("Erp.Domain.Entities.ProductPackaging", null)
+                    .WithMany()
+                    .HasForeignKey("PackagingId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
                 b.HasOne("Erp.Domain.Entities.Product", null)
                     .WithMany("OrderItems")
                     .HasForeignKey("ProductId")
@@ -1799,6 +1904,20 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .WithMany("OrderPayments")
                     .HasForeignKey("OrderId")
                     .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.PackagingPrice", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.Company", null)
+                    .WithMany()
+                    .HasForeignKey("CompanyId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Erp.Domain.Entities.ProductPackaging", null)
+                    .WithMany("Prices")
+                    .HasForeignKey("PackagingId")
+                    .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
 
@@ -1826,6 +1945,15 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Erp.Domain.Entities.User", null)
                     .WithMany()
                     .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.ProductPackaging", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.Product", null)
+                    .WithMany("Packagings")
+                    .HasForeignKey("ProductId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
             });
@@ -2061,11 +2189,18 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
 
                 b.Navigation("OrderItems");
 
+                b.Navigation("Packagings");
+
                 b.Navigation("SellingPrices");
 
                 b.Navigation("Stocks");
 
                 b.Navigation("SuppliersPurchasing");
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.ProductPackaging", b =>
+            {
+                b.Navigation("Prices");
             });
 
         modelBuilder.Entity("Erp.Domain.Entities.Role", b =>

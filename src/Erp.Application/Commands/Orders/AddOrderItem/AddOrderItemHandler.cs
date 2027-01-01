@@ -46,7 +46,8 @@ public sealed class AddOrderItemHandler : IRequestHandler<AddOrderItemCommand, R
             return Fail(company);
 
         if (command.Item is { ExpectedQuantity: decimal expected, ProductId: int productId }
-            && (order.OrderItems.FirstOrDefault(i => i.ProductId == productId)?.Quantity ?? 0) != expected)
+            && (order.OrderItems.FirstOrDefault(i => i.ProductId == productId && i.PackagingId == command.Item.PackagingId)
+                ?.Packages ?? 0) != expected)
             return Fail(Result.Fail("A quantidade desse item já mudou. Confira a venda antes de ler de novo.",
                 ErrorType.Conflict));
 

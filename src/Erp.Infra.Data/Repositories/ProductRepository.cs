@@ -63,7 +63,8 @@ public sealed class ProductRepository : IProductRepository
 
             products = products.Where(x => x.Name.ToLower().Contains(term)
                 || (x.Brand != null && x.Brand.ToLower().Contains(term))
-                || x.Barcode == term);
+                || x.Barcode == term
+                || x.Packagings.Any(k => k.IsActive && k.Barcode == term));
         }
 
         return await ListPageAsync(products, pageNumber, pageSize, ct);
@@ -91,13 +92,15 @@ public sealed class ProductRepository : IProductRepository
         Company company, CancellationToken ct = default)
     {
         return await ProductsWithCompanyPrice(company)
-            .Where(x => ids.Contains(x.Id) || (x.Barcode != null && barcodes.Contains(x.Barcode)))
+            .Where(x => ids.Contains(x.Id) || (x.Barcode != null && barcodes.Contains(x.Barcode))
+                || x.Packagings.Any(k => k.IsActive && k.Barcode != null && barcodes.Contains(k.Barcode)))
             .ToListAsync(ct);
     }
 
     public async Task<bool> ExistsBarcodeAsync(string barcode, CancellationToken ct = default)
     {
-        return await _context.Products.AnyAsync(x => x.Barcode == barcode, ct);
+        return await _context.Products.AnyAsync(
+            x => x.Barcode == barcode || x.Packagings.Any(k => k.IsActive && k.Barcode == barcode), ct);
     }
 
     public async Task<Product?> FirstOrDefaultAsync(int id, CancellationToken ct = default)
@@ -120,13 +123,13 @@ public sealed class ProductRepository : IProductRepository
     public async Task<Product?> FirstOrDefaultByBarcodeAsync(string barcode, CancellationToken ct = default)
     {
         return await ProductsWithNetworkPrice()
-            .FirstOrDefaultAsync(x => x.Barcode == barcode, ct);
+            .FirstOrDefaultAsync(x => x.Barcode == barcode || x.Packagings.Any(k => k.IsActive && k.Barcode == barcode), ct);
     }
 
     public async Task<Product?> FirstOrDefaultByBarcodeAsync(string barcode, Company company, CancellationToken ct = default)
     {
         return await ProductsWithCompanyPrice(company)
-            .FirstOrDefaultAsync(x => x.Barcode == barcode, ct);
+            .FirstOrDefaultAsync(x => x.Barcode == barcode || x.Packagings.Any(k => k.IsActive && k.Barcode == barcode), ct);
     }
 
     private IQueryable<Product> ProductsWithNetworkPrice()
@@ -134,6 +137,12 @@ public sealed class ProductRepository : IProductRepository
         return _context.Products
             .AsNoTracking()
             .Include(x => x.Blocks)
+            .Include(x => x.Packagings)
+                .ThenInclude(k => k.Prices
+                    .Where(p => p.CompanyId == null)
+                    .OrderByDescending(p => p.CreatedAt)
+                    .ThenByDescending(p => p.Id)
+                    .Take(1))
             .Include(x => x.SellingPrices
                 .Where(p => p.CompanyId == null)
                 .OrderByDescending(p => p.CreatedAt)
@@ -149,6 +158,14 @@ public sealed class ProductRepository : IProductRepository
         return _context.Products
             .AsNoTracking()
             .Include(x => x.Blocks)
+            .Include(x => x.Packagings)
+                .ThenInclude(k => k.Prices
+                    .Where(p => p.CompanyId == null
+                        || p.CompanyId == companyId
+                        || (parentCompanyId != null && p.CompanyId == parentCompanyId))
+                    .OrderByDescending(p => p.CreatedAt)
+                    .ThenByDescending(p => p.Id)
+                    .Take(1))
             .Include(x => x.SellingPrices
                 .Where(p => p.CompanyId == null
                     || p.CompanyId == companyId

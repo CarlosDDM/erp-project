@@ -49,7 +49,7 @@ public sealed class DevolutionRepository : IDevolutionRepository
             where item.DevolutionId == id
             orderby item.Id
             select new DevolutionItemDetail(item.Id, line.Id, product.Id, product.Name, product.Barcode, item.Quantity,
-                item.ReturnToStock, item.RefundAmount, item.Status, item.CreatedAt))
+                item.ReturnToStock, item.RefundAmount, item.Status, item.CreatedAt, line.PackagingName, line.PackageUnits))
             .ToListAsync(ct);
 
         return new DevolutionDetail(devolution, items);

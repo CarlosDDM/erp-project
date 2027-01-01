@@ -86,7 +86,8 @@ public sealed class CreateProductHandler : IRequestHandler<CreateProductCommand,
             CreatedAt: product.CreatedAt,
             UpdatedAt: product.UpdatedAt,
             Blocks: ProductBlockResponse.From(product),
-            CategoryId: product.CategoryId
+            CategoryId: product.CategoryId,
+            Packagings: []
             );
 
         return Result<ProductResponse>.Ok(response);

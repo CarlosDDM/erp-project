@@ -31,7 +31,11 @@ public sealed record OrderItemDetail(
     string? Barcode,
     decimal Quantity,
     decimal UnitPrice,
-    decimal Discount);
+    decimal Discount,
+    int? PackagingId = null,
+    string? PackagingName = null,
+    int PackageUnits = 1,
+    int? SaleMultiple = null);
 
 public sealed record OrderPaymentDetail(int Id, OrderPaymentMethod Method, decimal Amount, decimal ReceivedAmount);
 

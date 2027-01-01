@@ -13,7 +13,10 @@ public sealed record DevolutionItemResponse(
     bool ReturnToStock,
     decimal RefundAmount,
     DevolutionItemStatus Status,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    // A quantidade devolvida é sempre em unidades; estes dizem de qual linha da venda saiu.
+    string? PackagingName,
+    int PackageUnits);
 
 /// <summary>RefundTotal soma apenas os itens aprovados. O reembolso é lançado no caixa de quem aprova.</summary>
 public sealed record DevolutionResponse(
@@ -36,7 +39,7 @@ public sealed record DevolutionResponse(
 
         var items = detail.Items
             .Select(i => new DevolutionItemResponse(i.Id, i.OrderItemId, i.ProductId, i.ProductName, i.Barcode,
-                i.Quantity, i.ReturnToStock, i.RefundAmount, i.Status, i.CreatedAt))
+                i.Quantity, i.ReturnToStock, i.RefundAmount, i.Status, i.CreatedAt, i.PackagingName, i.PackageUnits))
             .ToList();
 
         return new DevolutionResponse(devolution.Id, devolution.OrderId, devolution.CompanyId, devolution.CompanyName,

@@ -74,6 +74,7 @@ public sealed class SalesChannelRepository : ISalesChannelRepository
             p.Barcode,
             p.Type,
             p.IsDeleted,
+            p.SaleMultiple,
             p.CreatedAt,
             p.UpdatedAt,
             Price = _context.SellingPrices
@@ -91,11 +92,30 @@ public sealed class SalesChannelRepository : ISalesChannelRepository
                 && (b.CompanyId == null || b.CompanyId == companyId))
         }), pageNumber, pageSize, ct);
 
+        var ids = page.Items.Select(p => p.Id).ToList();
+
+        // Uma consulta para a página inteira. Mudar uma embalagem marca o produto, e o updatedSince a enxerga.
+        var packagings = (await _context.ProductPackagings.AsNoTracking()
+                .Where(k => ids.Contains(k.ProductId) && k.IsActive)
+                .Include(k => k.Prices
+                    .Where(s => s.CompanyId == null || s.CompanyId == companyId || (parentId != null && s.CompanyId == parentId))
+                    .OrderByDescending(s => s.CreatedAt)
+                    .ThenByDescending(s => s.Id)
+                    .Take(1))
+                .OrderBy(k => k.Units)
+                .ToListAsync(ct))
+            .ToLookup(k => k.ProductId);
+
         var items = page.Items
             .Select(p => new ChannelProduct(p.Id, p.Name, p.Brand, p.Barcode, p.Type, p.Price?.Price, p.Stock?.Quantity ?? 0,
                 p.Blocked, p.IsDeleted,
                 new[] { p.CreatedAt, p.UpdatedAt ?? p.CreatedAt, p.Price?.CreatedAt ?? p.CreatedAt,
-                    p.Stock?.UpdatedAt ?? p.Stock?.CreatedAt ?? p.CreatedAt }.Max()))
+                    p.Stock?.UpdatedAt ?? p.Stock?.CreatedAt ?? p.CreatedAt }.Max(),
+                p.SaleMultiple,
+                packagings[p.Id]
+                    .Select(k => new ChannelPackaging(k.Name, k.Units, k.Barcode,
+                        k.PriceFor(p.Price?.Price, companyId, parentId)))
+                    .ToList()))
             .ToList();
 
         return new PagedResult<ChannelProduct>(items, page.Page, page.PageSize, page.TotalCount);

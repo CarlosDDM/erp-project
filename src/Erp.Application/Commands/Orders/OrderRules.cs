@@ -56,19 +56,33 @@ internal static class OrderRules
         {
             var product = item.ProductId is int id
                 ? products.FirstOrDefault(p => p.Id == id)
-                : products.FirstOrDefault(p => p.Barcode == item.Barcode);
+                : products.FirstOrDefault(p => p.Barcode == item.Barcode)
+                    ?? products.FirstOrDefault(p => p.PackagingByBarcode(item.Barcode) is not null);
 
             if (product is null)
                 return item.ProductId is int missing
                     ? ProductNotFound(missing)
                     : Result.Fail($"Produto com código de barras '{item.Barcode}' não encontrado.", ErrorType.NotFound);
 
-            var price = product.GetCurrentPriceForCompany(company);
+            var packaging = item.PackagingId is int packagingId
+                ? product.Packagings.FirstOrDefault(p => p.Id == packagingId && p.IsActive)
+                : item.ProductId is null && product.Barcode != item.Barcode
+                    ? product.PackagingByBarcode(item.Barcode)
+                    : null;
+
+            if (item.PackagingId is not null && packaging is null)
+                return Result.Fail($"Essa embalagem de '{product.Name}' não existe ou foi desativada.", ErrorType.NotFound);
+
+            var unitPrice = product.GetCurrentPriceForCompany(company)?.Price;
+            var price = packaging is null
+                ? unitPrice
+                : packaging.PriceFor(unitPrice, company.Id, company.ParentCompanyId);
 
             if (price is null)
                 return Result.Fail($"O produto '{product.Name}' não possui preço de venda cadastrado.");
 
-            var added = order.AddItem(product.Id, item.Quantity, price.Price, item.Discount);
+            var added = order.AddItem(product.Id, item.Quantity, price.Value, item.Discount,
+                packaging is null ? null : new SalePackage(packaging.Id, packaging.Name, packaging.Units));
 
             if (added.IsFailure)
                 return added;

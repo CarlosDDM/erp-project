@@ -9,7 +9,13 @@ public sealed class OrderItem
     public int Id { get; private set; }
     public int OrderId { get; private set; }
     public int ProductId { get; private set; }
+    /// <summary>Sempre em unidades do produto, também quando a linha é de embalagem.</summary>
     public decimal Quantity { get; private set; }
+
+    /// <summary>
+    /// Preço de cada item vendido: da unidade ou, numa linha de embalagem, da embalagem inteira. O total sai dele,
+    /// e nunca de um preço por unidade arredondado: 12 unidades por R$ 100,00 somam R$ 100,00.
+    /// </summary>
     public decimal UnitPrice { get; private set; }
     public decimal Discount { get; private set; }
 
@@ -19,8 +25,18 @@ public sealed class OrderItem
 
     public DateTime CreatedAt { get; private set; }
 
+    /// <summary>Nulo é venda avulsa.</summary>
+    public int? PackagingId { get; private set; }
+
+    /// <summary>Nome e unidades de quando foi vendida: mudar a embalagem não reescreve o histórico.</summary>
+    public string? PackagingName { get; private set; }
+    public int PackageUnits { get; private set; } = 1;
+
+    /// <summary>Quantas embalagens (ou unidades, na venda avulsa).</summary>
+    public decimal Packages => this.Quantity / this.PackageUnits;
+
     /// <summary>Calculado; não é gravado.</summary>
-    public decimal Total => CalculateTotal(this.Quantity, this.UnitPrice, this.Discount);
+    public decimal Total => CalculateTotal(this.Packages, this.UnitPrice, this.Discount);
 
     private readonly List<DevolutionItem> _devolutionItems = [];
     public IReadOnlyCollection<DevolutionItem> DevolutionItems => _devolutionItems.AsReadOnly();
@@ -46,7 +62,8 @@ public sealed class OrderItem
     }
 
     /// <summary>Usado pelo pedido, que pode ainda não ter Id (o EF preenche a chave ao gravar).</summary>
-    internal static Result<OrderItem> CreateLine(int orderId, int productId, decimal quantity, decimal unitPrice, decimal discount)
+    internal static Result<OrderItem> CreateLine(int orderId, int productId, decimal quantity, decimal unitPrice, decimal discount,
+        SalePackage? package = null)
     {
         if (productId <= 0)
             return Result<OrderItem>.Fail("Informe um produto válido.");
@@ -56,7 +73,14 @@ public sealed class OrderItem
         if (line.IsFailure)
             return Result<OrderItem>.Fail(line.Error, line.ErrorType);
 
-        return Result<OrderItem>.Ok(new OrderItem(orderId, productId, quantity, unitPrice, discount));
+        var item = new OrderItem(orderId, productId, quantity * (package?.Units ?? 1), unitPrice, discount)
+        {
+            PackagingId = package?.Id,
+            PackagingName = package?.Name,
+            PackageUnits = package?.Units ?? 1
+        };
+
+        return Result<OrderItem>.Ok(item);
     }
 
     internal void RegisterCost(StockCost? cost)
@@ -65,9 +89,10 @@ public sealed class OrderItem
         this.UnitNetCost = cost?.Net;
     }
 
-    internal void Change(decimal quantity, decimal discount)
+    /// <summary>A quantidade vem em embalagens (ou unidades, na venda avulsa).</summary>
+    internal void Change(decimal packages, decimal discount)
     {
-        this.Quantity = quantity;
+        this.Quantity = packages * this.PackageUnits;
         this.Discount = discount;
     }
 

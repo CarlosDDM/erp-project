@@ -72,7 +72,10 @@ public sealed class FindProductByBarcodeHandler : IRequestHandler<FindProductByB
             CreatedAt: product.CreatedAt,
             UpdatedAt: product.UpdatedAt,
             Blocks: ProductBlockResponse.From(product),
-            CategoryId: product.CategoryId
+            CategoryId: product.CategoryId,
+            SaleMultiple: product.SaleMultiple,
+            Packagings: ProductPackagingResponse.From(product, company),
+            ScannedPackagingId: product.Barcode == query.Barcode ? null : product.PackagingByBarcode(query.Barcode)?.Id
         );
 
         return Result<ProductResponse>.Ok(response);
