@@ -1,8 +1,14 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { Toasts } from '../../../core/toasts';
 import { UI } from '../../../ui';
 import type { Order } from '../services/sale.store';
 import { Receipt } from './receipt';
 import { TotalTag } from './total-tag';
+
+/** Só existe no programa instalado do PDV (desktop/), que imprime sem abrir a janela de impressão. */
+interface Program {
+  printReceipt(): Promise<{ ok: boolean; message?: string }>;
+}
 
 @Component({
   selector: 'app-sale-done',
@@ -24,7 +30,13 @@ import { TotalTag } from './total-tag';
 export class SaleDone {
   readonly order = input.required<Order>();
   readonly next = output<void>();
-  protected print(): void {
-    window.print();
+  private readonly toasts = inject(Toasts);
+
+  protected async print(): Promise<void> {
+    const program = (window as Window & { erpDesktop?: Program }).erpDesktop;
+    if (!program) return window.print();
+    const failed = 'Não foi possível imprimir o cupom.';
+    const result = await program.printReceipt().catch(() => ({ ok: false, message: failed }));
+    if (!result.ok) this.toasts.error(result.message ?? failed);
   }
 }

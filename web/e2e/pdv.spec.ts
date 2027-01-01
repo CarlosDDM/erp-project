@@ -112,6 +112,19 @@ test('leitor rápido: dez leituras seguidas entram todas, na ordem', async ({ pa
   await expect(page.getByTestId('itens')).toHaveText('2');
 });
 
+test('no navegador, Imprimir abre a impressão do próprio navegador', async ({ page, erp }) => {
+  const store = await ready(page, erp);
+  const item = await erp.product(store, 'Feijão', { price: 8, stock: 5 });
+  await page.evaluate(() => (window.print = () => (document.body.dataset['printed'] = 'sim')));
+  await scan(page, item.barcode);
+  await expect(total(page)).toHaveText('R$ 8,00');
+  await page.keyboard.press('F4');
+  await page.getByRole('dialog').getByTestId('exato').click();
+  const done = page.getByRole('dialog', { name: 'Venda concluída' });
+  await done.getByRole('button', { name: 'Imprimir' }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-printed', 'sim');
+});
+
 test('deixa em espera, atende outro cliente e retoma', async ({ page, erp }) => {
   const store = await ready(page, erp);
   const item = await erp.product(store, 'Arroz', { price: 25, stock: 5 });
