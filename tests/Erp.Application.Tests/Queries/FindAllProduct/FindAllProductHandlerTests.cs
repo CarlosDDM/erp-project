@@ -3,7 +3,7 @@ using NSubstitute;
 using System.Reflection;
 using Erp.Application.DTOs.Responses;
 using Erp.Application.Interfaces;
-using Erp.Application.Queries.FindAllProduct;
+using Erp.Application.Queries.Products.FindAllProduct;
 using Erp.Application.Tests.Factories;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;

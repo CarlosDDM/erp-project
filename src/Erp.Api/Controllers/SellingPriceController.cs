@@ -2,7 +2,7 @@ using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Erp.Api.Responses;
-using Erp.Application.Commands.SellingPrice.CreateSellingPrice;
+using Erp.Application.Commands.SellingPrices.CreateSellingPrice;
 using Erp.Application.DTOs.Requests;
 using Erp.Application.DTOs.Responses;
 

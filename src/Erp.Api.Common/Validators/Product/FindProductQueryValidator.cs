@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using Erp.Application.Queries.FindProduct;
+using Erp.Application.Queries.Products.FindProduct;
 
 namespace Erp.Api.Validators.Product;
 

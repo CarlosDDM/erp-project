@@ -2,10 +2,10 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using Erp.Application.Commands.Users;
 using Erp.Application.DTOs.Responses;
+using Erp.Application.Queries.Pricing;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Interfaces;
-using OrderEntity = Erp.Domain.Entities.Order;
 
 namespace Erp.Application.Commands.Orders.CreateOrder;
 
@@ -42,7 +42,7 @@ public sealed class CreateOrderHandler : IRequestHandler<CreateOrderCommand, Res
         _logger.LogInformation("Criando pedido para a empresa {CompanyId} pelo usuário {UserId}",
             command.CompanyId, command.UserId);
 
-        var created = OrderEntity.Create(command.CompanyId, command.UserId);
+        var created = Order.Create(command.CompanyId, command.UserId);
 
         if (created.IsFailure)
             return Fail(created);

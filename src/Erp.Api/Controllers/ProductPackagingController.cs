@@ -1,7 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Erp.Api.Responses;
-using Erp.Application.Commands.Product.Packagings;
+using Erp.Application.Commands.Products.Packagings;
 using Erp.Application.DTOs.Requests;
 using Erp.Application.DTOs.Responses;
 

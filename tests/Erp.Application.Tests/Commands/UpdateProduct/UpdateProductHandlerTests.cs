@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using NSubstitute;
-using Erp.Application.Commands.Product.UpdateProduct;
+using Erp.Application.Commands.Products.UpdateProduct;
 using Erp.Application.Interfaces;
 using Erp.Application.Tests.Factories;
 using Erp.Domain.Common;

@@ -3,7 +3,7 @@ using NSubstitute;
 using Erp.Application.Commands.Categories.CreateCategory;
 using Erp.Application.Commands.Categories.DeleteCategory;
 using Erp.Application.Commands.Categories.UpdateCategory;
-using Erp.Application.Commands.Product.SetProductCategory;
+using Erp.Application.Commands.Products.SetProductCategory;
 using Erp.Application.DTOs.Responses;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;

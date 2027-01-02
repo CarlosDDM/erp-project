@@ -1,7 +1,7 @@
 using System.Reflection;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
-using Erp.Application.Commands.Product.SetProductMarkup;
+using Erp.Application.Commands.Products.SetProductMarkup;
 using Erp.Application.DTOs.Responses;
 using Erp.Application.Queries.Pricing.FindAllPricing;
 using Erp.Application.Queries.Pricing.FindPricing;

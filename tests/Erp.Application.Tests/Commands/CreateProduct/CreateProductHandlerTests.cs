@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using NSubstitute;
-using Erp.Application.Commands.Product.CreateProduct;
+using Erp.Application.Commands.Products.CreateProduct;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Enums;

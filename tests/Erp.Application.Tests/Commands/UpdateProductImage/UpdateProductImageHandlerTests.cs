@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using NSubstitute;
-using Erp.Application.Commands.Product.UpdateProductImage;
+using Erp.Application.Commands.Products.UpdateProductImage;
 using Erp.Application.Interfaces;
 using Erp.Application.Tests.Factories;
 using Erp.Domain.Entities;

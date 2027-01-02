@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using NSubstitute;
-using Erp.Application.Commands.Product.DeleteProduct;
+using Erp.Application.Commands.Products.DeleteProduct;
 using Erp.Application.Tests.Factories;
 using Erp.Domain.Entities;
 using Erp.Domain.Interfaces;

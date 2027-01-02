@@ -1,5 +1,5 @@
 using FluentValidation;
-using Erp.Application.Commands.SellingPrice.CreateSellingPrice;
+using Erp.Application.Commands.SellingPrices.CreateSellingPrice;
 
 namespace Erp.Api.Validators.SellingPrice;
 

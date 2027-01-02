@@ -2,6 +2,7 @@ using MediatR;
 using Erp.Application.Commands.Users;
 using Erp.Application.DTOs.Responses;
 using Erp.Application.Interfaces;
+using Erp.Application.Rules;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Enums;

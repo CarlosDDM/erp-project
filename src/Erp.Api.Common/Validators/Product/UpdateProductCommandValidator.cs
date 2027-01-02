@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using Erp.Application.Commands.Product.UpdateProduct;
+using Erp.Application.Commands.Products.UpdateProduct;
 
 namespace Erp.Api.Validators.Product
 {

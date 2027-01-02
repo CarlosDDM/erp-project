@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using Erp.Application.Queries.FindAllProduct;
+using Erp.Application.Queries.Products.FindAllProduct;
 namespace Erp.Api.Validators.Product;
 
 public class FindAllProductPagedValidation : PagedQueryValidator<FindAllProductQuery>

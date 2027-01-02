@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using NSubstitute;
 using Erp.Application.Interfaces;
-using Erp.Application.Queries.FindProductByBarcode;
+using Erp.Application.Queries.Products.FindProductByBarcode;
 using Erp.Application.Tests.Factories;
 using Erp.Domain.Entities;
 using Erp.Domain.Interfaces;

@@ -11,7 +11,6 @@ using Erp.Domain.Rules;
 
 namespace Erp.Application.Commands.Counting;
 
-using Product = Erp.Domain.Entities.Product;
 
 internal static class CountingRules
 {

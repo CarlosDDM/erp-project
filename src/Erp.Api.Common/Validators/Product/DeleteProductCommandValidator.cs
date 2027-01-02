@@ -1,5 +1,5 @@
 ﻿using FluentValidation;
-using Erp.Application.Commands.Product.DeleteProduct;
+using Erp.Application.Commands.Products.DeleteProduct;
 
 namespace Erp.Api.Validators.Product;
 

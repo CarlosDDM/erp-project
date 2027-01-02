@@ -2,7 +2,7 @@ using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Erp.Api.Responses;
-using Erp.Application.Queries;
+using Erp.Application.Queries.Pricing;
 using Erp.Domain.Common;
 
 namespace Erp.Api.Controllers;

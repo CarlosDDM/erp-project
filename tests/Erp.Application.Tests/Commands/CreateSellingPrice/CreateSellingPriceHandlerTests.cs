@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 using NSubstitute;
-using Erp.Application.Commands.SellingPrice.CreateSellingPrice;
+using Erp.Application.Commands.SellingPrices.CreateSellingPrice;
 using Erp.Application.Tests.Factories;
 using Erp.Domain.Entities;
 using Erp.Domain.Enums;

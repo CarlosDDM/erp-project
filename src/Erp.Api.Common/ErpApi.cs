@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Erp.Api.Middleware;
 using Erp.Api.Responses;
 using Erp.Api.Validators.Product;
-using Erp.Application.Commands.Product.CreateProduct;
+using Erp.Application.Commands.Products.CreateProduct;
 using Erp.Infra.Ioc;
 
 namespace Erp.Api;

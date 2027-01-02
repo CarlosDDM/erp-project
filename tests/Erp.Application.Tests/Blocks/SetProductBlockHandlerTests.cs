@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 using NSubstitute;
-using Erp.Application.Commands.Product.SetProductBlock;
+using Erp.Application.Commands.Products.SetProductBlock;
 using Erp.Application.Tests.Stocks;
 using Erp.Application.Tests.Users;
 using Erp.Domain.Common;

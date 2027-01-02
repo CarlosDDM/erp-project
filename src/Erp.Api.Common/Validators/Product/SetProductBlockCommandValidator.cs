@@ -1,5 +1,5 @@
 using FluentValidation;
-using Erp.Application.Commands.Product.SetProductBlock;
+using Erp.Application.Commands.Products.SetProductBlock;
 using Erp.Domain.Entities;
 
 namespace Erp.Api.Validators.Product;

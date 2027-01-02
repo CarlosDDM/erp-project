@@ -14,7 +14,6 @@ using Erp.Domain.Rules;
 
 namespace Erp.Application.Commands.Receipts;
 
-using Product = Erp.Domain.Entities.Product;
 
 /// <summary>O que todas as ações sobre uma nota já lançada fazem antes e depois.</summary>
 public sealed class ReceiptActions(IGoodsReceiptRepository receipts, IUserRepository users, IUnitOfWork unitOfWork,

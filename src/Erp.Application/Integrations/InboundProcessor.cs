@@ -1,9 +1,10 @@
 using System.Globalization;
 using Microsoft.Extensions.Logging;
-using Erp.Application.Commands;
 using Erp.Application.Commands.Orders;
 using Erp.Application.Commands.Users;
 using Erp.Application.Interfaces;
+using Erp.Application.Queries.Pricing;
+using Erp.Application.Rules;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Enums;

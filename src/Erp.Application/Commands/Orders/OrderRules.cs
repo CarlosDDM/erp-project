@@ -1,12 +1,12 @@
 using Erp.Application.DTOs.Requests;
 using Erp.Application.DTOs.Responses;
 using Erp.Application.Interfaces;
+using Erp.Application.Rules;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Enums;
 using Erp.Domain.Interfaces;
 using Erp.Domain.ValueObjects;
-using ProductEntity = Erp.Domain.Entities.Product;
 
 namespace Erp.Application.Commands.Orders;
 
@@ -51,7 +51,7 @@ internal static class OrderRules
         var barcodes = items.Where(i => i.ProductId is null).Select(i => i.Barcode!).Distinct().ToList();
 
         var products = await repository.ListForSaleAsync(ids, barcodes, company, ct);
-        var changed = new Dictionary<int, ProductEntity>();
+        var changed = new Dictionary<int, Product>();
 
         foreach (var item in items)
         {

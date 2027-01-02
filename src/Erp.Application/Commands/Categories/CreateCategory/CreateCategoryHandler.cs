@@ -2,8 +2,8 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using Erp.Application.DTOs.Responses;
 using Erp.Domain.Common;
+using Erp.Domain.Entities;
 using Erp.Domain.Interfaces;
-using CategoryEntity = Erp.Domain.Entities.Category;
 
 namespace Erp.Application.Commands.Categories.CreateCategory;
 
@@ -29,7 +29,7 @@ public sealed class CreateCategoryHandler : IRequestHandler<CreateCategoryComman
         if (parent.IsFailure)
             return Fail(parent);
 
-        var created = CategoryEntity.Create(command.Name, parent.Value, command.MarkupPercent);
+        var created = Category.Create(command.Name, parent.Value, command.MarkupPercent);
 
         if (created.IsFailure)
             return Fail(created);
