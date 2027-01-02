@@ -32,7 +32,15 @@ public sealed class SupplierPurchasingConfiguration : IEntityTypeConfiguration<S
 
         builder.Property(sp => sp.UnitPrice)
             .IsRequired()
+            .HasPrecision(18, 6);
+
+        builder.Property(sp => sp.Amount)
             .HasPrecision(18, 2);
+
+        builder.HasOne<GoodsReceipt>()
+            .WithMany()
+            .HasForeignKey(sp => sp.ReceiptId)
+            .OnDelete(DeleteBehavior.NoAction);
 
         builder.Property(sp => sp.CreatedAt)
             .IsRequired();

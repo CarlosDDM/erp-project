@@ -34,6 +34,13 @@ public sealed class UnitOfWork : IUnitOfWork
         {
             return Result.Fail("O caixa acabou de ser aberto por outra operação. Tente de novo.", ErrorType.Conflict);
         }
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation, ConstraintName: "IX_GoodsReceipts_SupplierId_Number_Series"
+        })
+        {
+            return Result.Fail("Já existe uma nota deste fornecedor com esse número e série.", ErrorType.Conflict);
+        }
         // A tabela que junta os códigos de produtos e embalagens.
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException
         {

@@ -45,7 +45,7 @@ public sealed class SaveOptionsHandler : IRequestHandler<SaveOptionsCommand, Res
             _repository.Add(row);
         }
 
-        row.Set(command.AskOpeningCash, command.CountCashOnClose);
+        row.Set(command.AskOpeningCash, command.CountCashOnClose, command.CheckGoods);
 
         var saved = await _unitOfWork.SaveChangesAsync(ct);
 

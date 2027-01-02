@@ -16,4 +16,5 @@ public sealed record PurchaseDetail(
     decimal Discount = 0,
     decimal Freight = 0,
     decimal AddedTaxes = 0,
-    decimal RecoverableTaxes = 0);
+    decimal RecoverableTaxes = 0,
+    decimal? Amount = null);

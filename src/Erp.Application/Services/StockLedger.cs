@@ -69,10 +69,14 @@ public sealed class StockLedger : IStockLedger
                 stock = created.Value!;
             }
 
+            var before = stock.Quantity;
             var result = stock.ApplyMovement(change.Quantity, change.Cost, change.AcquiredAt);
 
             if (result.IsFailure)
                 return Fail(result);
+
+            if (change.Reversal is { } reversal)
+                stock.ReverseCost(before, reversal);
 
             if (isNew)
             {

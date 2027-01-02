@@ -24,12 +24,12 @@ public sealed class OptionsController : ApiControllerBase
     [ProducesResponseType<OptionsResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
     public Task<IActionResult> SaveGeneral([FromBody] SaveOptionsRequest request, CancellationToken ct = default)
-        => SendAsync(new SaveOptionsCommand(null, request.AskOpeningCash, request.CountCashOnClose), ct);
+        => SendAsync(new SaveOptionsCommand(null, request.AskOpeningCash, request.CountCashOnClose, request.CheckGoods), ct);
 
     [HttpPut("{companyId:int}")]
     [ProducesResponseType<OptionsResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
     public Task<IActionResult> SaveStore([FromRoute] int companyId, [FromBody] SaveOptionsRequest request,
         CancellationToken ct = default)
-        => SendAsync(new SaveOptionsCommand(companyId, request.AskOpeningCash, request.CountCashOnClose), ct);
+        => SendAsync(new SaveOptionsCommand(companyId, request.AskOpeningCash, request.CountCashOnClose, request.CheckGoods), ct);
 }

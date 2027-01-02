@@ -20,6 +20,9 @@ public sealed class SystemOptions
     /// <summary>Contar o dinheiro ao fechar o caixa.</summary>
     public bool? CountCashOnClose { get; private set; }
 
+    /// <summary>Conferir a mercadoria antes de entrar no estoque.</summary>
+    public bool? CheckGoods { get; private set; }
+
     public DateTime UpdatedAt { get; private set; }
 
     private SystemOptions() { }
@@ -32,8 +35,9 @@ public sealed class SystemOptions
         this.UpdatedAt = DateTime.UtcNow;
     }
 
-    public void Set(bool? askOpeningCash, bool? countCashOnClose)
+    public void Set(bool? askOpeningCash, bool? countCashOnClose, bool? checkGoods = null)
     {
+        this.CheckGoods = checkGoods;
         this.AskOpeningCash = askOpeningCash;
         this.CountCashOnClose = countCashOnClose;
         this.UpdatedAt = DateTime.UtcNow;

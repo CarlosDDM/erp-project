@@ -24,8 +24,14 @@ public sealed class SupplierPurchasing
 
     public DateTime CreatedAt { get; private set; }
 
-    /// <summary>Total da linha; calculado, não é gravado.</summary>
-    public decimal Total => decimal.Round(this.Quantity * this.UnitPrice, 2, MidpointRounding.AwayFromZero);
+    /// <summary>Nota que gerou a linha; nulo nas compras anteriores à entrada de mercadoria.</summary>
+    public int? ReceiptId { get; private set; }
+
+    /// <summary>Total da linha quando ele vem da nota, para fechar em centavos; nulo nas compras antigas.</summary>
+    public decimal? Amount { get; private set; }
+
+    /// <summary>Total da linha.</summary>
+    public decimal Total => this.Amount ?? decimal.Round(this.Quantity * this.UnitPrice, 2, MidpointRounding.AwayFromZero);
 
     public decimal RealTotal => this.Total - this.Discount + this.Freight + this.AddedTaxes;
     public decimal NetTotal => this.RealTotal - this.RecoverableTaxes;
@@ -97,6 +103,20 @@ public sealed class SupplierPurchasing
 
         return Result<SupplierPurchasing>.Ok(purchasing);
     }
+
+    /// <summary>A parte de uma nota concluída. Os valores já vêm divididos e conferidos.</summary>
+    public static SupplierPurchasing ForReceipt(int receiptId, int companyId, int supplierId, int productId, int userId,
+        decimal quantity, decimal amount, decimal discount, decimal freight, decimal addedTaxes, decimal recoverableTaxes)
+        => new(companyId, supplierId, productId, userId, quantity,
+            decimal.Round(amount / quantity, 6, MidpointRounding.AwayFromZero))
+        {
+            ReceiptId = receiptId,
+            Amount = amount,
+            Discount = discount,
+            Freight = freight,
+            AddedTaxes = addedTaxes,
+            RecoverableTaxes = recoverableTaxes
+        };
 
     private decimal PerUnit(decimal total)
         => decimal.Round(total / this.Quantity, StockCost.Decimals, MidpointRounding.AwayFromZero);

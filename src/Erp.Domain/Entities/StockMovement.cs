@@ -136,7 +136,7 @@ public sealed class StockMovement
         if (type is StockMovementType.Purchase or StockMovementType.Devolution or StockMovementType.TransferIn or StockMovementType.SaleCancellation && quantity < 0)
             return Result<StockMovement>.Fail("A quantidade deve ser positiva para movimentações de entrada.");
 
-        if (type is StockMovementType.Sale or StockMovementType.TransferOut && quantity > 0)
+        if (type is StockMovementType.Sale or StockMovementType.TransferOut or StockMovementType.PurchaseReversal && quantity > 0)
             return Result<StockMovement>.Fail("A quantidade deve ser negativa para movimentações de saída.");
 
         if (type == StockMovementType.Adjustment && string.IsNullOrWhiteSpace(reason))

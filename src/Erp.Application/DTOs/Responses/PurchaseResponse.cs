@@ -26,7 +26,7 @@ public sealed record PurchaseResponse(
 {
     public static PurchaseResponse From(PurchaseDetail purchase)
     {
-        var total = decimal.Round(purchase.Quantity * purchase.UnitPrice, 2, MidpointRounding.AwayFromZero);
+        var total = purchase.Amount ?? decimal.Round(purchase.Quantity * purchase.UnitPrice, 2, MidpointRounding.AwayFromZero);
         var real = total - purchase.Discount + purchase.Freight + purchase.AddedTaxes;
 
         return new PurchaseResponse(
@@ -51,6 +51,3 @@ public sealed record PurchaseResponse(
             real - purchase.RecoverableTaxes);
     }
 }
-
-/// <summary>Linhas criadas em uma compra e o total geral.</summary>
-public sealed record CreatedPurchaseResponse(List<PurchaseResponse> Items, decimal Total);

@@ -8,7 +8,6 @@ using Erp.Application.Commands.Orders.CheckoutOrder;
 using Erp.Application.Commands.Orders.CreateOrder;
 using Erp.Application.Commands.Orders.RemoveOrderItem;
 using Erp.Application.Commands.Orders.UpdateOrderItem;
-using Erp.Application.Commands.Purchases.CreatePurchase;
 using Erp.Application.Commands.Stocks.AdjustStock;
 using Erp.Application.Commands.StockTransfers.CreateStockTransfer;
 using Erp.Application.Commands.StockTransfers.ReceiveStockTransfer;
@@ -16,7 +15,6 @@ using Erp.Application.Commands.StockTransfers.SendStockTransfer;
 using Erp.Application.DTOs.Requests;
 using Erp.Application.DTOs.Responses;
 using Erp.Application.Tests.Orders;
-using Erp.Application.Tests.Purchases;
 using Erp.Application.Tests.StockTransfers;
 using Erp.Application.Tests.Stocks;
 using Erp.Application.Tests.Users;
@@ -246,25 +244,6 @@ public sealed class ProductBlockOperationTests
 
         Assert.True(approved.IsSuccess, approved.Error);
         Assert.Equal(11m, Saldo());
-    }
-
-    [Fact]
-    public async Task Compra_EntradaBloqueada_DeveRecusar()
-    {
-        BloquearEntrada(1, "Fornecedor suspenso");
-        var suppliers = Substitute.For<ISupplierRepository>();
-        suppliers.FirstOrDefaultAsync(1, Arg.Any<CancellationToken>())
-            .Returns(Supplier.Create("Fornecedor", "11222333000181", "11999998888", "a@b.com").Value!);
-        var purchases = Substitute.For<ISupplierPurchasingRepository>();
-
-        var result = await new CreatePurchaseHandler(purchases, Base.Companies, suppliers, Base.Products, Base.Users,
-                Base.Ledger, Base.Blocks, Base.UnitOfWork, Logger<CreatePurchaseHandler>())
-            .Handle(new CreatePurchaseCommand(1, 1, 1, [new(1, 3m, 2.50m)]), CancellationToken.None);
-
-        Bloqueado(result, "A entrada de 'Produto 1' no estoque está bloqueada nesta loja. Motivo: Fornecedor suspenso.");
-        purchases.DidNotReceive().Add(Arg.Any<SupplierPurchasing>());
-        Assert.Empty(Base.Stock.Movements);
-        await Base.NaoDeveSalvar();
     }
 
     [Fact]

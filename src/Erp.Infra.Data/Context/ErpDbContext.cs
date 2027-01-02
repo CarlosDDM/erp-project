@@ -28,6 +28,8 @@ public sealed class ErpDbContext: DbContext
     public DbSet<SystemOptions> SystemOptions => Set<SystemOptions>();
     public DbSet<SalesChannel> SalesChannels => Set<SalesChannel>();
     public DbSet<InboundOrder> InboundOrders => Set<InboundOrder>();
+    public DbSet<GoodsReceipt> GoodsReceipts => Set<GoodsReceipt>();
+    public DbSet<GoodsReceiptRead> GoodsReceiptReads => Set<GoodsReceiptRead>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

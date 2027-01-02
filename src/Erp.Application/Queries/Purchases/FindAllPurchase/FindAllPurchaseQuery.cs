@@ -12,4 +12,5 @@ public sealed record FindAllPurchaseQuery() : PagedRequest, IRequest<Result<Pagi
     public int? ProductId { get; init; }
     public DateTimeOffset? From { get; init; }
     public DateTimeOffset? To { get; init; }
+    public bool WithoutReceipt { get; init; }
 }

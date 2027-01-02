@@ -21,6 +21,9 @@ public sealed record StockChange(int CompanyId, int ProductId, int UserId, Stock
     /// <summary>Custo unitário de uma entrada; nulo mantém o custo médio da loja.</summary>
     public StockCost? Cost { get; init; }
 
+    /// <summary>Numa saída de estorno, tira da média o custo que a entrada pôs.</summary>
+    public CostReversal? Reversal { get; init; }
+
     /// <summary>Quando a mercadoria entrou na rede; nulo usa o momento atual.</summary>
     public DateTime? AcquiredAt { get; init; }
 }

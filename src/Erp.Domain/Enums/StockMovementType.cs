@@ -12,5 +12,7 @@ public enum StockMovementType
     Adjustment = 4,
     TransferIn = 5,
     TransferOut = 6,
-    SaleCancellation = 7
+    SaleCancellation = 7,
+    /// <summary>Desfaz uma entrada de mercadoria concluída.</summary>
+    PurchaseReversal = 8
 }

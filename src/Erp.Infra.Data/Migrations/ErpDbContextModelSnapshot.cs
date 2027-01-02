@@ -16,7 +16,7 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20270101221319_AddProductPackagings";
+    public override string LastMigrationId => "20270101232902_AddGoodsReceipts";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -418,6 +418,348 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasDatabaseName("IX_DevolutionItems_Status_CreatedAt");
 
                 b.ToTable("DevolutionItems");
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.GoodsReceipt", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<decimal>("AddedTaxes")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<DateOnly?>("ArrivedOn")
+                    .HasColumnType("date");
+
+                b.Property<Guid>("ClientId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("CompanyId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("CompletedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("CreatedByUserId")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("Discount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<decimal>("Freight")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<DateOnly?>("IssuedOn")
+                    .HasColumnType("date");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("Number")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<decimal>("RecoverableTaxes")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
+                b.Property<int>("Round")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime?>("SentAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Series")
+                    .IsRequired()
+                    .HasMaxLength(3)
+                    .HasColumnType("character varying(3)");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<int>("SupplierId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<uint>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ClientId")
+                    .IsUnique()
+                    .HasDatabaseName("IX_GoodsReceipts_ClientId");
+
+                b.HasIndex("CreatedByUserId");
+
+                b.HasIndex("CompanyId", "Status", "CreatedAt")
+                    .HasDatabaseName("IX_GoodsReceipts_CompanyId_Status_CreatedAt");
+
+                b.HasIndex("SupplierId", "Number", "Series")
+                    .IsUnique()
+                    .HasDatabaseName("IX_GoodsReceipts_SupplierId_Number_Series")
+                    .HasFilter("\"Number\" <> '' AND \"Status\" NOT IN ('Canceled', 'Reversed')");
+
+                b.ToTable("GoodsReceipts");
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.GoodsReceiptDecision", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Action")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<string>("Code")
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int?>("LinkedProductId")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("ProductId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Reason")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.Property<int>("ReceiptId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Round")
+                    .HasColumnType("integer");
+
+                b.Property<decimal?>("UnitCost")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("LinkedProductId");
+
+                b.HasIndex("ProductId");
+
+                b.HasIndex("ReceiptId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("GoodsReceiptDecisions");
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.GoodsReceiptEntry", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<decimal>("CostedQuantity")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("numeric(18,3)");
+
+                b.Property<decimal?>("PreviousNetCost")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)");
+
+                b.Property<decimal?>("PreviousRealCost")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)");
+
+                b.Property<int>("ProductId")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("Quantity")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("numeric(18,3)");
+
+                b.Property<int>("ReceiptId")
+                    .HasColumnType("integer");
+
+                b.Property<decimal?>("UnitNetCost")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)");
+
+                b.Property<decimal?>("UnitRealCost")
+                    .HasPrecision(18, 4)
+                    .HasColumnType("numeric(18,4)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ProductId");
+
+                b.HasIndex("ReceiptId");
+
+                b.ToTable("GoodsReceiptEntries");
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.GoodsReceiptEvent", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Detail")
+                    .HasMaxLength(600)
+                    .HasColumnType("character varying(600)");
+
+                b.Property<int>("ReceiptId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ReceiptId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("GoodsReceiptEvents");
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.GoodsReceiptItem", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Note")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.Property<int>("PackageUnits")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("PackagingId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("PackagingName")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<int>("Position")
+                    .HasColumnType("integer");
+
+                b.Property<int>("ProductId")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("Quantity")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("numeric(18,3)");
+
+                b.Property<int>("ReceiptId")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("UnitPrice")
+                    .HasPrecision(18, 6)
+                    .HasColumnType("numeric(18,6)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ProductId");
+
+                b.HasIndex("ReceiptId");
+
+                b.ToTable("GoodsReceiptItems");
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.GoodsReceiptRead", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Code")
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<decimal>("Damaged")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("numeric(18,3)");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.Property<int>("PackageUnits")
+                    .HasColumnType("integer");
+
+                b.Property<string>("PackagingName")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<int?>("ProductId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("ReceiptId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Round")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("Units")
+                    .HasPrecision(18, 3)
+                    .HasColumnType("numeric(18,3)");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ProductId");
+
+                b.HasIndex("UserId");
+
+                b.HasIndex("ReceiptId", "Round")
+                    .HasDatabaseName("IX_GoodsReceiptReads_ReceiptId_Round");
+
+                b.ToTable("GoodsReceiptReads");
             });
 
         modelBuilder.Entity("Erp.Domain.Entities.InboundOrder", b =>
@@ -1473,6 +1815,10 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasPrecision(18, 2)
                     .HasColumnType("numeric(18,2)");
 
+                b.Property<decimal?>("Amount")
+                    .HasPrecision(18, 2)
+                    .HasColumnType("numeric(18,2)");
+
                 b.Property<int>("CompanyId")
                     .HasColumnType("integer");
 
@@ -1494,6 +1840,9 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasPrecision(18, 3)
                     .HasColumnType("numeric(18,3)");
 
+                b.Property<int?>("ReceiptId")
+                    .HasColumnType("integer");
+
                 b.Property<decimal>("RecoverableTaxes")
                     .HasPrecision(18, 2)
                     .HasColumnType("numeric(18,2)");
@@ -1502,13 +1851,15 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("integer");
 
                 b.Property<decimal>("UnitPrice")
-                    .HasPrecision(18, 2)
-                    .HasColumnType("numeric(18,2)");
+                    .HasPrecision(18, 6)
+                    .HasColumnType("numeric(18,6)");
 
                 b.Property<int>("UserId")
                     .HasColumnType("integer");
 
                 b.HasKey("Id");
+
+                b.HasIndex("ReceiptId");
 
                 b.HasIndex("SupplierId")
                     .HasDatabaseName("IX_SuppliersPurchasing_SupplierId");
@@ -1534,6 +1885,9 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
                 b.Property<bool?>("AskOpeningCash")
+                    .HasColumnType("boolean");
+
+                b.Property<bool?>("CheckGoods")
                     .HasColumnType("boolean");
 
                 b.Property<int?>("CompanyId")
@@ -1806,6 +2160,117 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("Erp.Domain.Entities.OrderItem", null)
                     .WithMany("DevolutionItems")
                     .HasForeignKey("OrderItemId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.GoodsReceipt", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.Company", null)
+                    .WithMany()
+                    .HasForeignKey("CompanyId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Erp.Domain.Entities.User", null)
+                    .WithMany()
+                    .HasForeignKey("CreatedByUserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Erp.Domain.Entities.Supplier", null)
+                    .WithMany()
+                    .HasForeignKey("SupplierId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.GoodsReceiptDecision", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.Product", null)
+                    .WithMany()
+                    .HasForeignKey("LinkedProductId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Erp.Domain.Entities.Product", null)
+                    .WithMany()
+                    .HasForeignKey("ProductId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Erp.Domain.Entities.GoodsReceipt", null)
+                    .WithMany("Decisions")
+                    .HasForeignKey("ReceiptId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Erp.Domain.Entities.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.GoodsReceiptEntry", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.Product", null)
+                    .WithMany()
+                    .HasForeignKey("ProductId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Erp.Domain.Entities.GoodsReceipt", null)
+                    .WithMany("Entries")
+                    .HasForeignKey("ReceiptId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.GoodsReceiptEvent", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.GoodsReceipt", null)
+                    .WithMany("Events")
+                    .HasForeignKey("ReceiptId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Erp.Domain.Entities.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.GoodsReceiptItem", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.Product", null)
+                    .WithMany()
+                    .HasForeignKey("ProductId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Erp.Domain.Entities.GoodsReceipt", null)
+                    .WithMany("Items")
+                    .HasForeignKey("ReceiptId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.GoodsReceiptRead", b =>
+            {
+                b.HasOne("Erp.Domain.Entities.Product", null)
+                    .WithMany()
+                    .HasForeignKey("ProductId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
+                b.HasOne("Erp.Domain.Entities.GoodsReceipt", null)
+                    .WithMany()
+                    .HasForeignKey("ReceiptId")
+                    .OnDelete(DeleteBehavior.NoAction)
+                    .IsRequired();
+
+                b.HasOne("Erp.Domain.Entities.User", null)
+                    .WithMany()
+                    .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
             });
@@ -2099,6 +2564,11 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.NoAction)
                     .IsRequired();
 
+                b.HasOne("Erp.Domain.Entities.GoodsReceipt", null)
+                    .WithMany()
+                    .HasForeignKey("ReceiptId")
+                    .OnDelete(DeleteBehavior.NoAction);
+
                 b.HasOne("Erp.Domain.Entities.Supplier", null)
                     .WithMany("SupplierPurchasings")
                     .HasForeignKey("SupplierId")
@@ -2158,6 +2628,17 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Erp.Domain.Entities.Devolution", b =>
             {
                 b.Navigation("DevolutionItems");
+            });
+
+        modelBuilder.Entity("Erp.Domain.Entities.GoodsReceipt", b =>
+            {
+                b.Navigation("Decisions");
+
+                b.Navigation("Entries");
+
+                b.Navigation("Events");
+
+                b.Navigation("Items");
             });
 
         modelBuilder.Entity("Erp.Domain.Entities.InboundOrder", b =>

@@ -1,7 +1,5 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Erp.Api.Responses;
-using Erp.Application.Commands.Purchases.CreatePurchase;
 using Erp.Application.DTOs.Requests;
 using Erp.Application.DTOs.Responses;
 using Erp.Application.Queries.Purchases.FindAllPurchase;
@@ -9,21 +7,12 @@ using Erp.Application.Queries.Purchases.FindPurchase;
 
 namespace Erp.Api.Controllers;
 
+/// <summary>As compras gravadas. Quem as cria é a conclusão de uma entrada de mercadoria.</summary>
 public sealed class PurchaseController : ApiControllerBase
 {
     public PurchaseController(IMediator mediator) : base(mediator)
     {
     }
-
-    // Sem Location: a compra gera várias linhas e não há um recurso único que as agrupe.
-    [HttpPost]
-    [ProducesResponseType<CreatedPurchaseResponse>(StatusCodes.Status201Created)]
-    [ProducesResponseType<ErrorResponse>(StatusCodes.Status409Conflict)]
-    public Task<IActionResult> Create([FromBody] CreatePurchaseRequest request, CancellationToken ct = default)
-        => SendAsync(
-            new CreatePurchaseCommand(request.CompanyId, request.SupplierId, request.UserId, request.Items),
-            ct,
-            purchase => StatusCode(StatusCodes.Status201Created, purchase));
 
     [HttpGet("{id:int}")]
     [ProducesResponseType<PurchaseResponse>(StatusCodes.Status200OK)]
@@ -42,7 +31,8 @@ public sealed class PurchaseController : ApiControllerBase
                 SupplierId = request.SupplierId,
                 ProductId = request.ProductId,
                 From = request.From,
-                To = request.To
+                To = request.To,
+                WithoutReceipt = request.WithoutReceipt
             },
             ct);
 }

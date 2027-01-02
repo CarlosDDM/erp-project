@@ -3,7 +3,9 @@ using Amazon.S3;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Erp.Application.Commands.Receipts;
 using Erp.Application.Interfaces;
+using Erp.Application.Queries.Receipts;
 using Erp.Application.Services;
 using Erp.Domain.Interfaces;
 using Erp.Infra.Data.Context;
@@ -66,7 +68,10 @@ public static class DependencyInjection
         services.AddScoped<ISystemOptionsRepository, SystemOptionsRepository>();
         services.AddScoped<ISalesChannelRepository, SalesChannelRepository>();
         services.AddScoped<IInboundOrderRepository, InboundOrderRepository>();
+        services.AddScoped<IGoodsReceiptRepository, GoodsReceiptRepository>();
         services.AddScoped<IStockLedger, StockLedger>();
+        services.AddScoped<ReceiptReader>();
+        services.AddScoped<ReceiptActions>();
         services.AddScoped<IStorageService, S3StorageService>();
 
 

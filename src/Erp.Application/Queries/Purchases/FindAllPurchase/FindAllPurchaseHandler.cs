@@ -26,7 +26,8 @@ public sealed class FindAllPurchaseHandler
         // O Npgsql só aceita DateTime em UTC para timestamptz.
         var result = await _repository.ListAllAsync(
             query.Page, query.PageSize, query.CompanyId, query.SupplierId, query.ProductId,
-            query.From?.UtcDateTime, query.To?.UtcDateTime, ct);
+            query.From?.UtcDateTime, query.To?.UtcDateTime, ct,
+            query.WithoutReceipt);
 
         var items = result.Items.Select(PurchaseResponse.From).ToList();
 

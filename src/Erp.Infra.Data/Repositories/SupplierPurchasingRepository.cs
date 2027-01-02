@@ -27,18 +27,13 @@ public sealed class SupplierPurchasingRepository : ISupplierPurchasingRepository
             .FirstOrDefaultAsync(ct);
     }
 
-    public async Task<List<PurchaseDetail>> ListDetailsByIdsAsync(IReadOnlyCollection<int> ids, CancellationToken ct = default)
-    {
-        var found = await Details(_context.SuppliersPurchasing.AsNoTracking().Where(p => ids.Contains(p.Id)))
-            .ToListAsync(ct);
-
-        return found.OrderBy(p => p.Id).ToList();
-    }
-
     public async Task<PagedResult<PurchaseDetail>> ListAllAsync(int pageNumber, int pageSize, int? companyId = null, int? supplierId = null,
-        int? productId = null, DateTime? from = null, DateTime? to = null, CancellationToken ct = default)
+        int? productId = null, DateTime? from = null, DateTime? to = null, CancellationToken ct = default, bool withoutReceipt = false)
     {
         var purchases = _context.SuppliersPurchasing.AsNoTracking();
+
+        if (withoutReceipt)
+            purchases = purchases.Where(p => p.ReceiptId == null);
 
         if (companyId is not null)
             purchases = purchases.Where(p => p.CompanyId == companyId);
@@ -68,5 +63,5 @@ public sealed class SupplierPurchasingRepository : ISupplierPurchasingRepository
         orderby purchase.CreatedAt descending, purchase.Id descending
         select new PurchaseDetail(purchase.Id, company.Id, company.Name, supplier.Id, supplier.Name, product.Id, product.Name,
             user.Id, user.Name, purchase.Quantity, purchase.UnitPrice, purchase.CreatedAt,
-            purchase.Discount, purchase.Freight, purchase.AddedTaxes, purchase.RecoverableTaxes);
+            purchase.Discount, purchase.Freight, purchase.AddedTaxes, purchase.RecoverableTaxes, purchase.Amount);
 }

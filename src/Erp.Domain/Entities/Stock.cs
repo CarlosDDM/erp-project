@@ -74,6 +74,39 @@ public sealed class Stock
         return Result.Ok();
     }
 
+    /// <summary>
+    /// Tira da média uma entrada estornada. Sem outra entrada depois dela, a média volta exatamente a ser a de
+    /// antes, mesmo que já tenha havido venda. Com outra entrada depois, sai o valor que a estornada tinha somado:
+    /// (saldo × média − unidades × custo dela) ÷ (saldo − unidades). Quando a conta não dá um custo positivo, a
+    /// média fica como está.
+    /// </summary>
+    /// <param name="quantityBefore">O saldo antes da saída do estorno.</param>
+    /// <param name="reversal">O que a entrada tinha feito.</param>
+    public void ReverseCost(decimal quantityBefore, CostReversal reversal)
+    {
+        if (!reversal.LaterEntries && reversal.Previous is { } previous)
+        {
+            this.RealCost = previous.Real;
+            this.NetCost = previous.Net;
+            return;
+        }
+
+        var remaining = quantityBefore - reversal.CostedQuantity;
+
+        decimal? Without(decimal? average, decimal entry)
+        {
+            if (average is not decimal current || remaining <= 0)
+                return average;
+
+            var cost = decimal.Round((quantityBefore * current - reversal.CostedQuantity * entry) / remaining,
+                StockCost.Decimals, MidpointRounding.AwayFromZero);
+            return cost > 0 ? cost : average;
+        }
+
+        this.RealCost = Without(this.RealCost, reversal.Cost.Real);
+        this.NetCost = Without(this.NetCost, reversal.Cost.Net);
+    }
+
     private void RegisterEntry(decimal quantity, StockCost? cost, DateTime acquiredAt)
     {
         var share = quantity / (this.Quantity + quantity);
