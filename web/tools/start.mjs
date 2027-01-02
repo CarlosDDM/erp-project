@@ -1,5 +1,6 @@
-// npm start: a tela do Gerencial em http://localhost:4200 e a do PDV em http://localhost:4201.
-// Portas diferentes: WEB_PORT, PDV_WEB_PORT, GERENCIAL_API_PORT e PDV_API_PORT.
+// npm start: a tela do Gerencial em http://localhost:4200, a do PDV em :4201 e a da Conferência em :4202.
+// Portas diferentes: WEB_PORT, PDV_WEB_PORT, CONFERENCIA_WEB_PORT, GERENCIAL_API_PORT, PDV_API_PORT e
+// CONFERENCIA_API_PORT.
 import { spawn } from 'node:child_process';
 
 const serve = (args, port) =>
@@ -17,9 +18,13 @@ const servers = [
     ['--configuration', 'pdv', '--proxy-config', 'tools/proxy.pdv.mjs'],
     process.env.PDV_WEB_PORT ?? '4201',
   ),
+  serve(
+    ['--configuration', 'conferencia', '--proxy-config', 'tools/proxy.conferencia.mjs'],
+    process.env.CONFERENCIA_WEB_PORT ?? '4202',
+  ),
 ];
 
-// Se um cair, derruba o outro: meio ambiente no ar só confunde.
+// Se um cair, derruba os outros: meio ambiente no ar só confunde.
 for (const server of servers)
   server.on('exit', (code) => {
     for (const other of servers) other.kill();

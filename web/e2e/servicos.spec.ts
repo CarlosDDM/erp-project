@@ -1,5 +1,5 @@
 import type { APIResponse } from '@playwright/test';
-import { PDV, enter, expect, test } from './base';
+import { CONFERENCIA, PDV, enter, expect, test } from './base';
 
 test('cada serviço só responde às suas rotas', async ({ request }) => {
   const onlyManagement = [
@@ -11,6 +11,8 @@ test('cada serviço só responde às suas rotas', async ({ request }) => {
     'report/inventory/csv',
     'stock',
     'purchase',
+    'receipt',
+    'counting',
     'supplier',
     'stocktransfer',
     'cashsession',
@@ -40,6 +42,32 @@ test('cada serviço só responde às suas rotas', async ({ request }) => {
   for (const path of onlyRegister)
     expect((await request.post(`/api/${path}`, { data: {} })).status(), path).toBe(404);
   expect((await request.get('/api/entry')).status()).toBe(404);
+  expect((await request.post('/api/counting/1/reads', { data: {} })).status()).toBe(404);
+  expect((await request.post('/api/purchase', { data: {} })).ok()).toBe(false);
+
+  // A Conferência não vende, não cadastra, não mexe em nota nem mostra preço.
+  for (const path of [
+    ...onlyManagement.filter((p) => p !== 'counting'),
+    'product',
+    'product/barcode/1',
+    'order',
+    'devolution',
+    'category',
+    'sellingprice',
+    'purchase/1',
+    'receipt/1',
+  ])
+    expect((await request.get(`${CONFERENCIA}/api/${path}`)).status(), path).toBe(404);
+  for (const path of [
+    ...onlyRegister,
+    'devolution',
+    'order/1/cancel',
+    'stock/adjustments',
+    'receipt',
+  ])
+    expect((await request.post(`${CONFERENCIA}/api/${path}`, { data: {} })).status(), path).toBe(
+      404,
+    );
 });
 
 test('o PDV não recebe custo, markup nem dados de cadastro', async ({ request, erp }) => {

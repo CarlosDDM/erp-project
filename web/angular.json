@@ -53,6 +53,10 @@
             "pdv": {
               "browser": "src/main.pdv.ts",
               "outputPath": "dist/pdv"
+            },
+            "conferencia": {
+              "browser": "src/main.conferencia.ts",
+              "outputPath": "dist/conferencia"
             }
           },
           "defaultConfiguration": "production"
@@ -68,6 +72,10 @@
             },
             "pdv": {
               "buildTarget": "web:build:development,pdv",
+              "prebundle": false
+            },
+            "conferencia": {
+              "buildTarget": "web:build:development,conferencia",
               "prebundle": false
             }
           },

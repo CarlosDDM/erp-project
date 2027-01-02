@@ -1,4 +1,4 @@
-// Mantém os módulos e as duas aplicações separados. Roda antes dos testes: npm test
+// Mantém os módulos e as três aplicações separados. Roda antes dos testes: npm test
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, posix, relative, sep } from 'node:path';
 
@@ -45,10 +45,17 @@ for (const entry of readdirSync(root, { recursive: true, withFileTypes: true }))
 
 // Nenhuma aplicação leva o código da outra: percorre tudo o que cada entrada importa, até o sob demanda.
 const apps = {
-  '../main.ts': { name: 'Gerencial', forbidden: /^(modules\/pdv\/|pdv\.routes)/ },
+  '../main.ts': {
+    name: 'Gerencial',
+    forbidden: /^(modules\/(pdv|conferencia)\/|(pdv|conferencia)\.routes)/,
+  },
   '../main.pdv.ts': {
     name: 'PDV',
-    forbidden: /^(modules\/(?!pdv\/)|shell\/|app\.routes)/,
+    forbidden: /^(modules\/(?!pdv\/)|shell\/|(app|conferencia)\.routes)/,
+  },
+  '../main.conferencia.ts': {
+    name: 'Conferência',
+    forbidden: /^(modules\/(?!conferencia\/)|shell\/|(app|pdv)\.routes)/,
   },
 };
 for (const [entry, { name, forbidden }] of Object.entries(apps)) {

@@ -603,9 +603,7 @@
         "createdAt": "2026-04-03T15:00:00Z",
         "paidAt": "2026-04-03T15:01:00Z",
         "canceledAt": "2026-04-03T16:00:00Z",
-        "paymentMethods": [
-          "DebitCard"
-        ],
+        "paymentMethods": ["DebitCard"],
         "hasDevolution": false,
         "channelName": null
       },
@@ -620,9 +618,7 @@
         "createdAt": "2026-04-02T15:00:00Z",
         "paidAt": "2026-04-02T15:01:00Z",
         "canceledAt": null,
-        "paymentMethods": [
-          "Pix"
-        ],
+        "paymentMethods": ["Pix"],
         "hasDevolution": true,
         "channelName": null
       },
@@ -637,9 +633,7 @@
         "createdAt": "2026-03-10T13:00:00Z",
         "paidAt": "2026-03-10T13:05:00Z",
         "canceledAt": null,
-        "paymentMethods": [
-          "Cash"
-        ],
+        "paymentMethods": ["Cash"],
         "hasDevolution": false,
         "channelName": null
       }
@@ -868,5 +862,55 @@
       }
     ],
     "channelName": null
+  },
+  "purchase": {
+    "items": [
+      {
+        "id": 2,
+        "companyId": 1,
+        "companyName": "Loja Antiga",
+        "supplierId": 1,
+        "supplierName": "Distribuidora Antiga",
+        "productId": 2,
+        "productName": "Queijo",
+        "userId": 1,
+        "userName": "Operadora",
+        "quantity": 2.375,
+        "unitPrice": 28.9,
+        "total": 68.64,
+        "createdAt": "2026-02-11T14:00:00Z",
+        "discount": 0,
+        "freight": 0,
+        "addedTaxes": 0,
+        "recoverableTaxes": 0,
+        "realTotal": 68.64,
+        "netTotal": 68.64
+      },
+      {
+        "id": 1,
+        "companyId": 1,
+        "companyName": "Loja Antiga",
+        "supplierId": 1,
+        "supplierName": "Distribuidora Antiga",
+        "productId": 1,
+        "productName": "Refrigerante",
+        "userId": 1,
+        "userName": "Operadora",
+        "quantity": 24,
+        "unitPrice": 4.95,
+        "total": 118.8,
+        "createdAt": "2026-02-10T14:00:00Z",
+        "discount": 3.8,
+        "freight": 10,
+        "addedTaxes": 5.4,
+        "recoverableTaxes": 12.01,
+        "realTotal": 130.4,
+        "netTotal": 118.39
+      }
+    ],
+    "page": 1,
+    "pageSize": 30,
+    "totalCount": 2,
+    "totalPages": 1
   }
 }

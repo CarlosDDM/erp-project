@@ -1,18 +1,22 @@
 import type { APIRequestContext } from '@playwright/test';
 import type { Client } from 'pg';
-import { PDV, enter, expect, test, toast } from './base';
+import { CONFERENCIA, PDV, enter, expect, test, toast } from './base';
 import { Outside, channel, database, order, sign, wooOrder } from './canais';
 
 // Estes testes param um serviço de verdade, então rodam um de cada vez.
 // O serviço religado compila as consultas de novo na primeira chamada.
 test.describe.configure({ mode: 'serial', timeout: 90_000 });
 
-const service = (request: APIRequestContext, name: 'pdv' | 'gerencial', action: string) =>
-  request.post(`/__teste/${name}/${action}`);
+const service = (
+  request: APIRequestContext,
+  name: 'pdv' | 'gerencial' | 'conferencia',
+  action: string,
+) => request.post(`/__teste/${name}/${action}`);
 
 test.afterEach(async ({ request }) => {
   await service(request, 'pdv', 'iniciar');
   await service(request, 'gerencial', 'iniciar');
+  await service(request, 'conferencia', 'iniciar');
 });
 
 test('com o Gerencial parado o PDV abre, entra e conclui uma venda', async ({
@@ -73,6 +77,66 @@ test('com o PDV parado o Gerencial funciona, e o PDV volta sozinho', async ({
   await service(request, 'pdv', 'iniciar');
   await page.goto(`${PDV}/`);
   await expect(page.getByRole('heading', { name: 'Caixa livre' })).toBeVisible();
+});
+
+test('com o Gerencial parado a Conferência entra, conta e finaliza', async ({
+  page,
+  erp,
+  request,
+}) => {
+  const store = await erp.store();
+  const item = await erp.product(store, 'Contado', { price: 5 });
+  const supplier = await erp.supplier(`Sozinha ${store.code}`);
+  const receipt = await erp.receipt(store, supplier.id, [
+    { productId: item.id, quantity: 2, unitPrice: 1 },
+  ]);
+  await erp.act(store, receipt, 'send');
+  await service(request, 'gerencial', 'parar');
+  expect((await request.get('/inicio')).status()).toBe(503);
+
+  await page.goto(`${CONFERENCIA}/`);
+  await page.getByLabel('Loja').selectOption({ label: store.companyName });
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.getByRole('link', { name: new RegExp(`Sozinha ${store.code}`) }).click();
+  const field = page.getByLabel('Código ou nome do produto');
+  await field.fill(item.barcode);
+  await field.press('Enter');
+  await expect(page.getByTestId('contado')).toHaveText('1');
+  await page.getByRole('button', { name: 'Somar um' }).click();
+  await expect(page.getByTestId('contado')).toHaveText('2');
+  await page.getByRole('button', { name: 'Finalizar contagem' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Finalizar contagem' }).click();
+  await toast(page, 'Contagem finalizada.');
+
+  await service(request, 'gerencial', 'iniciar');
+  expect((await erp.send<{ status: string }>('get', `receipt/${receipt.id}`)).status).toBe(
+    'Counted',
+  );
+});
+
+test('com a Conferência parada o Gerencial dá entrada e o PDV segue', async ({
+  page,
+  erp,
+  request,
+}) => {
+  const store = await erp.store();
+  const item = await erp.product(store, 'Direto', { price: 5 });
+  const supplier = await erp.supplier(`Direta ${store.code}`);
+  await erp.withoutCount(store);
+  await service(request, 'conferencia', 'parar');
+  expect((await request.get(`${CONFERENCIA}/`)).status()).toBe(503);
+
+  const receipt = await erp.receipt(store, supplier.id, [
+    { productId: item.id, quantity: 3, unitPrice: 2 },
+  ]);
+  await erp.act(store, receipt, 'complete');
+  await enter(page, store, `${PDV}/`);
+  await expect(page.getByRole('heading', { name: 'Caixa livre' })).toBeVisible();
+  expect(await erp.stock(store, item)).toBe(3);
+
+  await service(request, 'conferencia', 'iniciar');
+  await page.goto(`${CONFERENCIA}/`);
+  await expect(page.getByRole('heading', { name: 'Notas para conferir' })).toBeVisible();
 });
 
 /** Quantas transações do banco estão esperando uma trava: prova que o processamento parou no meio da gravação. */

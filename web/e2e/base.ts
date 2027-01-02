@@ -1,4 +1,5 @@
 import { APIRequestContext, Page, expect, test as base } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 
 export interface Store {
@@ -9,6 +10,12 @@ export interface Store {
   roleId: number;
   code: string;
 }
+export interface Receipt {
+  id: number;
+  version: number;
+  status: string;
+  total: number;
+}
 export interface Item {
   id: number;
   name: string;
@@ -17,6 +24,8 @@ export interface Item {
 
 /** O PDV é outro site. O Gerencial é o endereço padrão (baseURL) dos testes. */
 export const PDV = 'http://127.0.0.1:5199';
+/** A Conferência é o terceiro site. */
+export const CONFERENCIA = 'http://127.0.0.1:5200';
 
 let sequence = 0;
 /** Cada teste cria a própria loja e os próprios produtos, para rodarem juntos sem se atrapalhar. */
@@ -49,7 +58,9 @@ export class Erp {
     // Vender e abrir o caixa são do PDV; o resto os testes pedem ao Gerencial.
     const sale =
       method !== 'get' && /^(order$|order\/\d+\/(items|checkout)|cashsession\/)/.test(path);
-    const response = await this.request[method](`${sale ? PDV : ''}/api/${path}`, {
+    // A contagem é do serviço de Conferência.
+    const site = sale ? PDV : path.startsWith('counting') ? CONFERENCIA : '';
+    const response = await this.request[method](`${site}/api/${path}`, {
       data,
     });
     expect(
@@ -95,6 +106,64 @@ export class Erp {
       });
     return { id, ...item };
   }
+
+  supplier(name: string): Promise<{ id: number }> {
+    return this.send('post', 'supplier', {
+      name,
+      cnpj: cnpj(),
+      phone: '11999998888',
+      email: 'contato@exemplo.com',
+    });
+  }
+
+  /** Lança uma nota em rascunho. */
+  receipt(
+    store: Store,
+    supplierId: number,
+    items: { productId: number; quantity: number; unitPrice: number; packagingId?: number }[],
+    note: { number?: string; freight?: number; discount?: number } = {},
+  ): Promise<Receipt> {
+    return this.send('post', 'receipt', {
+      clientId: randomUUID(),
+      companyId: store.companyId,
+      supplierId,
+      userId: store.userId,
+      number: note.number ?? null,
+      series: '1',
+      freight: note.freight ?? 0,
+      discount: note.discount ?? 0,
+      addedTaxes: 0,
+      recoverableTaxes: 0,
+      items,
+    });
+  }
+
+  /** As ações da nota: mandar conferir, concluir e as outras. */
+  act(store: Store, receipt: Receipt, action: string, extra: object = {}): Promise<Receipt> {
+    return this.send('post', `receipt/${receipt.id}/${action}`, {
+      userId: store.userId,
+      version: receipt.version,
+      ...extra,
+    });
+  }
+
+  /** Uma leitura na Conferência, com identificação própria. */
+  read(store: Store, receiptId: number, body: object, round = 1): Promise<unknown> {
+    return this.send('post', `counting/${receiptId}/reads`, {
+      id: randomUUID(),
+      round,
+      userId: store.userId,
+      ...body,
+    });
+  }
+
+  async finish(store: Store, receiptId: number, round = 1): Promise<void> {
+    await this.send('post', `counting/${receiptId}/finish`, { round, userId: store.userId });
+  }
+
+  /** A loja passa a concluir sem conferência; só vale para ela. */
+  withoutCount = (store: Store) =>
+    this.send('put', `options/${store.companyId}`, { checkGoods: false });
 
   async stock(store: { companyId: number }, item: Item): Promise<number> {
     const page = await this.send<{ items: { quantity: number }[] }>(

@@ -16,7 +16,7 @@ test('vendas anteriores à migration mantêm os números nos relatórios e nos d
   baseURL,
 }) => {
   const url = new URL(baseURL!);
-  url.port = String(Number(url.port) + 5);
+  url.port = String(Number(url.port) + 14);
   expect((await request.get('/__teste/antigo/iniciar', { timeout: 60_000 })).status()).toBe(204);
 
   try {

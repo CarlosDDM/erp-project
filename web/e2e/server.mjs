@@ -1,6 +1,6 @@
-// Sobe um PostgreSQL vazio em uma pasta temporária, aplica as migrations e inicia os dois serviços com as
-// telas, cada um no seu endereço, como os dois sites no IIS. O Gerencial fica na porta pedida e o PDV na
-// seguinte.
+// Sobe um PostgreSQL vazio em uma pasta temporária, aplica as migrations e inicia os três serviços com as
+// telas, cada um no seu endereço, como os três sites no IIS. O Gerencial fica na porta pedida, o PDV na
+// seguinte e a Conferência na outra.
 import EmbeddedPostgres from 'embedded-postgres';
 import pg from 'pg';
 import { execFileSync, spawn } from 'node:child_process';
@@ -14,11 +14,12 @@ const port = Number(process.argv[2]);
 const dbPort = 54400 + (process.pid % 500);
 const root = resolve(import.meta.dirname, '../..');
 const services = {
-  gerencial: { port: port + 2, project: 'Erp.Api', warmUp: 'Company' },
-  pdv: { port: port + 3, project: 'Erp.Pdv.Api', warmUp: 'Entry' },
+  gerencial: { port: port + 10, project: 'Erp.Api', warmUp: 'Company' },
+  pdv: { port: port + 11, project: 'Erp.Pdv.Api', warmUp: 'Entry' },
+  conferencia: { port: port + 12, project: 'Erp.Conferencia.Api', warmUp: 'Entry' },
   // Uma segunda cópia do Gerencial, como na troca de processo do IIS. Só sobe quando um teste pede.
   gerencial2: {
-    port: port + 4,
+    port: port + 13,
     project: 'Erp.Api',
     screens: 'gerencial',
     warmUp: 'Company',
@@ -26,7 +27,7 @@ const services = {
   },
   // Sobre o banco semeado na versão anterior e migrado, para a prova da migration (migracao.spec.ts).
   antigo: {
-    port: port + 5,
+    port: port + 14,
     project: 'Erp.Api',
     screens: 'gerencial',
     database: 'antigo',
@@ -39,7 +40,7 @@ const temp = mkdtempSync(join(tmpdir(), 'erp-e2e-'));
 const run = (...args) =>
   execFileSync('dotnet', args, { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
 
-for (const name of ['gerencial', 'pdv'])
+for (const name of ['gerencial', 'pdv', 'conferencia'])
   if (!existsSync(join(screens(name), 'index.html')))
     throw new Error('Gere as telas antes: npm run build');
 
@@ -104,7 +105,7 @@ await apply('antigo', upgrade);
 
 let stopping = false;
 /** Fim da saída de cada serviço e os pedidos sem resposta: a evidência quando um teste falha. */
-const output = { gerencial: '', pdv: '', gerencial2: '', antigo: '' };
+const output = { gerencial: '', pdv: '', conferencia: '', gerencial2: '', antigo: '' };
 const waiting = new Map();
 const keep = (name) => (chunk) => (output[name] = (output[name] + chunk).slice(-200_000));
 const report = () =>
@@ -172,7 +173,7 @@ async function halt(name) {
 }
 
 // Faz o papel do IIS: um endereço para cada site, e um site parado responde 503. As rotas /__teste existem
-// nos dois, para os testes pararem um serviço e lerem a saída dele.
+// em todos, para os testes pararem um serviço e lerem a saída dele.
 const site = (name) =>
   createServer(async (req, res) => {
     if (req.url === '/__teste/log')
@@ -182,7 +183,8 @@ const site = (name) =>
       return res
         .writeHead(200, { 'content-type': 'application/json' })
         .end(JSON.stringify(connection));
-    const control = /^\/__teste\/(gerencial2|gerencial|pdv|antigo)\/(parar|iniciar)$/.exec(req.url);
+    const control =
+      /^\/__teste\/(gerencial2|gerencial|pdv|conferencia|antigo)\/(parar|iniciar)$/.exec(req.url);
     if (control) {
       await (control[2] === 'parar' ? halt : start)(control[1]);
       return res.writeHead(204).end();
@@ -214,7 +216,7 @@ const site = (name) =>
     );
     req.pipe(upstream);
   });
-const sites = [site('gerencial'), site('pdv')];
+const sites = [site('gerencial'), site('pdv'), site('conferencia')];
 
 const stop = async () => {
   if (stopping) return;

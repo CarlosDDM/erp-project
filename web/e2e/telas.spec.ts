@@ -9,8 +9,8 @@ const paths = [
   '/catalogo/produtos/novo',
   '/catalogo/categorias',
   '/estoque',
-  '/estoque/compras',
-  '/estoque/compras/nova',
+  '/estoque/entradas',
+  '/estoque/entradas/nova',
   '/estoque/transferencias',
   '/estoque/fornecedores',
   '/gestao',
@@ -63,9 +63,9 @@ test('o menu do celular abre e leva à tela escolhida', async ({ page, erp }) =>
   await page.setViewportSize({ width: 390, height: 844 });
   await enter(page, await erp.store(), '/estoque');
   await page.getByRole('button', { name: 'Menu' }).click();
-  await page.getByRole('link', { name: 'Compras' }).click();
-  await expect(page.getByRole('heading', { name: 'Compras' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Compras' })).toBeHidden();
+  await page.getByRole('link', { name: 'Entradas' }).click();
+  await expect(page.getByRole('heading', { name: 'Entradas' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Entradas' })).toBeHidden();
 });
 
 test('gravar enquanto a lista ainda carrega não deixa a tela desatualizada', async ({

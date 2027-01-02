@@ -40,5 +40,13 @@ INSERT INTO "DevolutionItems" ("Id", "DevolutionId", "OrderItemId", "Quantity", 
   (1, 1, 4, 3, true, 25.00, 'Approved', '2026-04-05T12:00:00Z'),
   (2, 1, 4, 2, false, 16.67, 'Approved', '2026-04-05T12:00:00Z');
 
+-- Compras da versão anterior à entrada com nota: continuam na lista com os mesmos valores.
+INSERT INTO "Suppliers" ("Id", "Name", "Cnpj", "Phone", "Email", "CreatedAt", "IsDisabled") OVERRIDING SYSTEM VALUE VALUES
+  (1, 'Distribuidora Antiga', '11222333000181', '11999998888', 'contato@exemplo.com', '2026-01-01T12:00:00Z', false);
+INSERT INTO "SuppliersPurchasing" ("Id", "CompanyId", "SupplierId", "ProductId", "UserId", "Quantity", "UnitPrice",
+  "Discount", "Freight", "AddedTaxes", "RecoverableTaxes", "CreatedAt") OVERRIDING SYSTEM VALUE VALUES
+  (1, 1, 1, 1, 1, 24, 4.95, 3.80, 10.00, 5.40, 12.01, '2026-02-10T14:00:00Z'),
+  (2, 1, 1, 2, 1, 2.375, 28.90, 0, 0, 0, 0, '2026-02-11T14:00:00Z');
+
 -- Os próximos cadastros continuam depois dos Ids fixos.
 SELECT setval(pg_get_serial_sequence('"Products"', 'Id'), 100);

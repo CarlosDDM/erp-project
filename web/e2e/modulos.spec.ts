@@ -44,26 +44,28 @@ test('categorias, produto, compra e preço recomendado', async ({ page, erp }) =
   await expect(page).toHaveURL(/produtos\/\d+$/);
   await expect(page.getByText('R$ 7,00')).toBeVisible();
 
-  await page.goto('/estoque/compras');
-  await page.getByRole('link', { name: 'Registrar compra' }).click();
-  // A lista também tem um campo Fornecedor: espera o formulário abrir.
-  await expect(page.getByRole('heading', { name: 'Registrar compra' })).toBeVisible();
+  await erp.withoutCount(store);
+  await page.goto('/estoque/entradas');
+  await page.getByRole('link', { name: 'Nova entrada' }).click();
+  await expect(page.getByRole('heading', { name: 'Nova entrada' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Fornecedor' }).fill(`Distribuidora ${c}`);
   await page.getByRole('option', { name: `Distribuidora ${c}` }).click();
-  await page.getByRole('combobox', { name: 'Produto da compra' }).fill(`Guaraná ${c}`);
+  await page.getByRole('combobox', { name: 'Produto da nota' }).fill(`Guaraná ${c}`);
   await page.getByRole('option', { name: `Guaraná ${c}` }).click();
   await page.getByTestId('qtd-0').fill('100');
-  await page.getByTestId('unitPrice-0').fill('500');
-  await page.getByTestId('discount-0').fill('2000');
-  await page.getByTestId('freight-0').fill('4000');
-  await page.getByTestId('addedTaxes-0').fill('3000');
-  await page.getByTestId('recoverableTaxes-0').fill('6000');
-  await expect(page.getByText('Custo líquido R$ 490,00')).toBeVisible();
-  await page.getByRole('button', { name: 'Registrar compra de R$ 550,00' }).click();
-  await toast(page, 'Compra registrada.');
-  await expect(
-    page.getByRole('row', { name: new RegExp(`Guaraná ${c}.*R\\$ 550,00.*R\\$ 490,00`) }),
-  ).toBeVisible();
+  await page.getByTestId('preco-0').fill('5');
+  await page.getByTestId('desconto').fill('2000');
+  await page.getByTestId('frete').fill('4000');
+  await page.getByTestId('impostos').fill('3000');
+  await page.getByTestId('recuperaveis').fill('6000');
+  await page.getByRole('button', { name: 'Concluir entrada' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Concluir entrada' }).click();
+  await toast(page, 'Entrada concluída.');
+  const bought = await erp.send<{ items: { realTotal: number; netTotal: number }[] }>(
+    'get',
+    `purchase?companyId=${store.companyId}`,
+  );
+  expect(bought.items.map((i) => [i.realTotal, i.netTotal])).toEqual([[550, 490]]);
 
   // O markup é definido na Gestão: a categoria herda do departamento até ter o seu.
   await page.goto('/gestao/markup');

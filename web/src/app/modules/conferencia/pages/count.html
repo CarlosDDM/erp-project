@@ -1,0 +1,222 @@
+<header>
+  <a routerLink="/" aria-label="Voltar às notas"><ui-icon name="back" /></a>
+  @if (note.data(); as n) {
+    <div>
+      <h1>{{ n.supplierName }}</h1>
+      <span class="soft">{{ n.number ? 'Nota ' + n.number : 'Sem número' }}</span>
+    </div>
+  }
+</header>
+
+<main>
+  <ui-load [of]="note">
+    @if (closed(); as message) {
+      <div class="closed" role="alert">
+        <p>{{ message }}</p>
+        <a uiButton routerLink="/">Voltar às notas</a>
+      </div>
+    } @else if (note.data()) {
+      <div class="scan">
+        <ui-icon name="barcode" />
+        <input
+          #field
+          type="text"
+          inputmode="none"
+          autocomplete="off"
+          enterkeyhint="done"
+          aria-label="Código ou nome do produto"
+          placeholder="Passe o código ou digite"
+          data-autofocus
+          (keydown.enter)="enter($event)"
+          (blur)="refocus()"
+        />
+        <button type="button" [attr.aria-pressed]="keyboard()" (click)="toggleKeyboard()">
+          Teclado
+        </button>
+      </div>
+
+      @if (results(); as list) {
+        <div class="results">
+          @for (p of list; track p.id) {
+            <button type="button" (click)="pick(p)">
+              {{ p.name }}
+              @if (p.brand) {
+                <small class="soft">{{ p.brand }}</small>
+              }
+            </button>
+          } @empty {
+            <p class="soft">Nenhum produto com “{{ searched() }}”.</p>
+            <button type="button" (click)="unidentified(searched())">
+              Anotar como item não identificado
+            </button>
+          }
+          <button type="button" class="link" (click)="results.set(null); focus()">Fechar</button>
+        </div>
+      }
+
+      @if (pending().length) {
+        <div class="warn" [class.bad]="queue.offline()" role="status">
+          @if (queue.offline()) {
+            Sem conexão: {{ pending().length }} leitura(s) guardadas neste aparelho. Vão sozinhas
+            quando o servidor responder.
+            <button type="button" class="link" (click)="queue.retryNow()">Tentar agora</button>
+          } @else {
+            Enviando {{ pending().length }} leitura(s)…
+          }
+        </div>
+      }
+
+      @if (rejected().length) {
+        <div class="rejected" role="alert">
+          <strong>Não entraram na contagem:</strong>
+          @for (r of rejected(); track r.id) {
+            <p>{{ r.label }}: {{ r.reason }}</p>
+          }
+          <button uiButton kind="secondary" type="button" (click)="dismiss()">Entendi</button>
+        </div>
+      }
+
+      @if (current(); as item) {
+        <section
+          class="card"
+          [class.unknown]="item.productId === null"
+          aria-live="polite"
+          [attr.aria-label]="item.name"
+        >
+          <h2>{{ item.productId === null ? 'Código desconhecido' : item.name }}</h2>
+          @if (item.productId === null) {
+            <p class="bad">{{ item.code }}: anotado como item não identificado.</p>
+          } @else {
+            <p class="soft">{{ readText(item) }}</p>
+          }
+          <div class="count">
+            <button
+              type="button"
+              aria-label="Tirar um"
+              [disabled]="item.counted <= item.damaged || item.counted <= 0"
+              (click)="step(item, -1)"
+            >
+              −
+            </button>
+            <button type="button" class="amount" (click)="ask({ kind: 'total', item })">
+              <b data-testid="contado">{{ item.counted | qty }}</b>
+              <span class="soft">{{ unitOf(item) }}</span>
+            </button>
+            <button type="button" aria-label="Somar um" (click)="step(item, 1)">+</button>
+          </div>
+          <div class="actions">
+            <button type="button" class="bad" (click)="ask({ kind: 'damaged', item })">
+              Avariado
+              @if (item.damaged) {
+                ({{ item.damaged | qty }})
+              }
+            </button>
+            <button type="button" (click)="ask({ kind: 'note', item })">Observação</button>
+          </div>
+          @if (item.note) {
+            <p class="remark">{{ item.note }}</p>
+          }
+        </section>
+      } @else {
+        <p class="soft empty">Passe o primeiro produto.</p>
+      }
+
+      @if (items().length) {
+        <div class="listhead">
+          <span>Já contados</span>
+          <span>{{ items().length }} {{ items().length === 1 ? 'produto' : 'produtos' }}</span>
+        </div>
+        <ul>
+          @for (i of items(); track keyOf(i)) {
+            <li>
+              <button type="button" (click)="select(i)">
+                <span>
+                  {{ i.productId === null ? 'Não identificado ' + i.code : i.name }}
+                  @if (i.damaged) {
+                    <small class="bad"
+                      >{{ i.damaged | qty }} {{ i.damaged === 1 ? 'avariado' : 'avariados' }}</small
+                    >
+                  }
+                  @if (i.note) {
+                    <small class="soft">{{ i.note }}</small>
+                  }
+                </span>
+                <b>{{ i.counted | qty }}</b>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </ui-load>
+</main>
+
+@if (note.data() && !closed()) {
+  <footer>
+    <button
+      uiButton
+      type="button"
+      [busy]="finishing()"
+      [disabled]="pending().length > 0"
+      (click)="finish()"
+    >
+      Finalizar contagem
+    </button>
+  </footer>
+}
+
+@if (asking(); as a) {
+  <ui-dialog
+    [title]="
+      a.kind === 'product'
+        ? a.product.name
+        : a.kind === 'total'
+          ? 'Quantidade contada'
+          : a.kind === 'damaged'
+            ? 'Quantos estão avariados?'
+            : a.kind === 'weight'
+              ? 'Quanto pesou ou mediu?'
+              : 'Observação'
+    "
+    [width]="420"
+    (closed)="closeAsking()"
+  >
+    <form class="stack" (ngSubmit)="confirmAsking()">
+      @if (a.kind !== 'product') {
+        <p class="soft">{{ a.item.name }}</p>
+      }
+      @if (a.kind === 'note') {
+        <ui-field label="Observação">
+          <textarea
+            name="remark"
+            maxlength="300"
+            [ngModel]="remark()"
+            (ngModelChange)="remark.set($event)"
+          ></textarea>
+        </ui-field>
+      } @else {
+        @if (a.kind === 'product' && a.product.packagings.length) {
+          <ui-field label="Veio em"
+            ><select
+              name="packaging"
+              [ngModel]="packagingUnits()"
+              (ngModelChange)="packagingUnits.set($event)"
+            >
+              <option [ngValue]="1">Unidade</option>
+              @for (p of a.product.packagings; track p.id) {
+                <option [ngValue]="p.units">{{ p.name }} com {{ p.units }}</option>
+              }
+            </select></ui-field
+          >
+        }
+        <ui-field label="Quantidade"
+          ><ui-number testId="quantidade" [value]="value()" (valueChange)="value.set($event)"
+        /></ui-field>
+      }
+      <div class="row end">
+        <button uiButton kind="secondary" type="button" (click)="closeAsking()">Voltar</button>
+        <button uiButton [disabled]="a.kind !== 'note' && value() === null">Guardar</button>
+      </div>
+    </form>
+  </ui-dialog>
+}

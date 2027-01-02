@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "scripts": {
     "start": "node tools/start.mjs",
-    "build": "ng build --configuration production,gerencial && ng build --configuration production,pdv",
+    "build": "ng build --configuration production,gerencial && ng build --configuration production,pdv && ng build --configuration production,conferencia",
     "test": "node tools/check-modules.mjs && ng test --watch=false",
     "e2e": "npm run build && playwright test",
     "api": "node tools/update-api.mjs",

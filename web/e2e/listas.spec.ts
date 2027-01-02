@@ -56,7 +56,7 @@ test('acha pelo nome um fornecedor depois dos 100 primeiros', async ({ page, erp
     }),
   );
   const last = `zz ${store.code} 101`;
-  await enter(page, store, '/estoque/compras/nova');
+  await enter(page, store, '/estoque/entradas/nova');
 
   const supplier = page.getByRole('combobox', { name: 'Fornecedor' });
   await supplier.fill(`zz ${store.code}`);
@@ -66,16 +66,18 @@ test('acha pelo nome um fornecedor depois dos 100 primeiros', async ({ page, erp
   await supplier.fill(last);
   await page.getByRole('option', { name: last }).click();
   await expect(supplier).toHaveValue(last);
-  await page.getByRole('combobox', { name: 'Produto da compra' }).fill(item.barcode);
-  await page.getByRole('combobox', { name: 'Produto da compra' }).press('Enter');
-  await page.getByTestId('qtd-0').fill('1');
-  await page.getByTestId('unitPrice-0').fill('300');
-  await page.getByRole('button', { name: /^Registrar compra de/ }).click();
+  await page.getByRole('combobox', { name: 'Produto da nota' }).fill(item.barcode);
+  await page.getByRole('combobox', { name: 'Produto da nota' }).press('Enter');
+  await page.getByTestId('preco-0').fill('3');
+  await page.getByRole('button', { name: 'Salvar rascunho' }).click();
 
-  await expect(page).toHaveURL(/\/estoque\/compras$/);
+  await expect(page).toHaveURL(/\/estoque\/entradas\/\d+$/);
+  // A nota salva continua mostrando o fornecedor escolhido.
+  await expect(page.getByRole('combobox', { name: 'Fornecedor' })).toHaveValue(last);
+  await page.goto('/estoque/entradas');
   await page.getByRole('combobox', { name: 'Fornecedor' }).fill(last);
   await page.getByRole('option', { name: last }).click();
-  await expect(page.getByRole('row', { name: new RegExp(item.name) })).toBeVisible();
+  await expect(page.getByRole('row', { name: new RegExp(last) })).toBeVisible();
 });
 
 /** Bloqueia na loja 101 produtos, e por último o que o teste observa. */
