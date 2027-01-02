@@ -1,0 +1,21 @@
+{
+  "name": "@erp/comum",
+  "version": "1.0.0",
+  "private": true,
+  "exports": {
+    "./ui": "./src/ui/index.ts",
+    "./styles.css": "./src/styles.css",
+    "./tsconfig.base.json": "./tsconfig.base.json",
+    "./*": "./src/*.ts"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@fontsource/ibm-plex-sans": "^6.0.3",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  }
+}

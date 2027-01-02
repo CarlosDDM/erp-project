@@ -1,0 +1,11 @@
+{
+  "extends": "./node_modules/@erp/comum/tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "@erp/comum/ui": ["./node_modules/@erp/comum/src/ui/index.ts"],
+      "@erp/comum/*": ["./node_modules/@erp/comum/src/*"]
+    }
+  },
+  "files": [],
+  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.spec.json" }]
+}
