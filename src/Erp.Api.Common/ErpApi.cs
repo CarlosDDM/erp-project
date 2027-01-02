@@ -13,9 +13,20 @@ public static class ErpApi
 {
     /// <param name="builder">A aplicação sendo montada.</param>
     /// <param name="integrations">Só o Gerencial recebe pedidos de fora; o PDV não registra nada disso.</param>
-    public static void AddErpApi(this WebApplicationBuilder builder, bool integrations = false)
+    /// <param name="sharedControllers">A conferência não leva as rotas comuns, como devoluções.</param>
+    public static void AddErpApi(this WebApplicationBuilder builder, bool integrations = false,
+        bool sharedControllers = true)
     {
         builder.Services.AddControllers()
+            .ConfigureApplicationPartManager(parts =>
+            {
+                if (sharedControllers)
+                    return;
+
+                foreach (var part in parts.ApplicationParts
+                             .Where(p => p.Name == typeof(ErpApi).Assembly.GetName().Name).ToList())
+                    parts.ApplicationParts.Remove(part);
+            })
             .ConfigureApiBehaviorOptions(options =>
                 // Corpo ou parâmetro que nem chega a ser lido responde no mesmo formato dos demais erros.
                 // A mensagem do ASP.NET vem em inglês e cita nomes internos dos campos.

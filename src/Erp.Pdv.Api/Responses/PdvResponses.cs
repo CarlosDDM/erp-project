@@ -50,13 +50,6 @@ public sealed record PdvCategoryResponse(int Id, string Name, List<PdvCategoryRe
         => new(category.Id, category.Name, category.Children.Select(From).ToList());
 }
 
-public sealed record PdvStoreResponse(int Id, string Name);
-
-public sealed record PdvOperatorResponse(int Id, string Name, List<int> CompanyIds);
-
-/// <summary>Lojas e operadores ativos, para escolher quem está no caixa.</summary>
-public sealed record PdvEntryResponse(List<PdvStoreResponse> Stores, List<PdvOperatorResponse> Operators);
-
 public sealed record FindPdvProductRequest : PagedRequest
 {
     public int? CompanyId { get; init; }
