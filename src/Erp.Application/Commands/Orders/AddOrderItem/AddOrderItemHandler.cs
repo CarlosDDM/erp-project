@@ -1,7 +1,6 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
 using Erp.Application.DTOs.Responses;
-using Erp.Application.Queries.Pricing;
 using Erp.Domain.Common;
 using Erp.Domain.Interfaces;
 

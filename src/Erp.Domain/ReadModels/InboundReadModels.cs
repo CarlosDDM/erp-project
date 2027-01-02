@@ -1,4 +1,3 @@
-using Erp.Domain.Common;
 using Erp.Domain.Enums;
 
 namespace Erp.Domain.ReadModels;
