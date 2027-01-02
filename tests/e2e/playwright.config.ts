@@ -8,7 +8,10 @@ const port = 5198;
  * temporário.
  */
 export default defineConfig({
-  testDir: 'e2e',
+  // Os testes de um serviço só ficam no projeto dele; os que envolvem mais de um, nesta pasta.
+  testDir: '../..',
+  testMatch: ['tests/e2e/*.spec.ts', 'web/*/e2e/*.spec.ts'],
+  outputDir: 'test-results',
   fullyParallel: true,
   workers: 4,
   forbidOnly: !!process.env['CI'],
@@ -26,19 +29,19 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'primeiro-acesso', testMatch: 'primeiro-acesso.spec.ts' },
+    { name: 'primeiro-acesso', testMatch: '**/primeiro-acesso.spec.ts' },
     {
       name: 'telas',
-      testIgnore: ['primeiro-acesso.spec.ts', 'parada.spec.ts', 'opcoes.spec.ts'],
+      testIgnore: ['**/primeiro-acesso.spec.ts', '**/parada.spec.ts', '**/opcoes.spec.ts'],
       dependencies: ['primeiro-acesso'],
     },
     // Mexe na opção que vale para todas as lojas, então roda sozinho.
-    { name: 'opcoes', testMatch: 'opcoes.spec.ts', dependencies: ['telas'] },
+    { name: 'opcoes', testMatch: '**/opcoes.spec.ts', dependencies: ['telas'] },
     // Para um serviço de cada vez, então roda sozinho, depois de todos.
-    { name: 'parada', testMatch: 'parada.spec.ts', dependencies: ['opcoes'] },
+    { name: 'parada', testMatch: '**/parada.spec.ts', dependencies: ['opcoes'] },
   ],
   webServer: {
-    command: `node e2e/server.mjs ${port}`,
+    command: `node server.mjs ${port}`,
     url: `http://127.0.0.1:${port}/api/Company`,
     timeout: 180_000,
     reuseExistingServer: false,

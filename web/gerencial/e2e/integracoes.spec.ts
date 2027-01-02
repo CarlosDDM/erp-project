@@ -1,14 +1,6 @@
-// A entrada de pedidos de fora, direto nas rotas: os serviços sobre um PostgreSQL de verdade.
-import { PDV, Erp, Store, expect, test } from './base';
-import { Outside, channel, order, sign, wooOrder } from './canais';
-
-const sales = async (erp: Erp, store: Store) =>
-  (
-    await erp.send<{ totalCount: number }>(
-      'get',
-      `order?companyId=${store.companyId}&status=Approved`,
-    )
-  ).totalCount;
+import { expect, test } from '../../../tests/e2e/base';
+import { Outside, channel, order, sign, wooOrder } from '../../../tests/e2e/canais';
+import { sales } from '../../../tests/e2e/helpers/integracoes';
 
 test('o mesmo pedido chegando muitas vezes ao mesmo tempo gera uma venda só', async ({
   request,
@@ -44,41 +36,6 @@ test('pedidos disputando o último item: o saldo nunca fica negativo', async ({ 
   for (const r of failed) expect(r.errors.map((e) => e.code)).toEqual(['InsufficientStock']);
   expect(await erp.stock(store, item)).toBe(0);
   expect(await sales(erp, store)).toBe(5);
-});
-
-test('venda do PDV e pedido do canal disputando o mesmo saldo', async ({ request, erp }) => {
-  const store = await erp.store();
-  await erp.openRegister(store);
-  const item = await erp.product(store, 'Balcao', { price: 10, stock: 6 });
-  const site = new Outside(request, await channel(erp, store));
-  const numbers = Array.from({ length: 6 }, (_, i) => `${300 + i}`);
-  const counter = async () => {
-    const created = await request.post(`${PDV}/api/order`, {
-      data: {
-        companyId: store.companyId,
-        userId: store.userId,
-        items: [{ productId: item.id, quantity: 1 }],
-      },
-    });
-    if (!created.ok()) return 0;
-    const { id, amount } = await created.json();
-    const paid = await request.post(`${PDV}/api/order/${id}/checkout`, {
-      data: { payments: [{ method: 'Cash', amount }] },
-    });
-    return paid.ok() ? 1 : 0;
-  };
-
-  const [sold] = await Promise.all([
-    Promise.all(Array.from({ length: 4 }, counter)),
-    Promise.all(numbers.map((n) => site.send(order(n, item.barcode)))),
-  ]);
-  const results = await Promise.all(numbers.map((n) => site.processed(n)));
-
-  const atCounter = sold.reduce<number>((a, b) => a + b, 0);
-  const online = results.filter((r) => r.status === 'Completed').length;
-  expect(await erp.stock(store, item)).toBe(6 - atCounter - online);
-  expect(atCounter + online).toBeLessThanOrEqual(6);
-  expect(await sales(erp, store)).toBe(atCounter + online);
 });
 
 test('a chave: sem ela, errada, trocada ou de canal desligado não entra', async ({
@@ -317,26 +274,4 @@ test('cada canal tem um limite de chamadas por minuto, e um não gasta o do outr
   expect(statuses.filter((s) => s === 404).length).toBeGreaterThanOrEqual(300);
   expect(statuses).toContain(429);
   expect((await quiet.get('pedidos/nenhum')).status()).toBe(404);
-});
-
-test('corpo grande demais e JSON quebrado são recusados; o PDV não tem a entrada', async ({
-  request,
-  erp,
-}) => {
-  const store = await erp.store();
-  const site = new Outside(request, await channel(erp, store));
-  const huge = { ...order('1', '789'), reference: 'x'.repeat(300 * 1024) };
-  expect((await site.send(huge)).status()).toBe(413);
-  const broken = await request.post('/api/integracao/v1/pedidos', {
-    headers: { 'X-Api-Key': site.channel.key, 'Content-Type': 'application/json' },
-    data: '{"number":',
-  });
-  expect(broken.status()).toBe(400);
-
-  for (const path of ['integracao/v1/produtos', 'saleschannel', 'inboundorder'])
-    expect((await request.get(`${PDV}/api/${path}`)).status(), path).toBe(404);
-  const hook = await request.post(`${PDV}/api/integracao/woocommerce/${site.channel.publicId}`, {
-    data: '{}',
-  });
-  expect(hook.status()).toBeGreaterThanOrEqual(404);
 });

@@ -35,7 +35,7 @@ const services = {
     optional: true,
   },
 };
-const screens = (name) => join(root, 'web/dist', name, 'browser');
+const screens = (name) => join(root, 'web', name, 'dist/browser');
 const temp = mkdtempSync(join(tmpdir(), 'erp-e2e-'));
 const run = (...args) =>
   execFileSync('dotnet', args, { cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
@@ -70,7 +70,7 @@ const migrations = (name, ...range) => {
 const schema = migrations('banco.sql');
 // A última versão antes das embalagens, e o que veio depois dela.
 const before = 'AddCashOptions';
-const oldData = readFileSync(join(root, 'web/e2e/migracao/antigo.sql'), 'utf8');
+const oldData = readFileSync(join(root, 'tests/e2e/migracao/antigo.sql'), 'utf8');
 const upgrade = [migrations('antes.sql', '0', before), oldData, migrations('depois.sql', before)];
 
 const database = new EmbeddedPostgres({

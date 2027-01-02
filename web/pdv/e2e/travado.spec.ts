@@ -1,5 +1,5 @@
 import type { Page, Request } from '@playwright/test';
-import { Erp, Item, PDV, Store, enter, expect, test, toast } from './base';
+import { Erp, Item, PDV, Store, enter, expect, test, toast } from '../../../tests/e2e/base';
 
 // O servidor que demora ou que não responde: a tela desiste, confere o que ficou gravado e não repete nada
 // sozinha. O relógio da tela é adiantado para o limite de tempo vencer na hora.
@@ -7,8 +7,11 @@ import { Erp, Item, PDV, Store, enter, expect, test, toast } from './base';
 const LIMIT = 30_000;
 
 const field = (page: Page) => page.getByRole('combobox', { name: 'Produto' });
+
 const total = (page: Page) => page.locator('app-ticket').getByTestId('total');
+
 const done = (page: Page) => page.getByRole('dialog', { name: 'Venda concluída' });
+
 const scan = async (page: Page, item: Item) => {
   await field(page).fill(item.barcode);
   await field(page).press('Enter');
@@ -66,8 +69,26 @@ async function paying(page: Page, erp: Erp) {
 }
 
 const CHECKOUT = /\/api\/Order\/\d+\/checkout$/;
+
 const ITEMS = /\/api\/Order\/\d+\/items$/;
+
 const ORDER = /\/api\/Order\/\d+$/;
+
+const WITHDRAWAL = /\/api\/CashSession\/\d+\/withdrawal$/;
+
+const CURRENT = /\/api\/CashSession\/current/;
+
+async function withdrawing(page: Page, erp: Erp) {
+  const { store } = await ready(page, erp);
+  await page.getByRole('button', { name: 'Sangria' }).click();
+  await page.getByTestId('valor-movimento').fill('3000');
+  await page.getByLabel('Motivo').fill('Cofre');
+  const submit = page.getByRole('button', { name: 'Registrar sangria' });
+  const movements = async () =>
+    (await erp.send<{ movements: unknown[] }>('get', `cashsession/current?userId=${store.userId}`))
+      .movements.length;
+  return { submit, movements };
+}
 
 test('pagamento que não chega: avisa, libera o botão e cobra uma vez só', async ({ page, erp }) => {
   const { store, item, note } = await paying(page, erp);
@@ -212,21 +233,6 @@ test('abertura do caixa gravada sem resposta abre a tela de venda', async ({ pag
   await page.clock.fastForward(LIMIT);
   await expect(page.getByRole('heading', { name: 'Caixa livre' })).toBeVisible();
 });
-
-const WITHDRAWAL = /\/api\/CashSession\/\d+\/withdrawal$/;
-const CURRENT = /\/api\/CashSession\/current/;
-
-async function withdrawing(page: Page, erp: Erp) {
-  const { store } = await ready(page, erp);
-  await page.getByRole('button', { name: 'Sangria' }).click();
-  await page.getByTestId('valor-movimento').fill('3000');
-  await page.getByLabel('Motivo').fill('Cofre');
-  const submit = page.getByRole('button', { name: 'Registrar sangria' });
-  const movements = async () =>
-    (await erp.send<{ movements: unknown[] }>('get', `cashsession/current?userId=${store.userId}`))
-      .movements.length;
-  return { submit, movements };
-}
 
 test('sangria gravada sem resposta é confirmada, e não repetida', async ({ page, erp }) => {
   const { submit, movements } = await withdrawing(page, erp);

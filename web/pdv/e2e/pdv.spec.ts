@@ -1,12 +1,22 @@
 import type { Page } from '@playwright/test';
-import { PDV, Store, enter, expect, test, toast } from './base';
+import { Erp, PDV, Store, enter, expect, test, toast } from '../../../tests/e2e/base';
 
 const field = (page: Page) => page.getByRole('combobox', { name: 'Produto' });
+
 const total = (page: Page) => page.locator('app-ticket').getByTestId('total');
+
 const scan = async (page: Page, text: string) => {
   await field(page).fill(text);
   await field(page).press('Enter');
 };
+
+async function ready(page: Page, erp: Erp): Promise<Store> {
+  const store = await erp.store();
+  await erp.openRegister(store);
+  await enter(page, store, `${PDV}/`);
+  await expect(field(page)).toBeFocused();
+  return store;
+}
 
 test('um dia de caixa: abre, vende, recebe com troco, faz sangria e fecha com diferença', async ({
   page,
@@ -91,14 +101,6 @@ test('um dia de caixa: abre, vende, recebe com troco, faz sangria e fecha com di
   await page.getByRole('button', { name: 'Abrir novo caixa' }).click();
   await expect(page.getByRole('heading', { name: 'Abrir o caixa' })).toBeVisible();
 });
-
-async function ready(page: Page, erp: import('./base').Erp): Promise<Store> {
-  const store = await erp.store();
-  await erp.openRegister(store);
-  await enter(page, store, `${PDV}/`);
-  await expect(field(page)).toBeFocused();
-  return store;
-}
 
 test('leitor rápido: dez leituras seguidas entram todas, na ordem', async ({ page, erp }) => {
   const store = await ready(page, erp);

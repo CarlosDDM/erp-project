@@ -1,6 +1,5 @@
-// O módulo Integrações pelas telas: criar o canal, ver o erro, corrigir e resolver.
-import { enter, expect, test, toast } from './base';
-import { Outside, channel, order, wooOrder } from './canais';
+import { enter, expect, test, toast } from '../../../tests/e2e/base';
+import { Outside, channel, order, wooOrder } from '../../../tests/e2e/canais';
 
 test('cria o canal, mostra a chave uma vez e guarda o segredo do webhook', async ({
   page,

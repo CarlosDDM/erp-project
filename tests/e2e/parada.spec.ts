@@ -7,17 +7,33 @@ import { Outside, channel, database, order, sign, wooOrder } from './canais';
 // O serviço religado compila as consultas de novo na primeira chamada.
 test.describe.configure({ mode: 'serial', timeout: 90_000 });
 
+test.afterEach(async ({ request }) => {
+  await service(request, 'pdv', 'iniciar');
+  await service(request, 'gerencial', 'iniciar');
+  await service(request, 'conferencia', 'iniciar');
+});
+
 const service = (
   request: APIRequestContext,
   name: 'pdv' | 'gerencial' | 'conferencia',
   action: string,
 ) => request.post(`/__teste/${name}/${action}`);
 
-test.afterEach(async ({ request }) => {
-  await service(request, 'pdv', 'iniciar');
-  await service(request, 'gerencial', 'iniciar');
-  await service(request, 'conferencia', 'iniciar');
-});
+/** Quantas transações do banco estão esperando uma trava: prova que o processamento parou no meio da gravação. */
+const blocked = async (db: Client) =>
+  Number(
+    (await db.query(`select count(*) from pg_stat_activity where wait_event_type = 'Lock'`)).rows[0]
+      .count,
+  );
+
+const count = async (db: Client, sql: string, id: number) =>
+  Number((await db.query(sql, [id])).rows[0].count);
+
+const completed = `select count(*) from "InboundOrders" where "ChannelId" = $1 and "Status" = 'Completed'`;
+
+const sold = `select count(*) from "Orders" where "ChannelId" = $1`;
+
+const movements = `select count(*) from "StockMovements" m join "Orders" o on o."Id" = m."OrderId" where o."ChannelId" = $1`;
 
 test('com o Gerencial parado o PDV abre, entra e conclui uma venda', async ({
   page,
@@ -138,20 +154,6 @@ test('com a Conferência parada o Gerencial dá entrada e o PDV segue', async ({
   await page.goto(`${CONFERENCIA}/`);
   await expect(page.getByRole('heading', { name: 'Notas para conferir' })).toBeVisible();
 });
-
-/** Quantas transações do banco estão esperando uma trava: prova que o processamento parou no meio da gravação. */
-const blocked = async (db: Client) =>
-  Number(
-    (await db.query(`select count(*) from pg_stat_activity where wait_event_type = 'Lock'`)).rows[0]
-      .count,
-  );
-
-const count = async (db: Client, sql: string, id: number) =>
-  Number((await db.query(sql, [id])).rows[0].count);
-
-const completed = `select count(*) from "InboundOrders" where "ChannelId" = $1 and "Status" = 'Completed'`;
-const sold = `select count(*) from "Orders" where "ChannelId" = $1`;
-const movements = `select count(*) from "StockMovements" m join "Orders" o on o."Id" = m."OrderId" where o."ChannelId" = $1`;
 
 test('matar o Gerencial no meio do processamento não perde pedido nem vende duas vezes', async ({
   request,

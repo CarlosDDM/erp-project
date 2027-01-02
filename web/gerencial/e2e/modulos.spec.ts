@@ -1,4 +1,14 @@
-import { enter, expect, test, toast } from './base';
+import { enter, expect, test, toast } from '../../../tests/e2e/base';
+
+/** CNPJ válido e aleatório. */
+function cnpj(): string {
+  const digits = Array.from({ length: 12 }, () => Math.floor(Math.random() * 10));
+  for (let i = 0; i < 2; i++) {
+    const sum = digits.reduce((acc, d, n) => acc + d * (((digits.length - 1 - n) % 8) + 2), 0);
+    digits.push(sum % 11 < 2 ? 0 : 11 - (sum % 11));
+  }
+  return digits.join('');
+}
 
 test('categorias, produto, compra e preço recomendado', async ({ page, erp }) => {
   const store = await erp.store(),
@@ -303,16 +313,6 @@ test('relatórios, CSV, resumo, caixas e devoluções', async ({ page, erp }) =>
     .click();
   await toast(page, 'Devolução cancelada.');
 });
-
-/** CNPJ válido e aleatório. */
-function cnpj(): string {
-  const digits = Array.from({ length: 12 }, () => Math.floor(Math.random() * 10));
-  for (let i = 0; i < 2; i++) {
-    const sum = digits.reduce((acc, d, n) => acc + d * (((digits.length - 1 - n) % 8) + 2), 0);
-    digits.push(sum % 11 < 2 ? 0 : 11 - (sum % 11));
-  }
-  return digits.join('');
-}
 
 test('no celular, os módulos vêm logo depois do vendido e "Para resolver" mostra três', async ({
   page,
