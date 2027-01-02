@@ -1,4 +1,6 @@
-namespace Erp.Domain.Common;
+using Erp.Domain.Common;
+
+namespace Erp.Domain.Rules;
 
 /// <summary>Percentuais com 2 casas: 50 significa 50%.</summary>
 public static class PriceMath

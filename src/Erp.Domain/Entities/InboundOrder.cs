@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Erp.Domain.Common;
 using Erp.Domain.Enums;
+using Erp.Domain.Inputs;
 
 namespace Erp.Domain.Entities;
 

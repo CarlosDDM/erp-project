@@ -1,6 +1,6 @@
 using Erp.Domain.Entities;
 
-namespace Erp.Domain.Common;
+namespace Erp.Domain.Rules;
 
 /// <summary>Como a entrada de mercadoria de uma loja se comporta.</summary>
 public static class GoodsRules

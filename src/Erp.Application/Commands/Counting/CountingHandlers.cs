@@ -7,6 +7,7 @@ using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Enums;
 using Erp.Domain.Interfaces;
+using Erp.Domain.Rules;
 
 namespace Erp.Application.Commands.Counting;
 

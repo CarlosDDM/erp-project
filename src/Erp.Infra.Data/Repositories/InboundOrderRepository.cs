@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Enums;
+using Erp.Domain.Inputs;
 using Erp.Domain.Interfaces;
+using Erp.Domain.ReadModels;
 using Erp.Infra.Data.Context;
 using Erp.Infra.Data.Helpers;
 

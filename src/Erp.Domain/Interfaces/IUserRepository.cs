@@ -1,5 +1,6 @@
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
+using Erp.Domain.ReadModels;
 
 namespace Erp.Domain.Interfaces;
 

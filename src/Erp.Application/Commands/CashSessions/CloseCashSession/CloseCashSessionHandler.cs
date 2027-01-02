@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Erp.Application.Commands.Users;
 using Erp.Application.DTOs.Responses;
 using Erp.Domain.Common;
+using Erp.Domain.Inputs;
 using Erp.Domain.Interfaces;
 
 namespace Erp.Application.Commands.CashSessions.CloseCashSession;

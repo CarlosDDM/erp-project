@@ -1,4 +1,4 @@
-namespace Erp.Domain.Common;
+namespace Erp.Domain.ReadModels;
 
 /// <summary>Custo e preço vigente de um produto em uma loja, com o markup definido no próprio produto.</summary>
 public sealed record ProductPricing(

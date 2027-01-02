@@ -1,4 +1,5 @@
 ﻿using Erp.Domain.Common;
+using Erp.Domain.ValueObjects;
 
 namespace Erp.Domain.Tests.Common;
 

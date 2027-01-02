@@ -5,9 +5,10 @@ using Erp.Api.Integrations;
 using Erp.Api.Responses;
 using Erp.Application.DTOs.Responses;
 using Erp.Application.Integrations;
-using Erp.Domain.Common;
 using Erp.Domain.Enums;
+using Erp.Domain.Inputs;
 using Erp.Domain.Interfaces;
+using Erp.Domain.ReadModels;
 
 namespace Erp.Api.Controllers;
 

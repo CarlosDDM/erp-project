@@ -1,6 +1,6 @@
 using Erp.Domain.Entities;
 
-namespace Erp.Domain.Common;
+namespace Erp.Domain.Rules;
 
 /// <summary>Como o caixa de uma loja se comporta, depois de aplicadas a opção geral e a exceção da loja.</summary>
 public sealed record CashRules(bool AskOpeningCash, bool CountCashOnClose)

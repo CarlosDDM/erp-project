@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Erp.Application.Interfaces;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
+using Erp.Domain.Inputs;
 using Erp.Domain.Interfaces;
 
 namespace Erp.Application.Integrations;

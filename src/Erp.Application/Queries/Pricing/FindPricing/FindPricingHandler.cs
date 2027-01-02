@@ -3,6 +3,7 @@ using Erp.Application.DTOs.Responses;
 using Erp.Application.Services;
 using Erp.Domain.Common;
 using Erp.Domain.Interfaces;
+using Erp.Domain.Rules;
 
 namespace Erp.Application.Queries.Pricing.FindPricing;
 

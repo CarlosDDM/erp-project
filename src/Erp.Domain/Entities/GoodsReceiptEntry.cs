@@ -1,3 +1,5 @@
+using Erp.Domain.ValueObjects;
+
 namespace Erp.Domain.Entities;
 
 /// <summary>O que a conclusão pôs no estoque, por produto, com o custo de antes: é a base do estorno.</summary>
@@ -18,8 +20,8 @@ public sealed class GoodsReceiptEntry
 
     private GoodsReceiptEntry() { }
 
-    public GoodsReceiptEntry(int productId, decimal quantity, decimal costedQuantity, Common.StockCost? cost,
-        Common.StockCost? previous)
+    public GoodsReceiptEntry(int productId, decimal quantity, decimal costedQuantity, StockCost? cost,
+        StockCost? previous)
     {
         ProductId = productId;
         Quantity = quantity;

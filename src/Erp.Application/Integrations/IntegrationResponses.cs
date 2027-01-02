@@ -1,5 +1,5 @@
-using Erp.Domain.Common;
 using Erp.Domain.Enums;
+using Erp.Domain.ReadModels;
 
 namespace Erp.Application.Integrations;
 

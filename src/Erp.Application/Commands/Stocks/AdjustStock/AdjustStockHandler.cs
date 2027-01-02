@@ -6,6 +6,7 @@ using Erp.Application.Interfaces;
 using Erp.Domain.Common;
 using Erp.Domain.Enums;
 using Erp.Domain.Interfaces;
+using Erp.Domain.ValueObjects;
 
 namespace Erp.Application.Commands.Stocks.AdjustStock;
 

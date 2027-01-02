@@ -4,6 +4,8 @@ using Erp.Application.DTOs.Responses;
 using Erp.Domain.Common;
 using Erp.Domain.Enums;
 using Erp.Domain.Interfaces;
+using Erp.Domain.ReadModels;
+using Erp.Domain.Rules;
 
 namespace Erp.Application.Queries.Reports.InventoryReport;
 

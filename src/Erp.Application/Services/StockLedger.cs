@@ -2,6 +2,7 @@ using Erp.Application.Interfaces;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Interfaces;
+using Erp.Domain.ValueObjects;
 
 namespace Erp.Application.Services;
 

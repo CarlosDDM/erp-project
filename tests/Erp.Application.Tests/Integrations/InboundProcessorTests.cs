@@ -5,6 +5,7 @@ using Erp.Application.Tests.Orders;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Enums;
+using Erp.Domain.Inputs;
 using Erp.Domain.Interfaces;
 
 namespace Erp.Application.Tests.Integrations;

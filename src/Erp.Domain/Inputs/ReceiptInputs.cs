@@ -1,4 +1,4 @@
-namespace Erp.Domain.Common;
+namespace Erp.Domain.Inputs;
 
 /// <summary>O cabeçalho da nota. Frete, desconto e impostos são da nota inteira.</summary>
 public sealed record ReceiptHeader(

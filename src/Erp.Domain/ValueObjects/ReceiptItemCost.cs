@@ -1,6 +1,6 @@
 using Erp.Domain.Entities;
 
-namespace Erp.Domain.Common;
+namespace Erp.Domain.ValueObjects;
 
 /// <summary>Quanto de cada valor da nota coube a uma linha.</summary>
 public sealed record ReceiptItemCost(GoodsReceiptItem Item, decimal Discount, decimal Freight, decimal AddedTaxes,

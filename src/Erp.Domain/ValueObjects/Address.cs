@@ -1,4 +1,6 @@
-﻿namespace Erp.Domain.Common;
+﻿using Erp.Domain.Common;
+
+namespace Erp.Domain.ValueObjects;
 
 public sealed record Address
 {

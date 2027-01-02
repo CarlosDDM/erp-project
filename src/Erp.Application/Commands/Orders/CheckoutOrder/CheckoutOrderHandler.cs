@@ -6,6 +6,7 @@ using Erp.Application.DTOs.Responses;
 using Erp.Application.Interfaces;
 using Erp.Domain.Common;
 using Erp.Domain.Enums;
+using Erp.Domain.Inputs;
 using Erp.Domain.Interfaces;
 
 namespace Erp.Application.Commands.Orders.CheckoutOrder;

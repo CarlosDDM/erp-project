@@ -1,4 +1,4 @@
-using Erp.Domain.Common;
+using Erp.Domain.Inputs;
 
 namespace Erp.Domain.Entities;
 

@@ -1,4 +1,4 @@
-namespace Erp.Domain.Common;
+namespace Erp.Domain.Rules;
 
 /// <summary>Divide um valor em centavos na proporção dos pesos, sem sobrar nem faltar um centavo.</summary>
 public static class Apportion

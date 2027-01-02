@@ -1,5 +1,4 @@
 using Erp.Application.DTOs.Requests;
-using Erp.Domain.Common;
 using Erp.Domain.Enums;
 
 namespace Erp.Application.DTOs.Responses;

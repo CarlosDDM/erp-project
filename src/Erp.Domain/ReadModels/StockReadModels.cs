@@ -1,8 +1,6 @@
 using Erp.Domain.Enums;
 
-namespace Erp.Domain.Common;
-
-public readonly record struct StockKey(int CompanyId, int ProductId);
+namespace Erp.Domain.ReadModels;
 
 public sealed record StockBalance(
     int Id,

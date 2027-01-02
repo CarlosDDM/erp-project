@@ -1,5 +1,6 @@
 ﻿using Erp.Domain.Common;
 using Erp.Domain.Enums;
+using Erp.Domain.Rules;
 
 namespace Erp.Domain.Entities;
 

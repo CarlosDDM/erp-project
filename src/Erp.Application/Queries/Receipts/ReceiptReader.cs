@@ -1,8 +1,9 @@
 using Erp.Application.DTOs.Responses;
-using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Enums;
 using Erp.Domain.Interfaces;
+using Erp.Domain.Rules;
+using Erp.Domain.ValueObjects;
 
 namespace Erp.Application.Queries.Receipts;
 

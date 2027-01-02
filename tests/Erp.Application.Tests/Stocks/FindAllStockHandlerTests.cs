@@ -5,6 +5,7 @@ using Erp.Application.Queries.Stocks.FindAllStockMovement;
 using Erp.Domain.Common;
 using Erp.Domain.Enums;
 using Erp.Domain.Interfaces;
+using Erp.Domain.ReadModels;
 
 namespace Erp.Application.Tests.Stocks;
 

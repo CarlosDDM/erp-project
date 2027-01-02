@@ -4,7 +4,10 @@ using Erp.Application.DTOs.Responses;
 using Erp.Application.Services;
 using Erp.Domain.Common;
 using Erp.Domain.Enums;
+using Erp.Domain.Inputs;
 using Erp.Domain.Interfaces;
+using Erp.Domain.ReadModels;
+using Erp.Domain.Rules;
 
 namespace Erp.Application.Queries.Reports.SalesReport;
 

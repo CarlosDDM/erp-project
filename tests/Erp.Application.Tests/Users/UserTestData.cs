@@ -2,6 +2,7 @@ using NSubstitute;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Interfaces;
+using Erp.Domain.ReadModels;
 
 namespace Erp.Application.Tests.Users;
 

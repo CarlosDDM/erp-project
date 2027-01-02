@@ -7,6 +7,8 @@ using Erp.Domain.Enums;
 using Erp.Domain.Interfaces;
 using Erp.Application.Tests.Companies;
 using Erp.Application.Tests.Users;
+using Erp.Domain.ReadModels;
+using Erp.Domain.ValueObjects;
 
 namespace Erp.Application.Tests.Stocks;
 

@@ -1,4 +1,4 @@
-using Erp.Domain.Common;
+using Erp.Domain.ReadModels;
 
 namespace Erp.Application.Tests.Purchases;
 

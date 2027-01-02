@@ -1,4 +1,5 @@
-using Erp.Domain.Common;
+using Erp.Domain.Inputs;
+using Erp.Domain.ReadModels;
 
 namespace Erp.Domain.Interfaces;
 

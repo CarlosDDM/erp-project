@@ -1,6 +1,7 @@
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Enums;
+using Erp.Domain.ValueObjects;
 
 namespace Erp.Domain.Tests.Entities;
 

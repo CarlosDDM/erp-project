@@ -7,6 +7,7 @@ using Erp.Application.DTOs.Responses;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Enums;
+using Erp.Domain.ValueObjects;
 
 namespace Erp.Application.Tests.Orders;
 

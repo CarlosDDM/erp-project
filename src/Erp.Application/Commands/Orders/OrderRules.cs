@@ -5,6 +5,7 @@ using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Enums;
 using Erp.Domain.Interfaces;
+using Erp.Domain.ValueObjects;
 using ProductEntity = Erp.Domain.Entities.Product;
 
 namespace Erp.Application.Commands.Orders;

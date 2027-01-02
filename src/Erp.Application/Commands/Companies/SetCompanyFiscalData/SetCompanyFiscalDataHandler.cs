@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Erp.Application.DTOs.Responses;
 using Erp.Domain.Common;
 using Erp.Domain.Interfaces;
+using Erp.Domain.ValueObjects;
 
 namespace Erp.Application.Commands.Companies.SetCompanyFiscalData;
 

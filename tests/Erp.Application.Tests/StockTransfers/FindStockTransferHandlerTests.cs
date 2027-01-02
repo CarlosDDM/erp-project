@@ -4,6 +4,7 @@ using Erp.Application.Queries.StockTransfers.FindAllStockTransfer;
 using Erp.Application.Queries.StockTransfers.FindStockTransfer;
 using Erp.Domain.Common;
 using Erp.Domain.Enums;
+using Erp.Domain.ReadModels;
 
 namespace Erp.Application.Tests.StockTransfers;
 

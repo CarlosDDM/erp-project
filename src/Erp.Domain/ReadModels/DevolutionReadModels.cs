@@ -1,6 +1,6 @@
 using Erp.Domain.Enums;
 
-namespace Erp.Domain.Common;
+namespace Erp.Domain.ReadModels;
 
 /// <summary>RefundTotal soma apenas os itens aprovados.</summary>
 public sealed record DevolutionSummary(

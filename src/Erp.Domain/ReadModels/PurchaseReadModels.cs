@@ -1,4 +1,4 @@
-namespace Erp.Domain.Common;
+namespace Erp.Domain.ReadModels;
 
 public sealed record PurchaseDetail(
     int Id,

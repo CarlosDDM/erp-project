@@ -2065,7 +2065,7 @@ partial class ErpDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("ParentCompanyId")
                     .OnDelete(DeleteBehavior.NoAction);
 
-                b.OwnsOne("Erp.Domain.Common.Address", "Address", b1 =>
+                b.OwnsOne("Erp.Domain.ValueObjects.Address", "Address", b1 =>
                     {
                         b1.Property<int>("CompanyId")
                             .HasColumnType("integer");

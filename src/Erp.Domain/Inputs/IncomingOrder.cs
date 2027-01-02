@@ -1,6 +1,6 @@
 using Erp.Domain.Enums;
 
-namespace Erp.Domain.Common;
+namespace Erp.Domain.Inputs;
 
 /// <summary>Um item como o canal mandou. Os textos já chegam cortados no tamanho das colunas.</summary>
 public sealed record IncomingItem(

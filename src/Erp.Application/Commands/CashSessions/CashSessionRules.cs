@@ -2,6 +2,7 @@ using Erp.Application.DTOs.Responses;
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Interfaces;
+using Erp.Domain.Rules;
 
 namespace Erp.Application.Commands.CashSessions;
 

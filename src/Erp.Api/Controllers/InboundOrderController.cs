@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Erp.Api.Responses;
 using Erp.Application.DTOs.Responses;
 using Erp.Application.Integrations;
-using Erp.Domain.Common;
+using Erp.Domain.ReadModels;
 
 namespace Erp.Api.Controllers;
 

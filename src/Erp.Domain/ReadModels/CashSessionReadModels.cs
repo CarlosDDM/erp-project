@@ -1,6 +1,6 @@
 using Erp.Domain.Enums;
 
-namespace Erp.Domain.Common;
+namespace Erp.Domain.ReadModels;
 
 public sealed record CashSessionSummary(
     int Id,

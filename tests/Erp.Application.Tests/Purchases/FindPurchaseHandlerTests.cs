@@ -4,6 +4,7 @@ using Erp.Application.Queries.Purchases.FindAllPurchase;
 using Erp.Application.Queries.Purchases.FindPurchase;
 using Erp.Domain.Common;
 using Erp.Domain.Interfaces;
+using Erp.Domain.ReadModels;
 
 namespace Erp.Application.Tests.Purchases;
 

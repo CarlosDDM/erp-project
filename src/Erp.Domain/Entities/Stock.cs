@@ -1,4 +1,6 @@
 ﻿using Erp.Domain.Common;
+using Erp.Domain.Rules;
+using Erp.Domain.ValueObjects;
 
 namespace Erp.Domain.Entities;
 

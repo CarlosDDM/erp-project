@@ -1,6 +1,8 @@
 using Erp.Domain.Common;
 using Erp.Domain.Entities;
 using Erp.Domain.Enums;
+using Erp.Domain.Inputs;
+using Erp.Domain.ValueObjects;
 
 namespace Erp.Application.Integrations;
 

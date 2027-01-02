@@ -1,5 +1,5 @@
-using Erp.Domain.Common;
 using Erp.Domain.Entities;
+using Erp.Domain.Rules;
 
 namespace Erp.Application.DTOs.Responses;
 

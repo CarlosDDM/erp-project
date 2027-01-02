@@ -1,6 +1,7 @@
+using Erp.Domain.Common;
 using Erp.Domain.Enums;
 
-namespace Erp.Domain.Common;
+namespace Erp.Domain.ReadModels;
 
 public sealed record ChannelPaymentDetail(string ExternalCode, OrderPaymentMethod Method);
 
@@ -80,13 +81,6 @@ public sealed record InboundDetail(
     List<InboundItemDetail> Items,
     List<InboundIssueDetail> Issues,
     List<InboundAttemptDetail> Attempts);
-
-public sealed record InboundFilter(
-    int? CompanyId = null,
-    int? ChannelId = null,
-    InboundOrderStatus? Status = null,
-    bool OnlyProblems = false,
-    string? Search = null);
 
 /// <summary>Produto como um canal o enxerga: sem custo nem margem.</summary>
 public sealed record ChannelProduct(

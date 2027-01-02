@@ -4,6 +4,7 @@ using Erp.Application.Queries.Orders.FindOrder;
 using Erp.Domain.Common;
 using Erp.Domain.Enums;
 using Erp.Domain.Interfaces;
+using Erp.Domain.ReadModels;
 
 namespace Erp.Application.Tests.Orders;
 

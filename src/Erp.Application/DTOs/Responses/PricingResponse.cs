@@ -1,5 +1,6 @@
 using Erp.Application.Services;
-using Erp.Domain.Common;
+using Erp.Domain.ReadModels;
+using Erp.Domain.Rules;
 
 namespace Erp.Application.DTOs.Responses;
 
