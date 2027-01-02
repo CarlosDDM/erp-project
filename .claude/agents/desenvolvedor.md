@@ -32,7 +32,7 @@ Use só esses dois tipos de subagente, e eles não lançam outros. Ao receber o 
 - Siga os padrões do código vizinho. Leia `web/README.md` e o que houver em `docs/` sobre o assunto.
 - Clean Architecture, Result pattern, MediatR 12.5 (não suba de versão: a 13 é paga), enum gravado pelo nome.
 - Textos ao usuário em português simples, sem nome interno em inglês.
-- Serviços do usuário podem estar rodando (5121, 5122, 5123 e 4200 a 4202): não pare nenhum. Compile e teste .NET em Release e use outras portas.
+- Serviços do usuário podem estar rodando (5121, 5122, 5123, 4200, 4202 e 4203): não pare nenhum. Compile e teste .NET em Release e use outras portas.
 - Pare só processos que você iniciou, pelo id.
 - As credenciais de `appsettings.json` são reais: nunca imprima nem use em teste. Crie migrations, mas não aplique em banco configurado no projeto.
 - `ddl-drawdb.txt` é do usuário e fica fora do Git: se o banco mudar, atualize o trecho correspondente, mas nunca dê stage, mova ou apague.
