@@ -2,10 +2,13 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Erp.Api.Common.Controllers;
 using Erp.Api.Common.Responses;
-using Erp.Application.Commands.Counting;
+using Erp.Application.Commands.Counting.FinishCounting;
+using Erp.Application.Commands.Counting.RegisterRead;
 using Erp.Application.DTOs.Requests;
 using Erp.Application.DTOs.Responses;
-using Erp.Application.Queries.Counting;
+using Erp.Application.Queries.Counting.FindAllCounting;
+using Erp.Application.Queries.Counting.FindCounting;
+using Erp.Application.Queries.Counting.SearchCountingProducts;
 
 namespace Erp.Conferencia.Api.Controllers;
 

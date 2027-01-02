@@ -3,16 +3,7 @@ using Erp.Application.DTOs.Responses;
 using Erp.Domain.Common;
 using Erp.Domain.Interfaces;
 
-namespace Erp.Application.Queries.Receipts;
-
-public sealed class FindReceiptHandler(ReceiptReader reader)
-    : IRequestHandler<FindReceiptQuery, Result<ReceiptResponse>>
-{
-    public async Task<Result<ReceiptResponse>> Handle(FindReceiptQuery query, CancellationToken ct)
-        => await reader.ReadAsync(query.Id, ct) is { } receipt
-            ? Result<ReceiptResponse>.Ok(receipt)
-            : Result<ReceiptResponse>.Fail("Nota não encontrada.", ErrorType.NotFound);
-}
+namespace Erp.Application.Queries.Receipts.FindAllReceipt;
 
 public sealed class FindAllReceiptHandler(IGoodsReceiptRepository receipts)
     : IRequestHandler<FindAllReceiptQuery, Result<PaginationResponse<ReceiptListResponse>>>

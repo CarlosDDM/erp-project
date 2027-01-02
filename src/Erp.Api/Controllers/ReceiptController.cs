@@ -2,10 +2,17 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Erp.Api.Common.Controllers;
 using Erp.Api.Common.Responses;
-using Erp.Application.Commands.Receipts;
+using Erp.Application.Commands.Receipts.CancelReceipt;
+using Erp.Application.Commands.Receipts.CompleteReceipt;
+using Erp.Application.Commands.Receipts.RecountReceipt;
+using Erp.Application.Commands.Receipts.ResolveDifference;
+using Erp.Application.Commands.Receipts.ReverseReceipt;
+using Erp.Application.Commands.Receipts.SaveReceipt;
+using Erp.Application.Commands.Receipts.SendReceipt;
 using Erp.Application.DTOs.Requests;
 using Erp.Application.DTOs.Responses;
-using Erp.Application.Queries.Receipts;
+using Erp.Application.Queries.Receipts.FindAllReceipt;
+using Erp.Application.Queries.Receipts.FindReceipt;
 
 namespace Erp.Api.Controllers;
 

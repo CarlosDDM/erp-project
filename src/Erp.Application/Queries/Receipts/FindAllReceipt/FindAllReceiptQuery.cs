@@ -4,9 +4,7 @@ using Erp.Application.DTOs.Responses;
 using Erp.Domain.Common;
 using Erp.Domain.Enums;
 
-namespace Erp.Application.Queries.Receipts;
-
-public sealed record FindReceiptQuery(int Id) : IRequest<Result<ReceiptResponse>>;
+namespace Erp.Application.Queries.Receipts.FindAllReceipt;
 
 public sealed record FindAllReceiptQuery : PagedRequest, IRequest<Result<PaginationResponse<ReceiptListResponse>>>
 {

@@ -1,7 +1,15 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
-using Erp.Application.Commands.Counting;
+using Erp.Application.Commands.Counting.FinishCounting;
+using Erp.Application.Commands.Counting.RegisterRead;
 using Erp.Application.Commands.Receipts;
+using Erp.Application.Commands.Receipts.CancelReceipt;
+using Erp.Application.Commands.Receipts.CompleteReceipt;
+using Erp.Application.Commands.Receipts.RecountReceipt;
+using Erp.Application.Commands.Receipts.ResolveDifference;
+using Erp.Application.Commands.Receipts.ReverseReceipt;
+using Erp.Application.Commands.Receipts.SaveReceipt;
+using Erp.Application.Commands.Receipts.SendReceipt;
 using Erp.Application.DTOs.Requests;
 using Erp.Application.DTOs.Responses;
 using Erp.Application.Queries.Receipts;
