@@ -23,14 +23,18 @@ Este guia ainda não foi executado em um IIS. A publicação e o funcionamento d
 Na raiz do repositório:
 
 ```powershell
-cd web; npm ci; npm run build; cd ..
+cd web/gerencial;   npm ci; npm run build; cd ../..
+cd web/pdv;         npm ci; npm run build; cd ../..
+cd web/conferencia; npm ci; npm run build; cd ../..
 dotnet publish src/Erp.Api             -c Release -o publicar/gerencial
 dotnet publish src/Erp.Pdv.Api         -c Release -o publicar/pdv
 dotnet publish src/Erp.Conferencia.Api -c Release -o publicar/conferencia
-Copy-Item web/dist/gerencial/browser   publicar/gerencial/wwwroot   -Recurse
-Copy-Item web/dist/pdv/browser         publicar/pdv/wwwroot         -Recurse
-Copy-Item web/dist/conferencia/browser publicar/conferencia/wwwroot -Recurse
+Copy-Item web/gerencial/dist/browser   publicar/gerencial/wwwroot   -Recurse
+Copy-Item web/pdv/dist/browser         publicar/pdv/wwwroot         -Recurse
+Copy-Item web/conferencia/dist/browser publicar/conferencia/wwwroot -Recurse
 ```
+
+As telas de cada serviço são um projeto à parte em `web/`, e usam o pacote `web/comum`: para gerar um, bastam a pasta dele e a `web/comum`.
 
 Apague a pasta `publicar` antes de gerar de novo. Cada publicação já traz o `web.config`.
 

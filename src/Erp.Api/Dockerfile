@@ -13,12 +13,32 @@ EXPOSE 8080
 EXPOSE 8081
 
 
-# Esta fase gera as telas em Angular, as três
-FROM node:24-alpine AS web
-WORKDIR /web
-COPY ["web/package.json", "web/package-lock.json", "./"]
+# As telas em Angular: um projeto por serviço, cada um só com ele e o pacote comum.
+FROM node:24-alpine AS web-gerencial
+WORKDIR /web/gerencial
+COPY ["web/comum/package.json", "/web/comum/"]
+COPY ["web/gerencial/package.json", "web/gerencial/package-lock.json", "./"]
 RUN npm ci --no-audit --no-fund
-COPY web .
+COPY web/comum ../comum
+COPY web/gerencial .
+RUN npm run build
+
+FROM node:24-alpine AS web-pdv
+WORKDIR /web/pdv
+COPY ["web/comum/package.json", "/web/comum/"]
+COPY ["web/pdv/package.json", "web/pdv/package-lock.json", "./"]
+RUN npm ci --no-audit --no-fund
+COPY web/comum ../comum
+COPY web/pdv .
+RUN npm run build
+
+FROM node:24-alpine AS web-conferencia
+WORKDIR /web/conferencia
+COPY ["web/comum/package.json", "/web/comum/"]
+COPY ["web/conferencia/package.json", "web/conferencia/package-lock.json", "./"]
+RUN npm ci --no-audit --no-fund
+COPY web/comum ../comum
+COPY web/conferencia .
 RUN npm run build
 
 # Esta fase é usada para compilar os projetos de serviço
@@ -54,13 +74,13 @@ RUN dotnet publish "Erp.Conferencia.Api/Erp.Conferencia.Api.csproj" -c $BUILD_CO
 FROM base AS pdv
 WORKDIR /app
 COPY --from=publish-pdv /app/publish .
-COPY --from=web /web/dist/pdv/browser ./wwwroot
+COPY --from=web-pdv /web/pdv/dist/browser ./wwwroot
 ENTRYPOINT ["dotnet", "Erp.Pdv.Api.dll"]
 
 FROM base AS conferencia
 WORKDIR /app
 COPY --from=publish-conferencia /app/publish .
-COPY --from=web /web/dist/conferencia/browser ./wwwroot
+COPY --from=web-conferencia /web/conferencia/dist/browser ./wwwroot
 ENTRYPOINT ["dotnet", "Erp.Conferencia.Api.dll"]
 
 # A última fase é a usada sem --target, na produção ou quando executada no VS no modo normal
@@ -73,5 +93,5 @@ ENV Integrations__KeysPath=/var/lib/erp/chaves-integracao
 VOLUME /var/lib/erp/chaves-integracao
 WORKDIR /app
 COPY --from=publish /app/publish .
-COPY --from=web /web/dist/gerencial/browser ./wwwroot
+COPY --from=web-gerencial /web/gerencial/dist/browser ./wwwroot
 ENTRYPOINT ["dotnet", "Erp.Api.dll"]

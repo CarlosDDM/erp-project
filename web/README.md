@@ -1,50 +1,51 @@
 # Telas do ERP
 
-Angular 22. Três aplicações, uma para cada serviço, que compartilham o código de `core`, `ui` e `shared`:
+Angular 22. Três projetos independentes, um para cada serviço:
 
-- **PDV**: venda e caixa do operador, com entrada própria.
-- **Gerencial**: a tela inicial, Vendas, Catálogo, Estoque, Gestão e Integrações, e Configurações no topo.
-- **Conferência**: a contagem da mercadoria que chegou, no celular ou coletor, com entrada própria.
+- **`gerencial`**: a tela inicial, Vendas, Catálogo, Estoque, Gestão e Integrações, e Configurações no topo.
+- **`pdv`**: venda e caixa do operador, com entrada própria.
+- **`conferencia`**: a contagem da mercadoria que chegou, no celular ou coletor, com entrada própria.
 
-Cada uma é entregue pelo seu serviço (`src/Erp.Pdv.Api`, `src/Erp.Api` e `src/Erp.Conferencia.Api`), na raiz do próprio endereço, e cada um funciona com os outros parados. Nenhuma tela leva à outra.
+Cada um tem o próprio `package.json`, o próprio schema (só da API dele), os próprios testes e o próprio
+`npm start`: instala, compila, testa e publica sem os outros dois na máquina. O que é comum é o pacote
+[`comum`](comum/README.md) (`@erp/comum`). Nenhum projeto importa de outro.
+
+Cada tela é entregue pelo seu serviço (`src/Erp.Api`, `src/Erp.Pdv.Api` e `src/Erp.Conferencia.Api`), na raiz do
+próprio endereço, e cada uma funciona com os outros parados. Nenhuma tela leva à outra.
 
 ## Desenvolver
 
-Um terminal para cada comando, na raiz do repositório, com o banco atualizado:
+Com o banco atualizado, as APIs na raiz do repositório e a tela na pasta dela:
 
-| Comando                                        | Porta | O que sobe          |
-| ---------------------------------------------- | ----- | ------------------- |
-| `dotnet run --project src/Erp.Api`             | 5121  | API do Gerencial    |
-| `dotnet run --project src/Erp.Pdv.Api`         | 5122  | API do PDV          |
-| `dotnet run --project src/Erp.Conferencia.Api` | 5123  | API da Conferência  |
-| `npm start` (nesta pasta)                      | 4200  | Tela do Gerencial   |
-|                                                | 4201  | Tela do PDV         |
-|                                                | 4202  | Tela da Conferência |
+| Serviço     | API (na raiz)                                  | Porta | Tela (`npm start` em) | Porta |
+| ----------- | ---------------------------------------------- | ----- | --------------------- | ----- |
+| Gerencial   | `dotnet run --project src/Erp.Api`             | 5121  | `web/gerencial`       | 4200  |
+| PDV         | `dotnet run --project src/Erp.Pdv.Api`         | 5122  | `web/pdv`             | 4203  |
+| Conferência | `dotnet run --project src/Erp.Conferencia.Api` | 5123  | `web/conferencia`     | 4202  |
 
-Na primeira vez, `npm install`. Abra `http://localhost:4200` (Gerencial), `http://localhost:4201` (PDV) ou `http://localhost:4202` (Conferência); cada tela passa as chamadas de `/api` para a API dela. Outras portas: `WEB_PORT`, `PDV_WEB_PORT`, `CONFERENCIA_WEB_PORT`, `GERENCIAL_API_PORT`, `PDV_API_PORT` e `CONFERENCIA_API_PORT`.
+Na primeira vez, `npm ci` na pasta do projeto. Para subir as três telas de uma vez, `node dev.mjs` na raiz do
+repositório (opcional). Se a porta estiver em uso, o `npm start` para e diz qual. Outras portas: `WEB_PORT`,
+`PDV_WEB_PORT`, `CONFERENCIA_WEB_PORT`, `GERENCIAL_API_PORT`, `PDV_API_PORT` e `CONFERENCIA_API_PORT`.
 
 As três APIs leem o mesmo `src/Erp.Api/appsettings.json`.
 
 Enquanto não há login, a entrada só pergunta a loja e o operador, sem senha. Não use em uma loja de verdade.
 
-## Comandos
+## Testes de tela
 
-| Comando         | O que faz                                                                                        |
-| --------------- | ------------------------------------------------------------------------------------------------ |
-| `npm start`     | Telas em desenvolvimento, com atualização automática                                             |
-| `npm test`      | Testes de lógica e a separação dos módulos e das aplicações                                      |
-| `npm run e2e`   | Testes de tela no Edge, com os três serviços e um PostgreSQL temporário. Não usa o seu banco     |
-| `npm run api`   | Atualiza os tipos depois de uma mudança nas APIs, que precisam estar rodando em desenvolvimento  |
-| `npm run build` | Gera a versão final em `dist/gerencial/browser`, `dist/pdv/browser` e `dist/conferencia/browser` |
+Ficam no Edge, com os três serviços e um PostgreSQL temporário; não usam o seu banco. Os que abrem telas ou param
+serviços de mais de um lado estão em `tests/e2e`; os de um serviço só, na pasta `e2e` do projeto dele. Na
+primeira vez, `npm ci` nos três projetos e em `tests/e2e`. `npm run e2e` em `tests/e2e` gera as três telas e roda
+tudo; na pasta de um projeto, roda só os dele.
 
-Quando um teste de tela falha, `test-results/<teste>/servicos.log` guarda a saída dos serviços e os
-pedidos que ficaram sem resposta. A próxima execução apaga a pasta: copie antes o que for analisar.
+Quando um teste falha, `tests/e2e/test-results/<teste>/servicos.log` guarda a saída dos serviços e os pedidos
+que ficaram sem resposta. A próxima execução apaga a pasta: copie antes o que for analisar.
 
 ## Navegação
 
 - `/inicio` (no Gerencial) é a tela inicial: o vendido hoje, os caixas abertos, "Para resolver" e um bloco por módulo permitido, com um aviso só quando há o que fazer. Loja nova vê os primeiros passos. Quem tem um módulo só vai direto para ele ao entrar.
 - No celular a ordem é: vendido hoje, módulos, "Para resolver" com três linhas e "Ver todos", e os caixas abertos.
-- "Para resolver" junta as linhas de cada módulo (`module-todos.service.ts`), carregadas à parte: a falha de um não esconde as dos outros. As regras ficam em `shared/todo`, também usadas no Resumo da Gestão.
+- "Para resolver" junta as linhas de cada módulo (`module-todos.service.ts`, em cada módulo do Gerencial), carregadas à parte: a falha de um não esconde as dos outros. As regras ficam em `gerencial/src/app/shared/todo`, também usadas no Resumo da Gestão.
 - **Configurações** (`/configuracoes`, antes `/cadastros`) abre pelo botão do topo: lojas, logins, perfis e opções.
 - Dentro de um módulo, o menu mostra só as telas dele e "Todos os módulos". No celular abre por botão.
 - "Sair do PDV" volta à entrada do próprio PDV. O que o navegador guarda (operador, venda em andamento, lançamento a conferir) é de cada endereço, e a venda é guardada por operador.
@@ -52,9 +53,9 @@ pedidos que ficaram sem resposta. A próxima execução apaga a pasta: copie ant
 
 ## Identidade visual
 
-- Fundo cinza claro, superfícies brancas, linhas finas e um azul para ação. Vermelho é problema, verde é resultado bom e o amarelo aparece só no total do PDV. As cores ficam em `src/styles.css`.
+- Fundo cinza claro, superfícies brancas, linhas finas e um azul para ação. Vermelho é problema, verde é resultado bom e o amarelo aparece só no total do PDV. As cores ficam em `comum/src/styles.css`.
 - IBM Plex Sans, embutida (sem rede). Sem caixa alta nos rótulos.
-- Cada departamento tem uma cor, a mesma em todas as telas (`shared/catalog/departments.ts`), sempre ao lado do nome.
+- Cada departamento tem uma cor, a mesma em todas as telas (`comum/src/catalog/departments.ts`), sempre ao lado do nome.
 - Listas: tabela com linha de 48 px; no celular viram blocos (classe `list` e `m-title`, `m-value`, `m-sub`, `m-tag`, `m-menu`). A linha abre o registro (`uiRow`) e ações raras ficam no menu `⋯`.
 - Produto com foto mostra a foto; sem foto, só o texto.
 
@@ -119,28 +120,18 @@ Se a conta não der um custo positivo, ou não sobrar saldo, a média fica como 
 
 ## Organização
 
-| Pasta             | Conteúdo                                                                                                   |
-| ----------------- | ---------------------------------------------------------------------------------------------------------- |
-| `src/app/core`    | Acesso à API, operador, formatos e avisos                                                                  |
-| `src/app/ui`      | Componentes visuais, sem regra de negócio                                                                  |
-| `src/app/shared`  | Peças e serviços usados em mais de uma área: busca de produto, vendas, devoluções e lojas                  |
-| `src/app/shell`   | A casca do Gerencial: entrada, tela inicial e moldura com o menu                                           |
-| `src/app/modules` | Um por pasta: `pdv`, `conferencia`, `sales`, `catalog`, `stock`, `management`, `settings` e `integrations` |
-| `e2e`             | Testes de tela                                                                                             |
+| Pasta          | Conteúdo                                                                             |
+| -------------- | ------------------------------------------------------------------------------------ |
+| `comum`        | O pacote `@erp/comum`: acesso à API, formatos, componentes visuais e telas repetidas |
+| `comum-testes` | Só roda os testes do pacote comum                                                    |
+| `gerencial`    | `shell` (entrada, tela inicial e menu), `modules` e `shared`                         |
+| `pdv`          | Por tipo: `pages`, `components`, `layout` e `services`                               |
+| `conferencia`  | Por tipo: `pages` e `services`                                                       |
 
-O Gerencial começa em `src/main.ts` e `app.routes.ts`; o PDV, em `src/main.pdv.ts` e `pdv.routes.ts`; a Conferência, em `src/main.conferencia.ts` e `conferencia.routes.ts`, com as telas em `modules/conferencia`. Nela, `/entrar` é a entrada, `/` a lista de notas e `/nota/:id` a contagem.
+Em cada projeto, `core/api` tem o schema da API dele e o cliente tipado por esse schema.
 
-### Regras entre módulos
-
-- Um módulo não usa nada de outro. O que serve a mais de um fica em `shared`.
-- A casca só conhece o `module.ts` de cada módulo: nome, endereço, menu e como carregar. O resto é baixado ao abrir.
-- Nenhuma aplicação leva o código da outra.
-- Telas e componentes não chamam a API: usam um serviço (`*.service.ts`), que só existe dentro do módulo.
-- Para criar um módulo no Gerencial: uma pasta com `module.ts` e as rotas, uma linha em `shell/modules.ts` e o nome em `core/modules.ts` e `core/access.ts`.
-- Quem pode abrir cada módulo é decidido em `core/access.ts`. Veja `docs/permissoes.md`.
-- `npm run modulos` confere essas regras e roda junto com `npm test`.
-
-`src/app/core/api/schema.ts` e `openapi.json` são gerados: não edite à mão.
+Os módulos do Gerencial são separados em pastas por assunto; as regras estão em
+[`gerencial/README.md`](gerencial/README.md).
 
 O módulo Integrações recebe pedidos de fora (lojas virtuais e vendedores) pela API do Gerencial, que também os processa em segundo plano. Veja `docs/integracoes.md`.
 

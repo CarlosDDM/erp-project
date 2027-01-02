@@ -4,7 +4,7 @@ Decisão: cada usuário terá uma permissão e verá só os módulos liberados p
 
 ## Situação
 
-- **Telas: prontas.** `web/src/app/core/access.ts` é o único ponto que decide quais módulos a pessoa abre. O módulo sem permissão some da tela de módulos, o endereço digitado não abre, o código dele não é baixado e o aviso dele não é consultado.
+- **Telas: prontas.** `web/comum/src/core/access.ts` é o único ponto que decide quais módulos a pessoa abre. O módulo sem permissão some da tela de módulos, o endereço digitado não abre, o código dele não é baixado e o aviso dele não é consultado.
 - **Regra real: falta.** Ainda não há login, então hoje todo operador vê tudo.
 - **APIs: falta.** As três aceitam qualquer chamada, de qualquer pessoa. Separar o PDV e a Conferência do Gerencial limita o que cada endereço faz, mas não identifica quem chama.
 

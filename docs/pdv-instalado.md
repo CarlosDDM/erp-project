@@ -2,7 +2,7 @@
 
 O PDV continua funcionando no navegador, igual. Este programa para Windows abre a mesma tela, carregada do servidor da loja, com o cupom sem janela de impressão. Ele não tem regra, banco nem cópia das telas: **atualizar o servidor atualiza a tela**, e sem o servidor não se vende.
 
-O código fica em `desktop/`, separado do `web/`.
+O código fica em `desktop/`, separado do `web/`. Em desenvolvimento, a tela do PDV fica em `http://localhost:4203` (`npm start` em `web/pdv`).
 
 ## Gerar o instalador
 
@@ -77,8 +77,11 @@ A página do servidor roda isolada (`contextIsolation` e `sandbox`, sem Node). O
 Electron 45 e electron-builder 26, fixados em `desktop/package.json`. O Electron dá suporte às três últimas versões principais, e cada uma dura poucos meses (a 45 até abril de 2027, data prevista): atualize, rode os testes e gere de novo o instalador. Calendário em https://releases.electronjs.org/schedule.
 
 ```powershell
-cd web; npm ci; npm run build      # os testes usam as telas geradas
-cd ../desktop; npm ci; npm test
+cd web/gerencial;      npm ci; npm run build      # os testes usam as telas geradas
+cd ../pdv;             npm ci; npm run build
+cd ../conferencia;     npm ci; npm run build
+cd ../../tests/e2e;    npm ci                     # o servidor de teste
+cd ../../desktop;      npm ci; npm test
 ```
 
 Os testes abrem o programa pelo código, com pasta de dados temporária, contra os dois serviços e um PostgreSQL temporário (portas 5288 a 5293, 5296 e 5297). A impressão é trocada por um PDF e a inicialização do Windows não é tocada. Precisam de uma sessão com tela, porque abrem janelas.
