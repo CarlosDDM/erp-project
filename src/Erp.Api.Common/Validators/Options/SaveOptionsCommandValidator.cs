@@ -1,7 +1,7 @@
 using FluentValidation;
 using Erp.Application.Commands.Options.SaveOptions;
 
-namespace Erp.Api.Validators.Options;
+namespace Erp.Api.Common.Validators.Options;
 
 public sealed class SaveOptionsCommandValidator : AbstractValidator<SaveOptionsCommand>
 {

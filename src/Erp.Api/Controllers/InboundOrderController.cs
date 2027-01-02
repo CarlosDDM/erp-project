@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Erp.Api.Responses;
+using Erp.Api.Common.Controllers;
+using Erp.Api.Common.Responses;
 using Erp.Application.DTOs.Responses;
 using Erp.Application.Integrations;
 using Erp.Domain.ReadModels;

@@ -1,5 +1,5 @@
 using MediatR;
-using Erp.Api.Controllers;
+using Erp.Api.Common.Controllers;
 
 namespace Erp.Conferencia.Api.Controllers;
 

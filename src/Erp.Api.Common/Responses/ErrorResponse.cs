@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Erp.Api.Responses;
+namespace Erp.Api.Common.Responses;
 
 /// <summary>Formato único dos erros da API.</summary>
 /// <param name="Status">O mesmo código HTTP da resposta.</param>

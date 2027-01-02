@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Erp.Api.Responses;
+using Erp.Api.Common.Responses;
 using Erp.Application.Integrations;
 using Erp.Domain.Entities;
 using Erp.Domain.Interfaces;

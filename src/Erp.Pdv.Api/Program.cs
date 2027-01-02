@@ -1,7 +1,7 @@
 // Serviço do PDV: a venda, o caixa do operador e o que a tela dele lê. Não depende do Gerencial.
 using Microsoft.Extensions.Configuration.Json;
 using Microsoft.Extensions.FileProviders;
-using Erp.Api;
+using Erp.Api.Common;
 
 var builder = WebApplication.CreateBuilder(args);
 

@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Erp.Api.Common.Controllers;
 using Erp.Application.DTOs.Responses;
 using Erp.Application.DTOs.Requests;
 using Erp.Application.Queries.CashSessions.FindAllCashSession;

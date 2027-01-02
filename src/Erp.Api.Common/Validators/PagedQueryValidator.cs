@@ -1,7 +1,7 @@
 ﻿using FluentValidation;
 using Erp.Application.DTOs.Requests;
 
-namespace Erp.Api.Validators;
+namespace Erp.Api.Common.Validators;
 
 public class PagedQueryValidator<T> : AbstractValidator<T> where T : PagedRequest
 {

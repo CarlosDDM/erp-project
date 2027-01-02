@@ -1,6 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
-using Erp.Api.Responses;
+using Erp.Api.Common.Responses;
 using Erp.Application.Integrations;
 using Erp.Application.Interfaces;
 using Erp.Domain.Interfaces;

@@ -1,13 +1,13 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Erp.Api.Responses;
+using Erp.Api.Common.Responses;
 using Erp.Application.Commands.Orders.CancelOrder;
 using Erp.Application.DTOs.Requests;
 using Erp.Application.DTOs.Responses;
 using Erp.Application.Queries.Orders.FindAllOrder;
 using Erp.Application.Queries.Orders.FindOrder;
 
-namespace Erp.Api.Controllers;
+namespace Erp.Api.Common.Controllers;
 
 /// <summary>Consulta e cancelamento de vendas, que o PDV e o Gerencial fazem.</summary>
 public abstract class OrderControllerBase : ApiControllerBase

@@ -1,7 +1,8 @@
 ﻿using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Erp.Api.Responses;
+using Erp.Api.Common.Controllers;
+using Erp.Api.Common.Responses;
 using Erp.Application.Commands.Products.CreateProduct;
 using Erp.Application.Commands.Products.DeleteProduct;
 using Erp.Application.Commands.Products.SetProductBlock;

@@ -1,12 +1,12 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
-using Erp.Api.Middleware;
-using Erp.Api.Responses;
-using Erp.Api.Validators.Product;
+using Erp.Api.Common.Middleware;
+using Erp.Api.Common.Responses;
+using Erp.Api.Common.Validators.Products;
 using Erp.Application.Commands.Products.CreateProduct;
 using Erp.Infra.Ioc;
 
-namespace Erp.Api;
+namespace Erp.Api.Common;
 
 /// <summary>Montagem comum aos dois serviços: erros, respostas, validadores, regras e banco.</summary>
 public static class ErpApi

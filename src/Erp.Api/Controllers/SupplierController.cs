@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Erp.Api.Responses;
+using Erp.Api.Common.Controllers;
+using Erp.Api.Common.Responses;
 using Erp.Application.Commands.Suppliers.CreateSupplier;
 using Erp.Application.Commands.Suppliers.DisableSupplier;
 using Erp.Application.Commands.Suppliers.EnableSupplier;

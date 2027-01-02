@@ -1,5 +1,5 @@
 // Serviço Gerencial: vendas, catálogo, estoque, gestão e cadastros. A venda no caixa é do Erp.Pdv.Api.
-using Erp.Api;
+using Erp.Api.Common;
 using Erp.Api.Integrations;
 
 var builder = WebApplication.CreateBuilder(args);

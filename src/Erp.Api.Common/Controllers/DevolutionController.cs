@@ -1,6 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Erp.Api.Responses;
+using Erp.Api.Common.Responses;
 using Erp.Application.Commands.Devolutions.ApproveDevolution;
 using Erp.Application.Commands.Devolutions.CancelDevolution;
 using Erp.Application.Commands.Devolutions.CreateDevolution;
@@ -9,7 +9,7 @@ using Erp.Application.DTOs.Responses;
 using Erp.Application.Queries.Devolutions.FindAllDevolution;
 using Erp.Application.Queries.Devolutions.FindDevolution;
 
-namespace Erp.Api.Controllers;
+namespace Erp.Api.Common.Controllers;
 
 public sealed class DevolutionController : ApiControllerBase
 {

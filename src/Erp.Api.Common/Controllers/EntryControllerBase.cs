@@ -4,7 +4,7 @@ using Erp.Application.DTOs.Responses;
 using Erp.Application.Queries.Companies.FindAllCompany;
 using Erp.Application.Queries.Users.FindAllUser;
 
-namespace Erp.Api.Controllers;
+namespace Erp.Api.Common.Controllers;
 
 /// <summary>A entrada dos serviços de balcão (PDV e Conferência). O cadastro de lojas e operadores é no Gerencial.</summary>
 public abstract class EntryControllerBase : ApiControllerBase

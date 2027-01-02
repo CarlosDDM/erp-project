@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics;
-using Erp.Api.Responses;
+using Erp.Api.Common.Responses;
 
-namespace Erp.Api.Middleware;
+namespace Erp.Api.Common.Middleware;
 
 /// <summary>Registra o erro inesperado no log e devolve uma mensagem sem detalhes internos.</summary>
 internal sealed class GlobalExceptionHandler : IExceptionHandler

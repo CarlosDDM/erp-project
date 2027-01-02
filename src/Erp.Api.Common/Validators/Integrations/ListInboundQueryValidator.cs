@@ -1,7 +1,7 @@
 using FluentValidation;
 using Erp.Application.Integrations;
 
-namespace Erp.Api.Validators.Integrations;
+namespace Erp.Api.Common.Validators.Integrations;
 
 public sealed class ListInboundQueryValidator : PagedQueryValidator<ListInboundQuery>
 {

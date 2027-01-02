@@ -1,6 +1,6 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Erp.Api.Controllers;
+using Erp.Api.Common.Controllers;
 using Erp.Application.DTOs.Responses;
 using Erp.Application.Queries.Products.FindAllProduct;
 using Erp.Application.Queries.Products.FindProductByBarcode;

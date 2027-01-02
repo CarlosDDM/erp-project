@@ -1,7 +1,7 @@
 using FluentValidation;
 using Erp.Application.Queries.Pricing.FindAllPricing;
 
-namespace Erp.Api.Validators.Pricing;
+namespace Erp.Api.Common.Validators.Pricing;
 
 public sealed class FindAllPricingQueryValidator : PagedQueryValidator<FindAllPricingQuery>
 {

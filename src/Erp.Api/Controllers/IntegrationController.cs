@@ -1,8 +1,8 @@
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
+using Erp.Api.Common.Responses;
 using Erp.Api.Integrations;
-using Erp.Api.Responses;
 using Erp.Application.DTOs.Responses;
 using Erp.Application.Integrations;
 using Erp.Domain.Enums;

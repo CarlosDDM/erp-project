@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-using Erp.Api.Responses;
+using Erp.Api.Common.Controllers;
+using Erp.Api.Common.Responses;
 using Erp.Application.Commands.StockTransfers.CancelStockTransfer;
 using Erp.Application.Commands.StockTransfers.CreateStockTransfer;
 using Erp.Application.Commands.StockTransfers.ReceiveStockTransfer;

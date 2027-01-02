@@ -7,7 +7,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
-    <RootNamespace>Erp.Api</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
