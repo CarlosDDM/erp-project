@@ -9,7 +9,8 @@ O log de auditoria diz quem mudou, o quê, o valor antes e depois, e quando. Nã
 Com o nome escolhido na entrada, sem garantia:
 
 - Venda, sangria, suprimento, abertura e fechamento de caixa.
-- Compra, ajuste e transferência de estoque.
+- Ajuste e transferência de estoque.
+- Entrada de mercadoria: o histórico da nota guarda quem lançou, alterou, mandou conferir, finalizou a contagem, pediu nova contagem, resolveu diferença, concluiu, cancelou e estornou, com data e hora. Cada leitura da contagem guarda quem a fez.
 - Devolução, com a aprovação registrada no estoque e no caixa.
 - Bloqueio de produto em vigor.
 
@@ -17,16 +18,16 @@ Com o nome escolhido na entrada, sem garantia:
 
 1. **Preços:** preço de venda, preço de caixa ou fardo e markup. O histórico guarda valor e data, mas não a pessoa.
 2. **Logins, perfis e acesso por loja:** criar, desativar, trocar senha e mudar perfil.
-3. **Configurações:** opções gerais e de cada loja, como pedir e contar o dinheiro do caixa.
+3. **Configurações:** opções gerais e de cada loja, como pedir e contar o dinheiro do caixa e conferir a mercadoria.
 4. **Produtos:** cadastro, alteração, exclusão, categoria, caixas e múltiplos.
 5. **Desbloqueio de produto:** o bloqueio é apagado ao liberar, e some quem bloqueou e quem liberou.
 6. **Integrações:** trocar chave ou segredo, desligar canal, e aprovar, descartar, conferir ou processar de novo um pedido.
 7. **Cancelamentos:** venda cancelada antes do pagamento, devolução e transferência canceladas. Guardam a data, mas não a pessoa.
 8. **Cadastros:** lojas, dados fiscais, fornecedores e categorias.
 
-## Quando chegar a entrada de mercadoria
+## Entrada de mercadoria
 
-Ela deve nascer registrando quem lançou a nota, quem contou, quem aceitou a diferença, quem concluiu e quem estornou.
+Já registra a pessoa em cada passo (veja acima). O nome é o escolhido na entrada, sem senha: não prova quem fez. Com o login, a pessoa passa a vir dele.
 
 ## Regras para quando for feito
 

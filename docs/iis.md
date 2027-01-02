@@ -1,11 +1,12 @@
 # Publicar no IIS
 
-O sistema são dois **sites**, cada um com o seu pool e a sua porta (ou o seu domínio). Parar, atualizar ou quebrar um não afeta o outro.
+O sistema são três **sites**, cada um com o seu pool e a sua porta (ou o seu domínio). Parar, atualizar ou quebrar um não afeta os outros.
 
-| Site      | Porta de exemplo | Projeto           | Pool          |
-| --------- | ---------------- | ----------------- | ------------- |
-| Gerencial | 80               | `src/Erp.Api`     | ERP-Gerencial |
-| PDV       | 8081             | `src/Erp.Pdv.Api` | ERP-PDV       |
+| Site        | Porta de exemplo | Projeto                   | Pool            |
+| ----------- | ---------------- | ------------------------- | --------------- |
+| Gerencial   | 80               | `src/Erp.Api`             | ERP-Gerencial   |
+| PDV         | 8081             | `src/Erp.Pdv.Api`         | ERP-PDV         |
+| Conferência | 8082             | `src/Erp.Conferencia.Api` | ERP-Conferencia |
 
 Cada um é publicado na raiz do próprio site: não os coloque como aplicações dentro de outro, porque as telas procuram os arquivos e a API a partir de `/`. As portas são de exemplo: use as que quiser, ou o mesmo número com um domínio para cada um.
 
@@ -23,15 +24,17 @@ Na raiz do repositório:
 
 ```powershell
 cd web; npm ci; npm run build; cd ..
-dotnet publish src/Erp.Api     -c Release -o publicar/gerencial
-dotnet publish src/Erp.Pdv.Api -c Release -o publicar/pdv
-Copy-Item web/dist/gerencial/browser publicar/gerencial/wwwroot -Recurse
-Copy-Item web/dist/pdv/browser       publicar/pdv/wwwroot       -Recurse
+dotnet publish src/Erp.Api             -c Release -o publicar/gerencial
+dotnet publish src/Erp.Pdv.Api         -c Release -o publicar/pdv
+dotnet publish src/Erp.Conferencia.Api -c Release -o publicar/conferencia
+Copy-Item web/dist/gerencial/browser   publicar/gerencial/wwwroot   -Recurse
+Copy-Item web/dist/pdv/browser         publicar/pdv/wwwroot         -Recurse
+Copy-Item web/dist/conferencia/browser publicar/conferencia/wwwroot -Recurse
 ```
 
 Apague a pasta `publicar` antes de gerar de novo. Cada publicação já traz o `web.config`.
 
-Os dois levam uma cópia de `src/Erp.Api/appsettings.json`, com a conexão do banco e o acesso ao S3. Confira os valores de produção nas duas pastas, ou defina no servidor as variáveis de ambiente `ConnectionStrings__DefaultConnection` e `AWS__S3__...`, que valem para os dois. Quem lê essas pastas lê as senhas: dê acesso só aos administradores e às contas dos pools.
+Os três levam uma cópia de `src/Erp.Api/appsettings.json`, com a conexão do banco e o acesso ao S3 (a Conferência não usa o S3). Confira os valores de produção nas três pastas, ou defina no servidor as variáveis de ambiente `ConnectionStrings__DefaultConnection` e `AWS__S3__...`, que valem para todos. Os três usam o mesmo banco. Quem lê essas pastas lê as senhas: dê acesso só aos administradores e às contas dos pools.
 
 ## 3. Atualizar o banco
 
@@ -45,25 +48,27 @@ psql -h SERVIDOR -U USUARIO -d BANCO -f migracao.sql
 
 Faça uma cópia do banco antes.
 
-**Esta versão tem a migration `AddProductPackagings`** (caixas, fardos e múltiplos de venda). Sem ela, a versão nova não funciona, nos dois serviços. Ela não muda nenhuma venda já feita: as linhas antigas viram vendas avulsas. Cria também a tabela `Barcodes` e os gatilhos que não deixam um código de barras se repetir entre produtos e embalagens.
+**Esta versão tem a migration `AddGoodsReceipts`** (entrada de mercadoria com conferência). Aplique-a antes de subir a versão: sem ela, a versão nova não funciona, nos três serviços. As compras já registradas ficam como estão e continuam na lista, em **Estoque, Entradas, Compras sem nota**. A conferência antes de entrar no estoque começa **ligada**; para desligar, use Configurações, Opções.
 
-**A versão anterior tinha uma migration (`AddCashOptions`).** Ela cria a tabela das opções e muda o caixa: sem ela, a versão nova não funciona, nos dois serviços. Os caixas que já existem continuam com contagem. Nas lojas, as duas opções do caixa começam **desligadas**: quem quer continuar informando o dinheiro na abertura e contando no fechamento liga em Configurações, Opções, logo depois de atualizar.
+**A versão anterior tinha a migration `AddProductPackagings`** (caixas, fardos e múltiplos de venda). Sem ela, a versão nova não funciona. Ela não muda nenhuma venda já feita: as linhas antigas viram vendas avulsas. Cria também a tabela `Barcodes` e os gatilhos que não deixam um código de barras se repetir entre produtos e embalagens.
+
+**Antes dela veio a `AddCashOptions`.** Ela cria a tabela das opções e muda o caixa: sem ela, a versão nova não funciona. Os caixas que já existem continuam com contagem. Nas lojas, as duas opções do caixa começam **desligadas**: quem quer continuar informando o dinheiro na abertura e contando no fechamento liga em Configurações, Opções, logo depois de atualizar.
 
 ## 4. Criar os pools e os sites (uma vez)
 
 No Gerenciador do IIS:
 
-1. Em **Pools de Aplicativos**, crie `ERP-PDV` e `ERP-Gerencial`, os dois com **Versão do CLR .NET: Sem Código Gerenciado**. Não use o mesmo pool para os dois.
-2. Copie `publicar/pdv` e `publicar/gerencial` para o servidor, por exemplo em `C:\erp\pdv` e `C:\erp\gerencial`.
-3. Em **Sites**, escolha **Adicionar Site**: nome `ERP Gerencial`, pool `ERP-Gerencial`, pasta `C:\erp\gerencial`, porta 80. Repita para `ERP PDV`, pool `ERP-PDV`, pasta `C:\erp\pdv`, porta 8081. Se a porta 80 já é do `Default Web Site`, pare-o ou use outra.
-4. Dê leitura nas pastas a `IIS AppPool\ERP-PDV` e `IIS AppPool\ERP-Gerencial`, cada um na sua.
-5. Libere as portas no Firewall do Windows para a rede da loja e configure o HTTPS em cada site.
+1. Em **Pools de Aplicativos**, crie `ERP-PDV`, `ERP-Gerencial` e `ERP-Conferencia`, os três com **Versão do CLR .NET: Sem Código Gerenciado**. Não use o mesmo pool para dois sites.
+2. Copie `publicar/pdv`, `publicar/gerencial` e `publicar/conferencia` para o servidor, por exemplo em `C:\erp\pdv`, `C:\erp\gerencial` e `C:\erp\conferencia`.
+3. Em **Sites**, escolha **Adicionar Site**: nome `ERP Gerencial`, pool `ERP-Gerencial`, pasta `C:\erp\gerencial`, porta 80. Repita para `ERP PDV`, pool `ERP-PDV`, pasta `C:\erp\pdv`, porta 8081, e para `ERP Conferencia`, pool `ERP-Conferencia`, pasta `C:\erp\conferencia`, porta 8082. Se a porta 80 já é do `Default Web Site`, pare-o ou use outra.
+4. Dê leitura nas pastas a `IIS AppPool\ERP-PDV`, `IIS AppPool\ERP-Gerencial` e `IIS AppPool\ERP-Conferencia`, cada um na sua.
+5. Libere as portas no Firewall do Windows para a rede da loja e configure o HTTPS em cada site. O celular ou coletor de quem confere precisa alcançar o endereço da Conferência pela rede da loja.
 
-Confira: `http://servidor/api/status` e `http://servidor:8081/api/status` respondem `Healthy`. Depois abra `http://servidor/` no escritório e `http://servidor:8081/` nos caixas. Nos caixas, se quiser, instale o programa do PDV: `docs/pdv-instalado.md`.
+Confira: `http://servidor/api/status`, `http://servidor:8081/api/status` e `http://servidor:8082/api/status` respondem `Healthy`. Depois abra `http://servidor/` no escritório, `http://servidor:8081/` nos caixas e `http://servidor:8082/` no aparelho de quem confere. Nos caixas, se quiser, instale o programa do PDV: `docs/pdv-instalado.md`.
 
 ### Quem já publicou em /gerencial e /pdv
 
-A versão nova não funciona dentro de um caminho. Remova as duas aplicações do site antigo e crie os dois sites acima, com os mesmos pools. Antes, feche no PDV as vendas em andamento e resolva o que estiver pedindo "Conferir de novo": o que o navegador guarda não passa de um endereço para outro, e cada caixa escolhe loja e operador de novo. Nos canais, copie o **Endereço de entrega do webhook** novo para o WooCommerce.
+A versão nova não funciona dentro de um caminho. Remova as duas aplicações do site antigo e crie os sites acima, com os mesmos pools para o Gerencial e o PDV (a Conferência é nova). Antes, feche no PDV as vendas em andamento e resolva o que estiver pedindo "Conferir de novo": o que o navegador guarda não passa de um endereço para outro, e cada caixa escolhe loja e operador de novo. Nos canais, copie o **Endereço de entrega do webhook** novo para o WooCommerce.
 
 ## 5. Integrações: o que o Gerencial precisa a mais
 
@@ -93,11 +98,11 @@ Exemplo do Gerencial, com o PDV vendendo normalmente:
 3. Substitua o conteúdo de `C:\erp\gerencial`, mantendo o `appsettings.json` se você o ajustou no servidor.
 4. Inicie o pool.
 
-Para o PDV é igual, com o pool `ERP-PDV`.
+Para o PDV é igual, com o pool `ERP-PDV`, e para a Conferência, com o pool `ERP-Conferencia`.
 
 Depois de atualizar o Gerencial, confira na loja virtual se o webhook continua **Ativo** (WooCommerce, Configurações, Avançado, Webhooks). Com o pool parado o WooCommerce recebe erro e, depois de algumas falhas seguidas, desliga o webhook sem avisar a loja.
 
-Os dois usam o mesmo banco e as mesmas regras. Se a versão nova tem migration, ou mudou uma regra de venda, estoque ou caixa, atualize os dois. Uma migration que remove ou renomeia coluna quebra o serviço que ficou na versão antiga.
+Os três usam o mesmo banco e as mesmas regras. Se a versão nova tem migration, ou mudou uma regra de venda, estoque, caixa ou conferência, atualize os três. Uma migration que remove ou renomeia coluna quebra o serviço que ficou na versão antiga.
 
 ## Quando algo não abre
 
