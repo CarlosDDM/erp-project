@@ -4,6 +4,7 @@ import {
   DestroyRef,
   inject,
   input,
+  linkedSignal,
   model,
   signal,
 } from '@angular/core';
@@ -94,13 +95,15 @@ const SHOWN = 12;
 export class SupplierSearch {
   readonly value = model<number | null>(null);
   readonly placeholder = input('Nome ou CNPJ');
+  /** O nome de quem já vem escolhido, como em uma nota salva. */
+  readonly initial = input('');
 
   private readonly suppliersService = inject(SuppliersService);
   private readonly toasts = inject(Toasts);
   private timer?: ReturnType<typeof setTimeout>;
   private latest = 0;
 
-  protected readonly text = signal('');
+  protected readonly text = linkedSignal(() => this.initial());
   protected readonly results = signal<Supplier[]>([]);
   protected readonly total = signal(0);
   protected readonly active = signal(0);

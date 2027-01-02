@@ -41,6 +41,8 @@ export class NumberInput {
   readonly decimals = input(3);
   readonly label = input<string>();
   readonly testId = input<string>();
+  /** Casas sempre mostradas no valor que vem de fora, como os centavos de um preço. */
+  readonly minDecimals = input(0);
   protected readonly text = signal('');
   protected readonly invalid = signal(false);
 
@@ -49,7 +51,15 @@ export class NumberInput {
     effect(() => {
       const value = this.value();
       if (value !== parseNumber(this.text(), this.decimals()) && !this.invalid())
-        this.text.set(value == null ? '' : String(value).replace('.', ','));
+        this.text.set(
+          value == null
+            ? ''
+            : value.toLocaleString('pt-BR', {
+                minimumFractionDigits: this.minDecimals(),
+                maximumFractionDigits: this.decimals(),
+                useGrouping: false,
+              }),
+        );
     });
   }
 

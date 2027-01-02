@@ -1,5 +1,5 @@
 import { settle } from '../modules/pdv/components/payment';
-import { lineCost } from '../modules/stock/purchase-line';
+import { apportion, noteTotals } from '../modules/stock/receipt-cost';
 import { flatten } from '../shared/catalog/category-tree';
 import { parseEntry } from '../shared/catalog/product-search';
 import { parseNumber } from '../ui/number-input';
@@ -49,17 +49,32 @@ describe('número digitado', () => {
   });
 });
 
-it('custo da compra segue a conta da API', () => {
-  expect(
-    lineCost({
-      quantity: 100,
-      unitPrice: 5,
-      discount: 20,
-      freight: 40,
-      addedTaxes: 30,
-      recoverableTaxes: 60,
-    }),
-  ).toEqual({ real: 550, net: 490 });
+describe('custo da nota', () => {
+  it('divide em centavos sem sobrar nem faltar', () => {
+    expect(apportion(100, [1, 1, 1])).toEqual([33.34, 33.33, 33.33]);
+    expect(apportion(90, [528, 636, 364.8, 270])).toEqual([26.42, 31.82, 18.25, 13.51]);
+    expect(apportion(0, [1, 2])).toEqual([0, 0]);
+  });
+
+  it('o custo por unidade segue a conta da API', () => {
+    const line = (quantity: number, unitPrice: number, packageUnits: number) => ({
+      quantity,
+      unitPrice,
+      packageUnits,
+    });
+    const totals = noteTotals(
+      [line(4, 132, 6), line(2, 318, 20), line(10, 36.48, 6), line(30, 9, 1)],
+      { freight: 90, discount: null, addedTaxes: null },
+    );
+
+    expect([totals.products, totals.total]).toEqual([1798.8, 1888.8]);
+    expect(totals.lines.map((l) => [l.units, Number(l.unitCost!.toFixed(2))])).toEqual([
+      [24, 23.1],
+      [40, 16.7],
+      [60, 6.38],
+      [30, 9.45],
+    ]);
+  });
 });
 
 it('árvore de categorias vira lista com caminho', () => {

@@ -1,0 +1,100 @@
+.state {
+  margin-bottom: 20px;
+}
+.alarm,
+.notice {
+  max-width: none;
+  padding: 14px 18px;
+  border-radius: 8px;
+}
+.alarm {
+  background: var(--red-tint);
+}
+.notice {
+  background: var(--tint);
+}
+.alarm strong,
+.notice strong {
+  margin-right: 8px;
+}
+td ui-badge + ui-badge {
+  margin-left: 6px;
+}
+.todo button + button {
+  margin-left: 8px;
+}
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.cards > ui-panel {
+  flex: 2 1 360px;
+}
+.cards > .charge {
+  flex: 1 1 280px;
+}
+.cards p + p {
+  margin-top: 8px;
+}
+.money {
+  font-size: 28px;
+  font-weight: 700;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px 20px;
+  margin: 0;
+}
+.facts .wide {
+  grid-column: 1 / -1;
+}
+dt {
+  color: var(--soft);
+  font-size: 14px;
+}
+dd {
+  margin: 0;
+}
+th small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+.history {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+.history li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.history li:first-child {
+  border-top: 0;
+}
+.history small {
+  display: block;
+  font-size: 14px;
+}
+.history time {
+  white-space: nowrap;
+}
+.link {
+  min-height: 260px;
+  align-content: start;
+}
+@media (max-width: 600px) {
+  .todo {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .todo button + button {
+    margin-left: 0;
+  }
+}

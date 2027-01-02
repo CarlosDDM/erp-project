@@ -15,6 +15,11 @@ const tones: Record<string, string> = {
   Canceled: 'bad',
   Approved: 'good',
   Received: 'good',
+  AwaitingCount: 'info',
+  Counted: 'info',
+  Divergent: 'bad',
+  Completed: 'good',
+  Reversed: 'bad',
 };
 
 /** Selo curto. Sempre com texto: a cor nunca diz sozinha. */

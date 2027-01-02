@@ -9,6 +9,7 @@ import { blockFor } from '../catalog/blocks';
 export const RANK = {
   inbound: 0,
   loss: 1,
+  receipt: 1.5,
   devolution: 2,
   noPrice: 3,
   below: 4,
@@ -63,7 +64,7 @@ export function emptyTodos(
       rank: RANK.empty,
       title: `${s.productName} sem saldo`,
       note: `Zerado em ${store}`,
-      action: canStock ? { label: 'Comprar', link: ['/estoque/compras/nova'] } : undefined,
+      action: canStock ? { label: 'Comprar', link: ['/estoque/entradas/nova'] } : undefined,
     }));
 }
 

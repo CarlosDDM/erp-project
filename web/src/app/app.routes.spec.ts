@@ -51,8 +51,8 @@ async function open(url: string, allowed: ModuleId[], operator = true) {
 
 describe('permissão por módulo', () => {
   it('abre o módulo permitido', async () => {
-    const result = await open('/estoque/compras', ['stock']);
-    expect(result).toMatchObject({ url: '/estoque/compras', downloaded: ['stock'] });
+    const result = await open('/estoque/entradas', ['stock']);
+    expect(result).toMatchObject({ url: '/estoque/entradas', downloaded: ['stock'] });
   });
 
   it('endereço digitado de módulo proibido cai nos módulos, sem baixar o código', async () => {

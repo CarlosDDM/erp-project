@@ -1,22 +1,17 @@
 import { ChangeDetectionStrategy, Component, inject, linkedSignal, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { PurchasesService } from './purchases.service';
-import { lastDays, toInstants } from '../../core/dates';
 import { FORMATS } from '../../core/format';
 import { load } from '../../core/load';
 import { SupplierSearch } from './supplier-search';
 import { UI } from '../../ui';
-import { PeriodFilter } from '../../ui/period';
 
 @Component({
-  selector: 'app-purchases',
-  imports: [UI, FORMATS, RouterLink, PeriodFilter, SupplierSearch],
+  selector: 'app-old-purchases',
+  imports: [UI, FORMATS, SupplierSearch],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<ui-page-header title="Compras"
-      ><a uiButton routerLink="/estoque/compras/nova">Registrar compra</a></ui-page-header
-    >
+  template: `<p class="soft">Compras registradas antes da entrada com nota.</p>
     <ui-filters>
-      <ui-period [(value)]="period" /><ui-field label="Fornecedor"
+      <ui-field label="Fornecedor"
         ><app-supplier-search placeholder="Todos os fornecedores" [(value)]="supplier"
       /></ui-field>
     </ui-filters>
@@ -55,18 +50,16 @@ import { PeriodFilter } from '../../ui/period';
           </div>
           <ui-pagination [total]="list.totalCount" [size]="size" [(page)]="page" />
         } @else {
-          <ui-empty text="Nenhuma compra neste período." />
+          <ui-empty text="Nenhuma compra sem nota." />
         }
       }
     </ui-load>`,
 })
-export class Purchases {
+export class OldPurchases {
   private readonly purchasesService = inject(PurchasesService);
   protected readonly size = 20;
-  protected readonly period = signal(lastDays(30));
   protected readonly supplier = signal<number | null>(null);
   protected readonly page = linkedSignal(() => {
-    this.period();
     this.supplier();
     return 1;
   });
@@ -75,7 +68,6 @@ export class Purchases {
       Page: this.page(),
       PageSize: this.size,
       SupplierId: this.supplier() ?? undefined,
-      ...toInstants(this.period()),
     }),
     (query) => this.purchasesService.list(query),
   );

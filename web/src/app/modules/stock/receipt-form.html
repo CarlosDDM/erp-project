@@ -1,0 +1,247 @@
+<ui-page-header [title]="title()" [text]="subtitle()">
+  <a uiButton kind="quiet" routerLink="/estoque/entradas">Voltar às entradas</a>
+  <button
+    uiButton
+    kind="secondary"
+    type="button"
+    [busy]="busy()"
+    [disabled]="!complete()"
+    (click)="draft()"
+  >
+    Salvar rascunho
+  </button>
+  @if (checkGoods()) {
+    <button uiButton type="button" [busy]="busy()" [disabled]="!ready()" (click)="send()">
+      Mandar conferir
+    </button>
+  } @else {
+    <button
+      uiButton
+      type="button"
+      [busy]="busy()"
+      [disabled]="!ready() || warnings().length > 0"
+      (click)="finish()"
+    >
+      Concluir entrada
+    </button>
+  }
+</ui-page-header>
+
+<app-receipt-steps status="Draft" />
+
+<div class="stack">
+  <ui-panel box>
+    <div class="head">
+      <ui-field label="Fornecedor" class="supplier"
+        ><app-supplier-search
+          placeholder="Nome ou CNPJ"
+          [initial]="receipt()?.supplierName ?? ''"
+          [value]="form().supplierId"
+          (valueChange)="set('supplierId', $event)"
+      /></ui-field>
+      <ui-field label="Número da nota"
+        ><input maxlength="20" [ngModel]="form().number" (ngModelChange)="set('number', $event)"
+      /></ui-field>
+      <ui-field label="Série"
+        ><input maxlength="3" [ngModel]="form().series" (ngModelChange)="set('series', $event)"
+      /></ui-field>
+      <ui-field label="Emissão"
+        ><input type="date" [ngModel]="form().issuedOn" (ngModelChange)="set('issuedOn', $event)"
+      /></ui-field>
+      <ui-field label="Chegada"
+        ><input type="date" [ngModel]="form().arrivedOn" (ngModelChange)="set('arrivedOn', $event)"
+      /></ui-field>
+      @if (!receipt() && (companies.data()?.length ?? 0) > 1) {
+        <ui-field label="Loja" class="supplier"
+          ><app-company-select [value]="company()" (valueChange)="company.set($event!)"
+        /></ui-field>
+      }
+      <ui-field label="Observação" class="wide"
+        ><input maxlength="500" [ngModel]="form().note" (ngModelChange)="set('note', $event)"
+      /></ui-field>
+    </div>
+    @if (!form().number.trim()) {
+      <p class="soft warn">
+        Sem o número, o sistema não avisa se a mesma nota for lançada duas vezes.
+      </p>
+    }
+    @if (receipt() && (companies.data()?.length ?? 0) > 1) {
+      <p class="soft warn">Loja: {{ receipt()!.companyName }}</p>
+    }
+  </ui-panel>
+
+  <div class="search">
+    <ui-icon name="barcode" />
+    <app-product-search
+      label="Produto da nota"
+      placeholder="Passe o código ou digite o produto"
+      [showPrice]="false"
+      [note]="entryNote()"
+      (picked)="add($event)"
+    />
+  </div>
+
+  @for (w of warnings(); track w) {
+    <p class="blocked" role="alert">{{ w }}</p>
+  }
+
+  @if (form().lines.length) {
+    <div class="box">
+      <table class="list">
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th>Veio em</th>
+            <th class="num">Quantidade</th>
+            <th class="num">Preço</th>
+            <th class="num">Total</th>
+            <th class="num c-extra">Entra no estoque</th>
+            <th class="num">Custo por un.</th>
+            <th><span class="sr-only">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of form().lines; track l.key; let i = $index) {
+            <tr>
+              <th class="m-title">
+                {{ l.name }}
+                @if (l.note) {
+                  <small class="soft">{{ l.note }}</small>
+                }
+              </th>
+              <td data-label="Veio em">
+                <select
+                  class="pack"
+                  [attr.aria-label]="'Veio em, ' + l.name"
+                  [ngModel]="l.packagingId"
+                  (ngModelChange)="pack(l, $event)"
+                >
+                  <option [ngValue]="null">{{ l.kg ? 'Quilo ou litro' : 'Unidade' }}</option>
+                  @for (p of packagings(l); track p.id) {
+                    <option [ngValue]="p.id">{{ p.name }} com {{ p.units }}</option>
+                  }
+                </select>
+              </td>
+              <td class="num" data-label="Quantidade">
+                <ui-number
+                  class="qty"
+                  [label]="'Quantidade, ' + l.name"
+                  [testId]="'qtd-' + i"
+                  [value]="l.quantity"
+                  (valueChange)="edit(l, { quantity: $event })"
+                />
+              </td>
+              <td class="num" data-label="Preço">
+                <ui-number
+                  class="price"
+                  [decimals]="6"
+                  [minDecimals]="2"
+                  [label]="'Preço, ' + l.name"
+                  [testId]="'preco-' + i"
+                  [value]="l.unitPrice"
+                  (valueChange)="edit(l, { unitPrice: $event })"
+                />
+              </td>
+              <td class="num m-value">
+                <strong>{{ totals().lines[i].total | money }}</strong>
+              </td>
+              <td class="num c-extra" data-label="Entra no estoque">
+                {{ totals().lines[i].units | qty }} {{ l.kg ? '' : 'un.' }}
+              </td>
+              <td class="num soft" data-label="Custo por un.">
+                {{ totals().lines[i].unitCost | money }}
+              </td>
+              <td class="m-menu">
+                <ui-menu [label]="'Mais ações de ' + l.name">
+                  <button type="button" role="menuitem" (click)="noting.set(l)">Observação</button>
+                  <button type="button" role="menuitem" class="bad" (click)="remove(l)">
+                    Remover
+                  </button>
+                </ui-menu>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <ui-empty text="Passe o código ou digite o nome para incluir os produtos da nota." />
+  }
+
+  <div class="foot">
+    <div class="values">
+      <ui-field label="Frete"
+        ><ui-money testId="frete" [value]="form().freight" (valueChange)="set('freight', $event)"
+      /></ui-field>
+      <ui-field label="Desconto"
+        ><ui-money
+          testId="desconto"
+          [value]="form().discount"
+          (valueChange)="set('discount', $event)"
+      /></ui-field>
+      <ui-field label="IPI e ICMS-ST"
+        ><ui-money
+          testId="impostos"
+          [value]="form().addedTaxes"
+          (valueChange)="set('addedTaxes', $event)"
+      /></ui-field>
+      <ui-field label="Impostos recuperáveis"
+        ><ui-money
+          testId="recuperaveis"
+          [value]="form().recoverableTaxes"
+          (valueChange)="set('recoverableTaxes', $event)"
+      /></ui-field>
+      <p class="soft wide">
+        Os valores da nota inteira são divididos entre os itens, e o custo por unidade já inclui a
+        parte de cada um.
+      </p>
+    </div>
+    <dl>
+      <div>
+        <dt>Produtos</dt>
+        <dd>{{ totals().products | money }}</dd>
+      </div>
+      @if (form().discount) {
+        <div>
+          <dt>Desconto</dt>
+          <dd>− {{ form().discount | money }}</dd>
+        </div>
+      }
+      @if (form().freight) {
+        <div>
+          <dt>Frete</dt>
+          <dd>{{ form().freight | money }}</dd>
+        </div>
+      }
+      @if (form().addedTaxes) {
+        <div>
+          <dt>IPI e ICMS-ST</dt>
+          <dd>{{ form().addedTaxes | money }}</dd>
+        </div>
+      }
+      <div class="sum">
+        <dt>Total da nota</dt>
+        <dd>{{ totals().total | money }}</dd>
+      </div>
+    </dl>
+  </div>
+
+  @if (receipt()) {
+    <div class="row end">
+      <button uiButton kind="quiet" type="button" [busy]="busy()" (click)="cancel()">
+        Cancelar nota
+      </button>
+    </div>
+  }
+</div>
+
+@if (noting(); as line) {
+  <ui-dialog [title]="'Observação: ' + line.name" (closed)="noting.set(null)">
+    <form class="stack" (ngSubmit)="saveNote(text.value)">
+      <ui-field label="Observação do item">
+        <textarea #text maxlength="300" [value]="line.note ?? ''"></textarea>
+      </ui-field>
+      <div class="row end"><button uiButton>Guardar</button></div>
+    </form>
+  </ui-dialog>
+}

@@ -1,0 +1,108 @@
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1.3fr) minmax(0, 0.6fr) repeat(
+      2,
+      minmax(0, 1.3fr)
+    );
+  gap: 14px;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+.warn {
+  margin-top: 10px;
+}
+.search {
+  position: relative;
+  max-width: 586px;
+}
+.search > ui-icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  z-index: 1;
+  transform: translateY(-50%);
+  color: var(--soft);
+  font-size: 18px;
+}
+.search ::ng-deep input {
+  height: 46px;
+  padding-left: 42px;
+}
+.blocked {
+  max-width: none;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: var(--red-tint);
+  color: var(--red);
+  font-weight: 600;
+}
+th small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+.pack {
+  min-width: 140px;
+}
+.qty {
+  display: inline-block;
+  width: 90px;
+}
+.price {
+  display: inline-block;
+  width: 110px;
+}
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+}
+.values {
+  flex: 1 1 520px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+}
+dl {
+  flex: 0 1 340px;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+dt {
+  color: var(--soft);
+}
+dd {
+  margin: 0;
+}
+.sum {
+  font-size: 19px;
+  font-weight: 600;
+}
+.sum dt {
+  color: var(--ink);
+}
+@media (max-width: 900px) {
+  .head {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .head .supplier {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 600px) {
+  .pack,
+  .qty,
+  .price {
+    width: 150px;
+    min-width: 0;
+  }
+}

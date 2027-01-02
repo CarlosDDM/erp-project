@@ -4,11 +4,11 @@ export const stockModule: AppModule = {
   id: 'stock',
   path: 'estoque',
   name: 'Estoque',
-  description: 'Saldos, compras, transferências e fornecedores',
+  description: 'Saldos, entradas, transferências e fornecedores',
   icon: 'stock',
   links: [
     { path: '', label: 'Saldos' },
-    { path: 'compras', label: 'Compras' },
+    { path: 'entradas', label: 'Entradas' },
     { path: 'transferencias', label: 'Transferências' },
     { path: 'fornecedores', label: 'Fornecedores' },
   ],

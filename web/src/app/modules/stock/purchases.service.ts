@@ -1,16 +1,12 @@
 import { Injectable, inject } from '@angular/core';
-import { Api, BodyOf, QueryOf } from '../../core/api/api';
+import { Api, QueryOf } from '../../core/api/api';
 
-/** Compras de fornecedores. */
+/** Compras anteriores à entrada com nota. As novas são geradas ao concluir uma entrada. */
 @Injectable()
 export class PurchasesService {
   private readonly api = inject(Api);
 
   list(query: QueryOf<'/api/Purchase'>) {
-    return this.api.get('/api/Purchase', { query });
-  }
-
-  create(body: BodyOf<'post', '/api/Purchase'>) {
-    return this.api.post('/api/Purchase', { body });
+    return this.api.get('/api/Purchase', { query: { ...query, WithoutReceipt: true } });
   }
 }

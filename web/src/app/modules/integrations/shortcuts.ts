@@ -59,7 +59,7 @@ export function shortcuts(
     case 'InsufficientStock':
       return [
         { label: 'Ajustar estoque', module: 'stock', link: ['/estoque'] },
-        { label: 'Registrar compra', module: 'stock', link: ['/estoque/compras/nova'] },
+        { label: 'Lançar entrada', module: 'stock', link: ['/estoque/entradas/nova'] },
       ];
     case 'SaleBlocked':
     case 'InvalidQuantity':

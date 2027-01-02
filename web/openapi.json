@@ -1,7 +1,7 @@
 {
   "openapi": "3.2.0",
   "info": {
-    "title": "ERP (Gerencial e PDV)",
+    "title": "ERP (Gerencial, PDV e Conferência)",
     "version": "1.0.0"
   },
   "paths": {
@@ -3959,38 +3959,30 @@
         }
       }
     },
-    "/api/Purchase": {
-      "post": {
+    "/api/Purchase/{id}": {
+      "get": {
         "tags": [
           "Purchase"
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreatePurchaseRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreatePurchaseRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreatePurchaseRequest"
-              }
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
             }
-          },
-          "required": true
-        },
+          }
+        ],
         "responses": {
-          "201": {
-            "description": "Created",
+          "200": {
+            "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreatedPurchaseResponse"
+                  "$ref": "#/components/schemas/PurchaseResponse"
                 }
               }
             }
@@ -4015,16 +4007,6 @@
               }
             }
           },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
           "500": {
             "description": "Internal Server Error",
             "content": {
@@ -4036,7 +4018,9 @@
             }
           }
         }
-      },
+      }
+    },
+    "/api/Purchase": {
       "get": {
         "tags": [
           "Purchase"
@@ -4080,6 +4064,14 @@
             "schema": {
               "type": "string",
               "format": "date-time"
+            }
+          },
+          {
+            "name": "WithoutReceipt",
+            "in": "query",
+            "description": "Só as compras antigas, que não vieram de uma nota.",
+            "schema": {
+              "type": "boolean"
             }
           },
           {
@@ -4143,10 +4135,127 @@
         }
       }
     },
-    "/api/Purchase/{id}": {
+    "/api/Receipt": {
       "get": {
         "tags": [
-          "Purchase"
+          "Receipt"
+        ],
+        "parameters": [
+          {
+            "name": "CompanyId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "SupplierId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Status",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/GoodsReceiptStatus"
+            }
+          },
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginationResponseOfReceiptListResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Receipt"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveReceiptRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveReceiptRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveReceiptRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Receipt/{id}": {
+      "get": {
+        "tags": [
+          "Receipt"
         ],
         "parameters": [
           {
@@ -4166,13 +4275,13 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PurchaseResponse"
+                  "$ref": "#/components/schemas/ReceiptResponse"
                 }
               }
             }
           },
-          "400": {
-            "description": "Bad Request",
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -4180,9 +4289,58 @@
                 }
               }
             }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Receipt"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveReceiptRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveReceiptRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveReceiptRequest"
+              }
+            }
           },
-          "404": {
-            "description": "Not Found",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -4190,9 +4348,365 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/Receipt/{id}/send": {
+      "post": {
+        "tags": [
+          "Receipt"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptActionRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptActionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptActionRequest"
+              }
+            }
           },
-          "500": {
-            "description": "Internal Server Error",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Receipt/{id}/recount": {
+      "post": {
+        "tags": [
+          "Receipt"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptActionRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptActionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Receipt/{id}/decisions": {
+      "post": {
+        "tags": [
+          "Receipt"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveDifferenceRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveDifferenceRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveDifferenceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Receipt/{id}/complete": {
+      "post": {
+        "tags": [
+          "Receipt"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptActionRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptActionRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Receipt/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Receipt"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptReasonRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptReasonRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptReasonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Receipt/{id}/reverse": {
+      "post": {
+        "tags": [
+          "Receipt"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptReasonRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptReasonRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptReasonRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "application/json": {
                 "schema": {
@@ -8741,7 +9255,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PdvEntryResponse"
+                  "$ref": "#/components/schemas/EntryResponse"
                 }
               }
             }
@@ -9156,10 +9670,676 @@
           }
         }
       }
+    },
+    "/api/Counting": {
+      "get": {
+        "tags": [
+          "Counting"
+        ],
+        "parameters": [
+          {
+            "name": "companyId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CountingNoteResponse"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Counting/{id}": {
+      "get": {
+        "tags": [
+          "Counting"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountingResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Counting/products": {
+      "get": {
+        "tags": [
+          "Counting"
+        ],
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CountingProductResponse"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Counting/{id}/reads": {
+      "post": {
+        "tags": [
+          "Counting"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CountingReadRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CountingReadRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CountingReadRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountingReadResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/Counting/{id}/finish": {
+      "post": {
+        "tags": [
+          "Counting"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinishCountingRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinishCountingRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinishCountingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "CountedItemResponse": {
+        "required": [
+          "productId",
+          "code",
+          "name",
+          "type",
+          "counted",
+          "damaged",
+          "note",
+          "lastReadAt",
+          "lastPackagingName",
+          "lastPackageUnits",
+          "lastUnits"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ProductType"
+              }
+            ]
+          },
+          "counted": {
+            "type": "number",
+            "format": "double"
+          },
+          "damaged": {
+            "type": "number",
+            "format": "double"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastReadAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastPackagingName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastPackageUnits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastUnits": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "description": "O que já foi contado de um produto, ou de um código que o cadastro não conhece."
+      },
+      "CountingNoteResponse": {
+        "required": [
+          "id",
+          "supplierName",
+          "number",
+          "arrivedOn",
+          "sentAt",
+          "recount",
+          "startedBy"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "supplierName": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "arrivedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "sentAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "recount": {
+            "type": "boolean"
+          },
+          "startedBy": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "CountingPackagingResponse": {
+        "required": [
+          "id",
+          "name",
+          "units"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "units": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "CountingProductResponse": {
+        "required": [
+          "id",
+          "name",
+          "brand",
+          "barcode",
+          "type",
+          "packagings"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "barcode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "type": {
+            "$ref": "#/components/schemas/ProductType"
+          },
+          "packagings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CountingPackagingResponse"
+            }
+          }
+        }
+      },
+      "CountingReadRequest": {
+        "required": [
+          "id",
+          "round",
+          "userId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "round": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "productId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "quantity": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "damaged": {
+            "type": "number",
+            "format": "double",
+            "default": 0
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "expectedTotal": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "expectedDamaged": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          }
+        },
+        "description": "Uma leitura ou um acerto. `Id` é gerado no aparelho: reenviar a mesma leitura não soma de novo. Sem\r\n`Quantity`, um código lido soma uma unidade ou uma embalagem. `ExpectedTotal` e\r\n`ExpectedDamaged` são o que a tela mostrava quando a pessoa digitou um total."
+      },
+      "CountingReadResponse": {
+        "required": [
+          "item",
+          "needsWeight"
+        ],
+        "type": "object",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/CountedItemResponse"
+          },
+          "needsWeight": {
+            "type": "boolean"
+          }
+        },
+        "description": "Produto por quilo não soma sozinho: a tela pede o peso."
+      },
+      "CountingResponse": {
+        "required": [
+          "id",
+          "supplierName",
+          "number",
+          "round",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "supplierName": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "round": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CountedItemResponse"
+            }
+          }
+        }
+      },
+      "EntryOperatorResponse": {
+        "required": [
+          "id",
+          "name",
+          "companyIds"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "companyIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        }
+      },
+      "EntryResponse": {
+        "required": [
+          "stores",
+          "operators"
+        ],
+        "type": "object",
+        "properties": {
+          "stores": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntryStoreResponse"
+            }
+          },
+          "operators": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntryOperatorResponse"
+            }
+          }
+        },
+        "description": "Lojas e operadores ativos, para escolher quem está operando."
+      },
+      "EntryStoreResponse": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "required": [
+          "status",
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer",
+            "description": "O mesmo código HTTP da resposta.",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string",
+            "description": "Mensagem que pode ser mostrada ao usuário."
+          },
+          "errors": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "description": "Detalhes de cada campo inválido, só em falhas de validação."
+          },
+          "traceId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "Código para localizar um erro inesperado nos logs."
+          }
+        },
+        "description": "Formato único dos erros da API."
+      },
+      "FinishCountingRequest": {
+        "required": [
+          "round",
+          "userId"
+        ],
+        "type": "object",
+        "properties": {
+          "round": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "ProductType": {
+        "enum": [
+          "Unit",
+          "Kg",
+          "Lt"
+        ]
+      },
       "ApproveDevolutionRequest": {
         "required": [
           "userId"
@@ -9862,42 +11042,6 @@
           }
         }
       },
-      "ErrorResponse": {
-        "required": [
-          "status",
-          "message"
-        ],
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "integer",
-            "description": "O mesmo código HTTP da resposta.",
-            "format": "int32"
-          },
-          "message": {
-            "type": "string",
-            "description": "Mensagem que pode ser mostrada ao usuário."
-          },
-          "errors": {
-            "type": [
-              "null",
-              "array"
-            ],
-            "items": {
-              "type": "string"
-            },
-            "description": "Detalhes de cada campo inválido, só em falhas de validação."
-          },
-          "traceId": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "description": "Código para localizar um erro inesperado nos logs."
-          }
-        },
-        "description": "Formato único dos erros da API."
-      },
       "OpenCashSessionRequest": {
         "required": [
           "companyId",
@@ -10410,52 +11554,6 @@
         },
         "description": "Departamento, seção ou categoria, sem o markup."
       },
-      "PdvEntryResponse": {
-        "required": [
-          "stores",
-          "operators"
-        ],
-        "type": "object",
-        "properties": {
-          "stores": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PdvStoreResponse"
-            }
-          },
-          "operators": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PdvOperatorResponse"
-            }
-          }
-        },
-        "description": "Lojas e operadores ativos, para escolher quem está no caixa."
-      },
-      "PdvOperatorResponse": {
-        "required": [
-          "id",
-          "name",
-          "companyIds"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "name": {
-            "type": "string"
-          },
-          "companyIds": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        }
-      },
       "PdvPackagingResponse": {
         "required": [
           "id",
@@ -10594,22 +11692,6 @@
           }
         }
       },
-      "PdvStoreResponse": {
-        "required": [
-          "id",
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "name": {
-            "type": "string"
-          }
-        }
-      },
       "ProductBlockResponse": {
         "required": [
           "type",
@@ -10643,13 +11725,6 @@
           "StockEntry"
         ],
         "description": "O que o bloqueio impede. Um não implica o outro."
-      },
-      "ProductType": {
-        "enum": [
-          "Unit",
-          "Kg",
-          "Lt"
-        ]
       },
       "UpdateOrderItemRequest": {
         "required": [
@@ -11441,26 +12516,6 @@
           "Filial"
         ]
       },
-      "CreatedPurchaseResponse": {
-        "required": [
-          "items",
-          "total"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PurchaseResponse"
-            }
-          },
-          "total": {
-            "type": "number",
-            "format": "double"
-          }
-        },
-        "description": "Linhas criadas em uma compra e o total geral."
-      },
       "CreatePackagingRequest": {
         "required": [
           "name",
@@ -11528,35 +12583,6 @@
               "integer"
             ],
             "format": "int32"
-          }
-        }
-      },
-      "CreatePurchaseRequest": {
-        "required": [
-          "companyId",
-          "supplierId",
-          "userId",
-          "items"
-        ],
-        "type": "object",
-        "properties": {
-          "companyId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "supplierId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "userId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PurchaseItemRequest"
-            }
           }
         }
       },
@@ -11694,6 +12720,30 @@
       "FileContentResult": {
         "type": "string",
         "format": "binary"
+      },
+      "GoodsReceiptEventType": {
+        "enum": [
+          "Created",
+          "Edited",
+          "Sent",
+          "CountFinished",
+          "RecountRequested",
+          "DifferenceResolved",
+          "Completed",
+          "Canceled",
+          "Reversed"
+        ]
+      },
+      "GoodsReceiptStatus": {
+        "enum": [
+          "Draft",
+          "AwaitingCount",
+          "Counted",
+          "Divergent",
+          "Completed",
+          "Canceled",
+          "Reversed"
+        ]
       },
       "IFormFile": {
         "type": "string",
@@ -12230,7 +13280,8 @@
       "OptionChoicesResponse": {
         "required": [
           "askOpeningCash",
-          "countCashOnClose"
+          "countCashOnClose",
+          "checkGoods"
         ],
         "type": "object",
         "properties": {
@@ -12241,6 +13292,12 @@
             ]
           },
           "countCashOnClose": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "checkGoods": {
             "type": [
               "null",
               "boolean"
@@ -12259,7 +13316,7 @@
         "type": "object",
         "properties": {
           "defaults": {
-            "$ref": "#/components/schemas/CashRulesResponse"
+            "$ref": "#/components/schemas/RulesResponse"
           },
           "general": {
             "$ref": "#/components/schemas/OptionChoicesResponse"
@@ -12275,7 +13332,7 @@
             ]
           },
           "effective": {
-            "$ref": "#/components/schemas/CashRulesResponse"
+            "$ref": "#/components/schemas/RulesResponse"
           }
         },
         "description": "De onde vem cada valor: o padrão do sistema, o escolhido para todas as lojas e a exceção da loja."
@@ -12503,6 +13560,39 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PurchaseResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PaginationResponseOfReceiptListResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptListResponse"
             }
           },
           "page": {
@@ -12960,49 +14050,6 @@
           }
         }
       },
-      "PurchaseItemRequest": {
-        "required": [
-          "productId",
-          "quantity",
-          "unitPrice"
-        ],
-        "type": "object",
-        "properties": {
-          "productId": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "quantity": {
-            "type": "number",
-            "format": "double"
-          },
-          "unitPrice": {
-            "type": "number",
-            "format": "double"
-          },
-          "discount": {
-            "type": "number",
-            "format": "double",
-            "default": 0
-          },
-          "freight": {
-            "type": "number",
-            "format": "double",
-            "default": 0
-          },
-          "addedTaxes": {
-            "type": "number",
-            "format": "double",
-            "default": 0
-          },
-          "recoverableTaxes": {
-            "type": "number",
-            "format": "double",
-            "default": 0
-          }
-        },
-        "description": "Desconto, frete e impostos são da linha inteira. AddedTaxes: IPI e ICMS-ST. RecoverableTaxes: créditos de ICMS, PIS e COFINS."
-      },
       "PurchaseResponse": {
         "required": [
           "id",
@@ -13101,6 +14148,596 @@
           }
         }
       },
+      "ReceiptActionRequest": {
+        "required": [
+          "userId",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
+          }
+        }
+      },
+      "ReceiptDecisionAction": {
+        "enum": [
+          "Accept",
+          "Enter",
+          "Return",
+          "Link"
+        ]
+      },
+      "ReceiptDecisionResponse": {
+        "required": [
+          "action",
+          "reason",
+          "unitCost",
+          "userName",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "action": {
+            "$ref": "#/components/schemas/ReceiptDecisionAction"
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "unitCost": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ReceiptEventResponse": {
+        "required": [
+          "type",
+          "userName",
+          "createdAt",
+          "detail"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "$ref": "#/components/schemas/GoodsReceiptEventType"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ReceiptItemRequest": {
+        "required": [
+          "productId",
+          "quantity",
+          "unitPrice"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "unitPrice": {
+            "type": "number",
+            "format": "double"
+          },
+          "packagingId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "Quantidade e preço são os da embalagem em que veio; sem embalagem, são por unidade."
+      },
+      "ReceiptItemResponse": {
+        "required": [
+          "productId",
+          "productName",
+          "productType",
+          "packagingId",
+          "packagingName",
+          "packageUnits",
+          "quantity",
+          "unitPrice",
+          "total",
+          "units",
+          "unitCost",
+          "note"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "productType": {
+            "$ref": "#/components/schemas/ProductType"
+          },
+          "packagingId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "packagingName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "packageUnits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "quantity": {
+            "type": "number",
+            "format": "double"
+          },
+          "unitPrice": {
+            "type": "number",
+            "format": "double"
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          },
+          "units": {
+            "type": "number",
+            "format": "double"
+          },
+          "unitCost": {
+            "type": "number",
+            "format": "double"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "ReceiptLineResponse": {
+        "required": [
+          "productId",
+          "code",
+          "name",
+          "expected",
+          "counted",
+          "damaged",
+          "good",
+          "note",
+          "decision",
+          "charge"
+        ],
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "number",
+            "format": "double"
+          },
+          "counted": {
+            "type": "number",
+            "format": "double"
+          },
+          "damaged": {
+            "type": "number",
+            "format": "double"
+          },
+          "good": {
+            "type": "number",
+            "format": "double"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "decision": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ReceiptDecisionResponse"
+              }
+            ]
+          },
+          "charge": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "description": "Um produto (ou código não identificado) com a nota ao lado da contagem."
+      },
+      "ReceiptListResponse": {
+        "required": [
+          "id",
+          "companyId",
+          "companyName",
+          "supplierName",
+          "number",
+          "series",
+          "arrivedOn",
+          "createdAt",
+          "status",
+          "itemCount",
+          "total"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "companyId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "supplierName": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "series": {
+            "type": "string"
+          },
+          "arrivedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "$ref": "#/components/schemas/GoodsReceiptStatus"
+          },
+          "itemCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "ReceiptPreviousCountResponse": {
+        "required": [
+          "round",
+          "lines"
+        ],
+        "type": "object",
+        "properties": {
+          "round": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptPreviousLineResponse"
+            }
+          }
+        },
+        "description": "Uma contagem que foi pedida de novo."
+      },
+      "ReceiptPreviousLineResponse": {
+        "required": [
+          "name",
+          "counted",
+          "damaged"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "counted": {
+            "type": "number",
+            "format": "double"
+          },
+          "damaged": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "ReceiptReasonRequest": {
+        "required": [
+          "userId",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "ReceiptResponse": {
+        "required": [
+          "id",
+          "companyId",
+          "companyName",
+          "supplierId",
+          "supplierName",
+          "number",
+          "series",
+          "issuedOn",
+          "arrivedOn",
+          "note",
+          "freight",
+          "discount",
+          "addedTaxes",
+          "recoverableTaxes",
+          "productsTotal",
+          "total",
+          "status",
+          "version",
+          "checkGoods",
+          "createdBy",
+          "createdAt",
+          "countedBy",
+          "items",
+          "lines",
+          "chargeTotal",
+          "previousCounts",
+          "events"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "companyId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "companyName": {
+            "type": "string"
+          },
+          "supplierId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "supplierName": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string"
+          },
+          "series": {
+            "type": "string"
+          },
+          "issuedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "arrivedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "freight": {
+            "type": "number",
+            "format": "double"
+          },
+          "discount": {
+            "type": "number",
+            "format": "double"
+          },
+          "addedTaxes": {
+            "type": "number",
+            "format": "double"
+          },
+          "recoverableTaxes": {
+            "type": "number",
+            "format": "double"
+          },
+          "productsTotal": {
+            "type": "number",
+            "format": "double"
+          },
+          "total": {
+            "type": "number",
+            "format": "double"
+          },
+          "status": {
+            "$ref": "#/components/schemas/GoodsReceiptStatus"
+          },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
+          },
+          "checkGoods": {
+            "type": "boolean"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "countedBy": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptItemResponse"
+            }
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptLineResponse"
+            }
+          },
+          "chargeTotal": {
+            "type": "number",
+            "format": "double"
+          },
+          "previousCounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptPreviousCountResponse"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptEventResponse"
+            }
+          }
+        }
+      },
+      "ResolveDifferenceRequest": {
+        "required": [
+          "userId",
+          "version",
+          "action"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "version": {
+            "type": "integer",
+            "format": "uint32"
+          },
+          "action": {
+            "$ref": "#/components/schemas/ReceiptDecisionAction"
+          },
+          "productId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "unitCost": {
+            "type": [
+              "null",
+              "number"
+            ],
+            "format": "double"
+          },
+          "linkedProductId": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "O que fazer com uma diferença. O item é o produto ou, se não identificado, o código."
+      },
       "RoleResponse": {
         "required": [
           "id",
@@ -13116,6 +14753,26 @@
             "type": "string"
           }
         }
+      },
+      "RulesResponse": {
+        "required": [
+          "askOpeningCash",
+          "countCashOnClose",
+          "checkGoods"
+        ],
+        "type": "object",
+        "properties": {
+          "askOpeningCash": {
+            "type": "boolean"
+          },
+          "countCashOnClose": {
+            "type": "boolean"
+          },
+          "checkGoods": {
+            "type": "boolean"
+          }
+        },
+        "description": "Os valores que valem para o sistema ou para uma loja."
       },
       "SalesGroupBy": {
         "enum": [
@@ -13389,9 +15046,114 @@
               "null",
               "boolean"
             ]
+          },
+          "checkGoods": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
         },
         "description": "Campo nulo herda: a loja da opção geral, e a geral do padrão do sistema."
+      },
+      "SaveReceiptRequest": {
+        "required": [
+          "clientId",
+          "companyId",
+          "supplierId",
+          "userId",
+          "number",
+          "series",
+          "issuedOn",
+          "arrivedOn",
+          "note",
+          "freight",
+          "discount",
+          "addedTaxes",
+          "recoverableTaxes",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "clientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "companyId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "supplierId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "userId": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "number": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "series": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "issuedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "arrivedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "freight": {
+            "type": "number",
+            "format": "double"
+          },
+          "discount": {
+            "type": "number",
+            "format": "double"
+          },
+          "addedTaxes": {
+            "type": "number",
+            "format": "double"
+          },
+          "recoverableTaxes": {
+            "type": "number",
+            "format": "double"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptItemRequest"
+            }
+          },
+          "version": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "uint32"
+          }
+        },
+        "description": "A nota inteira. Ao criar, `ClientId` é gerado pela tela e o mesmo envio repetido não cria outra; ao\r\nalterar, `Version` é a que a tela leu."
       },
       "SaveRoleRequest": {
         "required": [
@@ -13716,7 +15478,8 @@
           "Adjustment",
           "TransferIn",
           "TransferOut",
-          "SaleCancellation"
+          "SaleCancellation",
+          "PurchaseReversal"
         ]
       },
       "StockResponse": {

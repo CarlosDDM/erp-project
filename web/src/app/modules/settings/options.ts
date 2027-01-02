@@ -6,7 +6,7 @@ import { CompanySelect } from '../../shared/stores/company-select';
 import { UI } from '../../ui';
 import { OptionsService } from './options.service';
 
-type Key = 'askOpeningCash' | 'countCashOnClose';
+type Key = 'askOpeningCash' | 'countCashOnClose' | 'checkGoods';
 
 const OPTIONS: { key: Key; title: string; on: string; off: string }[] = [
   {
@@ -21,6 +21,12 @@ const OPTIONS: { key: Key; title: string; on: string; off: string }[] = [
     on: 'O operador conta o dinheiro e os comprovantes, e a diferença aparece.',
     off: 'O fechamento só mostra o total por forma de pagamento. Sangria e reembolso não são recusados por falta de dinheiro.',
   },
+  {
+    key: 'checkGoods',
+    title: 'Conferir a mercadoria antes de entrar no estoque',
+    on: 'Toda nota é contada na Conferência antes de somar no estoque.',
+    off: 'A nota lançada pode ser concluída direto, sem contagem.',
+  },
 ];
 
 const word = (value: boolean) => (value ? 'ligado' : 'desligado');
@@ -31,7 +37,7 @@ const word = (value: boolean) => (value ? 'ligado' : 'desligado');
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<ui-page-header
       title="Opções"
-      text="Como o caixa funciona. A mudança vale para os caixas abertos daqui em diante."
+      text="Como o caixa e a entrada de mercadoria funcionam. No caixa, a mudança vale para os abertos daqui em diante."
     />
     <ui-field label="Vale para" class="scope"
       ><app-company-select
@@ -159,6 +165,7 @@ export class Options {
     const body = {
       askOpeningCash: chosen.askOpeningCash,
       countCashOnClose: chosen.countCashOnClose,
+      checkGoods: chosen.checkGoods,
       [key]: value === '' ? null : value === 'true',
     };
     await this.task.run(() => this.optionsService.save(this.store(), body), 'Opção salva.');

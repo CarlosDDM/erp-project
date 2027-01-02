@@ -1,0 +1,326 @@
+@let r = receipt();
+<ui-page-header [title]="title()" [text]="subtitle()">
+  <a uiButton kind="quiet" routerLink="/estoque/entradas">Voltar às entradas</a>
+  @if (r.status === 'AwaitingCount') {
+    <button uiButton kind="secondary" type="button" (click)="reload()">Atualizar</button>
+  }
+  @if (comparing()) {
+    <button uiButton kind="secondary" type="button" [busy]="busy()" (click)="recount()">
+      Pedir nova contagem
+    </button>
+    <button uiButton type="button" [busy]="busy()" [disabled]="pending() > 0" (click)="complete()">
+      Concluir entrada
+    </button>
+  }
+  @if (r.status === 'Completed') {
+    <button uiButton kind="secondary" type="button" [busy]="busy()" (click)="reverse()">
+      Estornar
+    </button>
+  }
+</ui-page-header>
+
+@if (r.status === 'Canceled') {
+  <p class="state"><ui-badge value="Canceled" /></p>
+} @else {
+  <app-receipt-steps [status]="r.status" />
+}
+
+<div class="stack">
+  @if (r.status === 'Reversed') {
+    <p class="alarm" role="status">
+      <strong>Entrada estornada.</strong> O que ela tinha posto no estoque saiu.
+    </p>
+  }
+  @if (r.status === 'AwaitingCount') {
+    <p class="notice" role="status">
+      <strong>Aguardando a contagem.</strong> Quem confere abre o endereço da Conferência. O estoque
+      ainda não mudou.
+    </p>
+  }
+  @if (comparing()) {
+    @if (different()) {
+      <p class="alarm" role="alert">
+        <strong
+          >{{ different() }}
+          {{ different() === 1 ? 'produto não bateu.' : 'produtos não bateram.' }}</strong
+        >
+        {{ pending() ? 'Resolva cada um para concluir.' : 'Tudo resolvido: pode concluir.' }} O
+        estoque ainda não mudou.
+      </p>
+    } @else {
+      <p class="notice" role="status">
+        <strong>A contagem bateu com a nota.</strong> Falta concluir: o estoque ainda não mudou.
+      </p>
+    }
+  }
+
+  @if (r.lines.length) {
+    <div class="box">
+      <table class="list">
+        <caption class="sr-only">
+          Nota e contagem
+        </caption>
+        <thead>
+          <tr>
+            <th>Produto</th>
+            <th class="num">Na nota</th>
+            <th class="num">Contado</th>
+            <th class="num">Avariado</th>
+            <th>Diferença</th>
+            <th>{{ comparing() ? 'O que fazer' : 'O que foi feito' }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of r.lines; track (l.productId ?? '') + '|' + (l.code ?? '')) {
+            <tr>
+              <th class="m-title">{{ l.name }}</th>
+              <td class="num" data-label="Na nota" [class.m-hide]="!l.expected">
+                {{ l.expected ? (l.expected | qty) : '' }}
+              </td>
+              <td class="num strong" data-label="Contado">{{ l.counted | qty }}</td>
+              <td class="num" data-label="Avariado" [class.m-hide]="!l.damaged">
+                {{ l.damaged ? (l.damaged | qty) : '' }}
+              </td>
+              <td class="m-tag">
+                @for (d of differences(l); track d.text) {
+                  <ui-badge [text]="d.text" [tone]="d.tone" />
+                }
+              </td>
+              <td class="todo">
+                @if (matches(l)) {
+                  <span class="soft">Conferido</span>
+                } @else if (decided(l); as done) {
+                  <span [title]="l.decision!.reason ?? ''">{{ done }}</span>
+                  @if (comparing()) {
+                    <button
+                      uiButton
+                      kind="quiet"
+                      type="button"
+                      [attr.aria-label]="'Mudar a decisão sobre ' + l.name"
+                      (click)="
+                        ask(l, l.productId === null ? 'Link' : l.expected ? 'Accept' : 'Enter')
+                      "
+                    >
+                      Mudar
+                    </button>
+                  }
+                } @else if (comparing()) {
+                  @if (l.productId === null) {
+                    <button uiButton kind="secondary" type="button" (click)="ask(l, 'Link')">
+                      Ligar a um produto
+                    </button>
+                    <button uiButton kind="secondary" type="button" (click)="giveBack(l)">
+                      Devolver
+                    </button>
+                  } @else if (!l.expected) {
+                    <button uiButton kind="secondary" type="button" (click)="ask(l, 'Enter')">
+                      Dar entrada
+                    </button>
+                    <button uiButton kind="secondary" type="button" (click)="giveBack(l)">
+                      Devolver
+                    </button>
+                  } @else {
+                    <button uiButton kind="secondary" type="button" (click)="ask(l, 'Accept')">
+                      Aceitar {{ l.good | qty }}
+                    </button>
+                  }
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (notes().length || r.chargeTotal) {
+      <div class="cards">
+        @if (notes().length) {
+          <ui-panel title="Observações da conferência">
+            @for (l of notes(); track l.name) {
+              <p>
+                <strong>{{ l.name }}:</strong> {{ l.note }}
+              </p>
+            }
+          </ui-panel>
+        }
+        @if (r.chargeTotal) {
+          <ui-panel title="Cobrar do fornecedor" class="charge">
+            <p class="money" data-testid="cobrar">{{ r.chargeTotal | money }}</p>
+            <p class="soft">{{ charge() }}</p>
+          </ui-panel>
+        }
+      </div>
+    }
+  }
+
+  <ui-panel box>
+    <dl class="facts">
+      <div>
+        <dt>Fornecedor</dt>
+        <dd>{{ r.supplierName }}</dd>
+      </div>
+      <div>
+        <dt>Loja</dt>
+        <dd>{{ r.companyName }}</dd>
+      </div>
+      <div>
+        <dt>Série</dt>
+        <dd>{{ r.series || '–' }}</dd>
+      </div>
+      <div>
+        <dt>Emissão</dt>
+        <dd>{{ day(r.issuedOn) }}</dd>
+      </div>
+      <div>
+        <dt>Chegada</dt>
+        <dd>{{ day(r.arrivedOn) }}</dd>
+      </div>
+      <div>
+        <dt>Total da nota</dt>
+        <dd class="strong">{{ r.total | money }}</dd>
+      </div>
+      @if (r.note) {
+        <div class="wide">
+          <dt>Observação</dt>
+          <dd>{{ r.note }}</dd>
+        </div>
+      }
+    </dl>
+  </ui-panel>
+
+  <div class="box">
+    <table class="list">
+      <caption class="sr-only">
+        Itens da nota
+      </caption>
+      <thead>
+        <tr>
+          <th>Item da nota</th>
+          <th>Veio em</th>
+          <th class="num">Quantidade</th>
+          <th class="num">Preço</th>
+          <th class="num">Total</th>
+          <th class="num">Unidades</th>
+          <th class="num">Custo por un.</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (i of r.items; track $index) {
+          <tr>
+            <th class="m-title">
+              {{ i.productName }}
+              @if (i.note) {
+                <small class="soft">{{ i.note }}</small>
+              }
+            </th>
+            <td data-label="Veio em">
+              {{
+                i.packagingName
+                  ? i.packagingName + ' com ' + i.packageUnits
+                  : i.productType === 'Unit'
+                    ? 'Unidade'
+                    : 'Quilo ou litro'
+              }}
+            </td>
+            <td class="num" data-label="Quantidade">{{ i.quantity | qty }}</td>
+            <td class="num" data-label="Preço">{{ i.unitPrice | money }}</td>
+            <td class="num m-value">{{ i.total | money }}</td>
+            <td class="num" data-label="Unidades">{{ i.units | qty }}</td>
+            <td class="num soft" data-label="Custo por un.">{{ i.unitCost | money }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <ui-panel title="Histórico">
+    <ul class="history">
+      @for (e of r.events; track $index) {
+        <li>
+          <span
+            ><strong>{{ events[e.type] }}</strong> por {{ e.userName }}
+            @if (e.detail) {
+              <small class="soft">{{ e.detail }}</small>
+            }
+          </span>
+          <time class="soft">{{ e.createdAt | when }}</time>
+        </li>
+      }
+    </ul>
+    @if (counted() && !open()) {
+      <p class="soft">Contada por {{ counted() }}.</p>
+    }
+    @for (c of r.previousCounts; track c.round) {
+      <p class="soft">{{ previous(c) }}</p>
+    }
+  </ui-panel>
+
+  @if (open()) {
+    <div class="row end">
+      <button uiButton kind="quiet" type="button" [busy]="busy()" (click)="cancel()">
+        Cancelar nota
+      </button>
+    </div>
+  }
+</div>
+
+@if (asking(); as a) {
+  <ui-dialog
+    [title]="
+      a.action === 'Link'
+        ? 'De que produto é o código ' + a.line.code + '?'
+        : (a.action === 'Accept' ? 'Aceitar a diferença: ' : 'Dar entrada: ') + a.line.name
+    "
+    (closed)="asking.set(null)"
+  >
+    @if (a.action === 'Link') {
+      <div class="stack link">
+        <app-product-search
+          label="Produto do código"
+          [showPrice]="false"
+          (picked)="link(a.line, $event)"
+        />
+        <p class="soft">A contagem deste código passa a somar no produto escolhido.</p>
+      </div>
+    } @else {
+      <form
+        class="stack"
+        (ngSubmit)="resolve(a.line, a.action, { reason: reason().trim(), unitCost: cost() })"
+      >
+        <p>
+          @if (a.action === 'Accept') {
+            A nota diz {{ a.line.expected | qty }}; vão entrar {{ a.line.good | qty }} em boas
+            condições.
+          } @else {
+            Não está na nota. Vão entrar {{ a.line.good | qty }}.
+          }
+        </p>
+        @if (a.action === 'Enter' || beyond(a.line) > 0) {
+          <ui-field
+            label="Custo por unidade do que veio a mais"
+            hint="Em branco, entra sem custo e o custo médio fica como está."
+            ><ui-number
+              testId="custo"
+              [decimals]="4"
+              [value]="cost()"
+              (valueChange)="cost.set($event)"
+          /></ui-field>
+        }
+        <ui-field [label]="a.action === 'Accept' ? 'Motivo' : 'Motivo (opcional)'">
+          <textarea
+            name="reason"
+            maxlength="300"
+            [ngModel]="reason()"
+            (ngModelChange)="reason.set($event)"
+          ></textarea>
+        </ui-field>
+        <div class="row end">
+          <button uiButton kind="secondary" type="button" (click)="asking.set(null)">Voltar</button>
+          <button uiButton [disabled]="a.action === 'Accept' && !reason().trim()">
+            {{ a.action === 'Accept' ? 'Aceitar' : 'Dar entrada' }}
+          </button>
+        </div>
+      </form>
+    }
+  </ui-dialog>
+}

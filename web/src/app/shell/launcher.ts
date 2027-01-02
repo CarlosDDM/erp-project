@@ -55,7 +55,7 @@ import { AvailableModules } from './modules';
                       @if (p.hasStock) {
                         <small class="soft">Feito</small>
                       } @else if (access.can('stock')) {
-                        <a routerLink="/estoque/compras/nova">Registrar compra</a>
+                        <a routerLink="/estoque/entradas/nova">Lançar nota de compra</a>
                       }
                     </li>
                     <li>

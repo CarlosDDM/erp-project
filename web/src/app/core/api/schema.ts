@@ -3424,137 +3424,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/Purchase": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: {
-            parameters: {
-                query?: {
-                    CompanyId?: number;
-                    SupplierId?: number;
-                    ProductId?: number;
-                    From?: string;
-                    To?: string;
-                    Page?: number;
-                    PageSize?: number;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["PaginationResponseOfPurchaseResponse"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CreatePurchaseRequest"];
-                    "text/json": components["schemas"]["CreatePurchaseRequest"];
-                    "application/*+json": components["schemas"]["CreatePurchaseRequest"];
-                };
-            };
-            responses: {
-                /** @description Created */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["CreatedPurchaseResponse"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Not Found */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Conflict */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Internal Server Error */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/Purchase/{id}": {
         parameters: {
             query?: never;
@@ -3613,6 +3482,556 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Purchase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    CompanyId?: number;
+                    SupplierId?: number;
+                    ProductId?: number;
+                    From?: string;
+                    To?: string;
+                    /** @description Só as compras antigas, que não vieram de uma nota. */
+                    WithoutReceipt?: boolean;
+                    Page?: number;
+                    PageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginationResponseOfPurchaseResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    CompanyId?: number;
+                    SupplierId?: number;
+                    Status?: components["schemas"]["GoodsReceiptStatus"];
+                    Page?: number;
+                    PageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaginationResponseOfReceiptListResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SaveReceiptRequest"];
+                    "text/json": components["schemas"]["SaveReceiptRequest"];
+                    "application/*+json": components["schemas"]["SaveReceiptRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReceiptResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Receipt/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReceiptResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SaveReceiptRequest"];
+                    "text/json": components["schemas"]["SaveReceiptRequest"];
+                    "application/*+json": components["schemas"]["SaveReceiptRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReceiptResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Receipt/{id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReceiptActionRequest"];
+                    "text/json": components["schemas"]["ReceiptActionRequest"];
+                    "application/*+json": components["schemas"]["ReceiptActionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReceiptResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Receipt/{id}/recount": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReceiptActionRequest"];
+                    "text/json": components["schemas"]["ReceiptActionRequest"];
+                    "application/*+json": components["schemas"]["ReceiptActionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReceiptResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Receipt/{id}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ResolveDifferenceRequest"];
+                    "text/json": components["schemas"]["ResolveDifferenceRequest"];
+                    "application/*+json": components["schemas"]["ResolveDifferenceRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReceiptResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Receipt/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReceiptActionRequest"];
+                    "text/json": components["schemas"]["ReceiptActionRequest"];
+                    "application/*+json": components["schemas"]["ReceiptActionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReceiptResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Receipt/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReceiptReasonRequest"];
+                    "text/json": components["schemas"]["ReceiptReasonRequest"];
+                    "application/*+json": components["schemas"]["ReceiptReasonRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReceiptResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Receipt/{id}/reverse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ReceiptReasonRequest"];
+                    "text/json": components["schemas"]["ReceiptReasonRequest"];
+                    "application/*+json": components["schemas"]["ReceiptReasonRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReceiptResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -7511,7 +7930,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["PdvEntryResponse"];
+                        "application/json": components["schemas"]["EntryResponse"];
                     };
                 };
                 /** @description Bad Request */
@@ -7851,10 +8270,380 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/Counting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    companyId?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CountingNoteResponse"][];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Counting/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CountingResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Counting/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CountingProductResponse"][];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Counting/{id}/reads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CountingReadRequest"];
+                    "text/json": components["schemas"]["CountingReadRequest"];
+                    "application/*+json": components["schemas"]["CountingReadRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CountingReadResponse"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/Counting/{id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["FinishCountingRequest"];
+                    "text/json": components["schemas"]["FinishCountingRequest"];
+                    "application/*+json": components["schemas"]["FinishCountingRequest"];
+                };
+            };
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": unknown;
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description O que já foi contado de um produto, ou de um código que o cadastro não conhece. */
+        CountedItemResponse: {
+            /** Format: int32 */
+            productId: null | number;
+            code: null | string;
+            name: string;
+            type: null | components["schemas"]["ProductType"];
+            /** Format: double */
+            counted: number;
+            /** Format: double */
+            damaged: number;
+            note: null | string;
+            /** Format: date-time */
+            lastReadAt: string;
+            lastPackagingName: null | string;
+            /** Format: int32 */
+            lastPackageUnits: number;
+            /** Format: double */
+            lastUnits: number;
+        };
+        CountingNoteResponse: {
+            /** Format: int32 */
+            id: number;
+            supplierName: string;
+            number: string;
+            /** Format: date */
+            arrivedOn: null | string;
+            /** Format: date-time */
+            sentAt: null | string;
+            recount: boolean;
+            startedBy: null | string;
+        };
+        CountingPackagingResponse: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+            /** Format: int32 */
+            units: number;
+        };
+        CountingProductResponse: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+            brand: null | string;
+            barcode: null | string;
+            type: components["schemas"]["ProductType"];
+            packagings: components["schemas"]["CountingPackagingResponse"][];
+        };
+        /**
+         * @description Uma leitura ou um acerto. `Id` é gerado no aparelho: reenviar a mesma leitura não soma de novo. Sem
+         *     `Quantity`, um código lido soma uma unidade ou uma embalagem. `ExpectedTotal` e
+         *     `ExpectedDamaged` são o que a tela mostrava quando a pessoa digitou um total.
+         */
+        CountingReadRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            round: number;
+            /** Format: int32 */
+            userId: number;
+            code?: null | string;
+            /** Format: int32 */
+            productId?: null | number;
+            /** Format: double */
+            quantity?: null | number;
+            /**
+             * Format: double
+             * @default 0
+             */
+            damaged?: number;
+            note?: null | string;
+            /** Format: double */
+            expectedTotal?: null | number;
+            /** Format: double */
+            expectedDamaged?: null | number;
+        };
+        /** @description Produto por quilo não soma sozinho: a tela pede o peso. */
+        CountingReadResponse: {
+            item: components["schemas"]["CountedItemResponse"];
+            needsWeight: boolean;
+        };
+        CountingResponse: {
+            /** Format: int32 */
+            id: number;
+            supplierName: string;
+            number: string;
+            /** Format: int32 */
+            round: number;
+            items: components["schemas"]["CountedItemResponse"][];
+        };
+        EntryOperatorResponse: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+            companyIds: number[];
+        };
+        /** @description Lojas e operadores ativos, para escolher quem está operando. */
+        EntryResponse: {
+            stores: components["schemas"]["EntryStoreResponse"][];
+            operators: components["schemas"]["EntryOperatorResponse"][];
+        };
+        EntryStoreResponse: {
+            /** Format: int32 */
+            id: number;
+            name: string;
+        };
+        /** @description Formato único dos erros da API. */
+        ErrorResponse: {
+            /**
+             * Format: int32
+             * @description O mesmo código HTTP da resposta.
+             */
+            status: number;
+            /** @description Mensagem que pode ser mostrada ao usuário. */
+            message: string;
+            /** @description Detalhes de cada campo inválido, só em falhas de validação. */
+            errors?: null | string[];
+            /** @description Código para localizar um erro inesperado nos logs. */
+            traceId?: null | string;
+        };
+        FinishCountingRequest: {
+            /** Format: int32 */
+            round: number;
+            /** Format: int32 */
+            userId: number;
+        };
+        /** @enum {unknown} */
+        ProductType: "Unit" | "Kg" | "Lt";
         /** @description Sem ItemIds, vale para todos os itens pendentes. RefundMethod é obrigatório quando há valor a reembolsar. */
         ApproveDevolutionRequest: {
             /** Format: int32 */
@@ -8065,20 +8854,6 @@ export interface components {
             updatedAt: null | string;
             hasPendingItems: boolean;
         };
-        /** @description Formato único dos erros da API. */
-        ErrorResponse: {
-            /**
-             * Format: int32
-             * @description O mesmo código HTTP da resposta.
-             */
-            status: number;
-            /** @description Mensagem que pode ser mostrada ao usuário. */
-            message: string;
-            /** @description Detalhes de cada campo inválido, só em falhas de validação. */
-            errors?: null | string[];
-            /** @description Código para localizar um erro inesperado nos logs. */
-            traceId?: null | string;
-        };
         OpenCashSessionRequest: {
             /** Format: int32 */
             companyId: number;
@@ -8242,17 +9017,6 @@ export interface components {
             name: string;
             children: components["schemas"]["PdvCategoryResponse"][];
         };
-        /** @description Lojas e operadores ativos, para escolher quem está no caixa. */
-        PdvEntryResponse: {
-            stores: components["schemas"]["PdvStoreResponse"][];
-            operators: components["schemas"]["PdvOperatorResponse"][];
-        };
-        PdvOperatorResponse: {
-            /** Format: int32 */
-            id: number;
-            name: string;
-            companyIds: number[];
-        };
         PdvPackagingResponse: {
             /** Format: int32 */
             id: number;
@@ -8285,11 +9049,6 @@ export interface components {
             /** Format: int32 */
             scannedPackagingId: null | number;
         };
-        PdvStoreResponse: {
-            /** Format: int32 */
-            id: number;
-            name: string;
-        };
         /** @description Sem loja, o bloqueio vale para todas. */
         ProductBlockResponse: {
             type: components["schemas"]["ProductBlockType"];
@@ -8302,8 +9061,6 @@ export interface components {
          * @enum {unknown}
          */
         ProductBlockType: "Sale" | "StockEntry";
-        /** @enum {unknown} */
-        ProductType: "Unit" | "Kg" | "Lt";
         UpdateOrderItemRequest: {
             /** Format: double */
             quantity: number;
@@ -8529,12 +9286,6 @@ export interface components {
         };
         /** @enum {unknown} */
         CompanyType: "Matriz" | "Filial";
-        /** @description Linhas criadas em uma compra e o total geral. */
-        CreatedPurchaseResponse: {
-            items: components["schemas"]["PurchaseResponse"][];
-            /** Format: double */
-            total: number;
-        };
         CreatePackagingRequest: {
             name: string;
             /** Format: int32 */
@@ -8552,15 +9303,6 @@ export interface components {
             barcode?: null | string;
             /** Format: int32 */
             categoryId?: null | number;
-        };
-        CreatePurchaseRequest: {
-            /** Format: int32 */
-            companyId: number;
-            /** Format: int32 */
-            supplierId: number;
-            /** Format: int32 */
-            userId: number;
-            items: components["schemas"]["PurchaseItemRequest"][];
         };
         CreateSellingPriceRequest: {
             /** Format: int32 */
@@ -8601,6 +9343,10 @@ export interface components {
         };
         /** Format: binary */
         FileContentResult: string;
+        /** @enum {unknown} */
+        GoodsReceiptEventType: "Created" | "Edited" | "Sent" | "CountFinished" | "RecountRequested" | "DifferenceResolved" | "Completed" | "Canceled" | "Reversed";
+        /** @enum {unknown} */
+        GoodsReceiptStatus: "Draft" | "AwaitingCount" | "Counted" | "Divergent" | "Completed" | "Canceled" | "Reversed";
         /** Format: binary */
         IFormFile: string;
         InboundActionRequest: {
@@ -8749,13 +9495,14 @@ export interface components {
         OptionChoicesResponse: {
             askOpeningCash: null | boolean;
             countCashOnClose: null | boolean;
+            checkGoods: null | boolean;
         };
         /** @description De onde vem cada valor: o padrão do sistema, o escolhido para todas as lojas e a exceção da loja. */
         OptionsResponse: {
-            defaults: components["schemas"]["CashRulesResponse"];
+            defaults: components["schemas"]["RulesResponse"];
             general: components["schemas"]["OptionChoicesResponse"];
             store: null | components["schemas"]["OptionChoicesResponse"];
-            effective: components["schemas"]["CashRulesResponse"];
+            effective: components["schemas"]["RulesResponse"];
         };
         PackagingCreatedResponse: {
             /** Format: int32 */
@@ -8829,6 +9576,17 @@ export interface components {
         };
         PaginationResponseOfPurchaseResponse: {
             items: components["schemas"]["PurchaseResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        PaginationResponseOfReceiptListResponse: {
+            items: components["schemas"]["ReceiptListResponse"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -8966,35 +9724,6 @@ export interface components {
         ProductUpdateImageResponse: {
             imageUrl: string;
         };
-        /** @description Desconto, frete e impostos são da linha inteira. AddedTaxes: IPI e ICMS-ST. RecoverableTaxes: créditos de ICMS, PIS e COFINS. */
-        PurchaseItemRequest: {
-            /** Format: int32 */
-            productId: number;
-            /** Format: double */
-            quantity: number;
-            /** Format: double */
-            unitPrice: number;
-            /**
-             * Format: double
-             * @default 0
-             */
-            discount?: number;
-            /**
-             * Format: double
-             * @default 0
-             */
-            freight?: number;
-            /**
-             * Format: double
-             * @default 0
-             */
-            addedTaxes?: number;
-            /**
-             * Format: double
-             * @default 0
-             */
-            recoverableTaxes?: number;
-        };
         PurchaseResponse: {
             /** Format: int32 */
             id: number;
@@ -9031,10 +9760,189 @@ export interface components {
             /** Format: double */
             netTotal: number;
         };
+        ReceiptActionRequest: {
+            /** Format: int32 */
+            userId: number;
+            /** Format: uint32 */
+            version: number;
+        };
+        /** @enum {unknown} */
+        ReceiptDecisionAction: "Accept" | "Enter" | "Return" | "Link";
+        ReceiptDecisionResponse: {
+            action: components["schemas"]["ReceiptDecisionAction"];
+            reason: null | string;
+            /** Format: double */
+            unitCost: null | number;
+            userName: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ReceiptEventResponse: {
+            type: components["schemas"]["GoodsReceiptEventType"];
+            userName: string;
+            /** Format: date-time */
+            createdAt: string;
+            detail: null | string;
+        };
+        /** @description Quantidade e preço são os da embalagem em que veio; sem embalagem, são por unidade. */
+        ReceiptItemRequest: {
+            /** Format: int32 */
+            productId: number;
+            /** Format: double */
+            quantity: number;
+            /** Format: double */
+            unitPrice: number;
+            /** Format: int32 */
+            packagingId?: null | number;
+            note?: null | string;
+        };
+        ReceiptItemResponse: {
+            /** Format: int32 */
+            productId: number;
+            productName: string;
+            productType: components["schemas"]["ProductType"];
+            /** Format: int32 */
+            packagingId: null | number;
+            packagingName: null | string;
+            /** Format: int32 */
+            packageUnits: number;
+            /** Format: double */
+            quantity: number;
+            /** Format: double */
+            unitPrice: number;
+            /** Format: double */
+            total: number;
+            /** Format: double */
+            units: number;
+            /** Format: double */
+            unitCost: number;
+            note: null | string;
+        };
+        /** @description Um produto (ou código não identificado) com a nota ao lado da contagem. */
+        ReceiptLineResponse: {
+            /** Format: int32 */
+            productId: null | number;
+            code: null | string;
+            name: string;
+            /** Format: double */
+            expected: number;
+            /** Format: double */
+            counted: number;
+            /** Format: double */
+            damaged: number;
+            /** Format: double */
+            good: number;
+            note: null | string;
+            decision: null | components["schemas"]["ReceiptDecisionResponse"];
+            /** Format: double */
+            charge: number;
+        };
+        ReceiptListResponse: {
+            /** Format: int32 */
+            id: number;
+            /** Format: int32 */
+            companyId: number;
+            companyName: string;
+            supplierName: string;
+            number: string;
+            series: string;
+            /** Format: date */
+            arrivedOn: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            status: components["schemas"]["GoodsReceiptStatus"];
+            /** Format: int32 */
+            itemCount: number;
+            /** Format: double */
+            total: number;
+        };
+        /** @description Uma contagem que foi pedida de novo. */
+        ReceiptPreviousCountResponse: {
+            /** Format: int32 */
+            round: number;
+            lines: components["schemas"]["ReceiptPreviousLineResponse"][];
+        };
+        ReceiptPreviousLineResponse: {
+            name: string;
+            /** Format: double */
+            counted: number;
+            /** Format: double */
+            damaged: number;
+        };
+        ReceiptReasonRequest: {
+            /** Format: int32 */
+            userId: number;
+            reason: string;
+        };
+        ReceiptResponse: {
+            /** Format: int32 */
+            id: number;
+            /** Format: int32 */
+            companyId: number;
+            companyName: string;
+            /** Format: int32 */
+            supplierId: number;
+            supplierName: string;
+            number: string;
+            series: string;
+            /** Format: date */
+            issuedOn: null | string;
+            /** Format: date */
+            arrivedOn: null | string;
+            note: null | string;
+            /** Format: double */
+            freight: number;
+            /** Format: double */
+            discount: number;
+            /** Format: double */
+            addedTaxes: number;
+            /** Format: double */
+            recoverableTaxes: number;
+            /** Format: double */
+            productsTotal: number;
+            /** Format: double */
+            total: number;
+            status: components["schemas"]["GoodsReceiptStatus"];
+            /** Format: uint32 */
+            version: number;
+            checkGoods: boolean;
+            createdBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            countedBy: string[];
+            items: components["schemas"]["ReceiptItemResponse"][];
+            lines: components["schemas"]["ReceiptLineResponse"][];
+            /** Format: double */
+            chargeTotal: number;
+            previousCounts: components["schemas"]["ReceiptPreviousCountResponse"][];
+            events: components["schemas"]["ReceiptEventResponse"][];
+        };
+        /** @description O que fazer com uma diferença. O item é o produto ou, se não identificado, o código. */
+        ResolveDifferenceRequest: {
+            /** Format: int32 */
+            userId: number;
+            /** Format: uint32 */
+            version: number;
+            action: components["schemas"]["ReceiptDecisionAction"];
+            /** Format: int32 */
+            productId?: null | number;
+            code?: null | string;
+            reason?: null | string;
+            /** Format: double */
+            unitCost?: null | number;
+            /** Format: int32 */
+            linkedProductId?: null | number;
+        };
         RoleResponse: {
             /** Format: int32 */
             id: number;
             type: string;
+        };
+        /** @description Os valores que valem para o sistema ou para uma loja. */
+        RulesResponse: {
+            askOpeningCash: boolean;
+            countCashOnClose: boolean;
+            checkGoods: boolean;
         };
         /** @enum {unknown} */
         SalesGroupBy: "Product" | "Category" | "Section" | "Department" | "Brand" | "Company" | "User" | "Day" | "Month";
@@ -9112,6 +10020,39 @@ export interface components {
         SaveOptionsRequest: {
             askOpeningCash: null | boolean;
             countCashOnClose: null | boolean;
+            checkGoods?: null | boolean;
+        };
+        /**
+         * @description A nota inteira. Ao criar, `ClientId` é gerado pela tela e o mesmo envio repetido não cria outra; ao
+         *     alterar, `Version` é a que a tela leu.
+         */
+        SaveReceiptRequest: {
+            /** Format: uuid */
+            clientId: string;
+            /** Format: int32 */
+            companyId: number;
+            /** Format: int32 */
+            supplierId: number;
+            /** Format: int32 */
+            userId: number;
+            number: null | string;
+            series: null | string;
+            /** Format: date */
+            issuedOn: null | string;
+            /** Format: date */
+            arrivedOn: null | string;
+            note: null | string;
+            /** Format: double */
+            freight: number;
+            /** Format: double */
+            discount: number;
+            /** Format: double */
+            addedTaxes: number;
+            /** Format: double */
+            recoverableTaxes: number;
+            items: components["schemas"]["ReceiptItemRequest"][];
+            /** Format: uint32 */
+            version?: null | number;
         };
         SaveRoleRequest: {
             type: string;
@@ -9205,7 +10146,7 @@ export interface components {
             createdAt: string;
         };
         /** @enum {unknown} */
-        StockMovementType: "Purchase" | "Sale" | "Devolution" | "Adjustment" | "TransferIn" | "TransferOut" | "SaleCancellation";
+        StockMovementType: "Purchase" | "Sale" | "Devolution" | "Adjustment" | "TransferIn" | "TransferOut" | "SaleCancellation" | "PurchaseReversal";
         StockResponse: {
             /** Format: int32 */
             id: number;
