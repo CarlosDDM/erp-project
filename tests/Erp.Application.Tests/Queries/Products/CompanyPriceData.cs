@@ -2,7 +2,7 @@
 using Erp.Domain.Entities;
 using Erp.Domain.Enums;
 
-namespace Erp.Application.Tests.Queries;
+namespace Erp.Application.Tests.Queries.Products;
 
 internal static class CompanyPriceData
 {

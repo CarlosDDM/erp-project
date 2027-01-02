@@ -6,7 +6,7 @@ using Erp.Application.Tests.Factories;
 using Erp.Domain.Entities;
 using Erp.Domain.Interfaces;
 
-namespace Erp.Application.Tests.Queries.FindProduct;
+namespace Erp.Application.Tests.Queries.Products.FindProduct;
 
 public sealed class FindProductHandlerTests
 {

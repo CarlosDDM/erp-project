@@ -10,7 +10,7 @@ using Erp.Domain.Entities;
 using Erp.Domain.Enums;
 using Erp.Domain.Interfaces;
 
-namespace Erp.Application.Tests.Queries.FindAllProduct;
+namespace Erp.Application.Tests.Queries.Products.FindAllProduct;
 
 public sealed class FindAllProductHandlerTests
 {

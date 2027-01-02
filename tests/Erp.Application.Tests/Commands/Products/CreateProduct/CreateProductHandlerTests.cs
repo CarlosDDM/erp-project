@@ -6,7 +6,7 @@ using Erp.Domain.Entities;
 using Erp.Domain.Enums;
 using Erp.Domain.Interfaces;
 
-namespace Erp.Application.Tests.Commands.CreateProduct;
+namespace Erp.Application.Tests.Commands.Products.CreateProduct;
 
 public sealed class CreateProductHandlerTests
 {

@@ -8,7 +8,7 @@ using Erp.Domain.Entities;
 using Erp.Domain.Enums;
 using Erp.Domain.Interfaces;
 
-namespace Erp.Application.Tests.Commands.UpdateProduct;
+namespace Erp.Application.Tests.Commands.Products.UpdateProduct;
 
 public sealed class UpdateProductHandlerTests
 {

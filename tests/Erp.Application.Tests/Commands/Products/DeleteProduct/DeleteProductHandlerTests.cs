@@ -5,7 +5,7 @@ using Erp.Application.Tests.Factories;
 using Erp.Domain.Entities;
 using Erp.Domain.Interfaces;
 
-namespace Erp.Application.Tests.Commands.DeleteProduct;
+namespace Erp.Application.Tests.Commands.Products.DeleteProduct;
 
 public sealed class DeleteProductHandlerTests
 {

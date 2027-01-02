@@ -6,7 +6,7 @@ using Erp.Domain.Entities;
 using Erp.Domain.Enums;
 using Erp.Domain.Interfaces;
 
-namespace Erp.Application.Tests.Commands.CreateSellingPrice;
+namespace Erp.Application.Tests.Commands.SellingPrices.CreateSellingPrice;
 
 public sealed class CreateSellingPriceHandlerTests
 {

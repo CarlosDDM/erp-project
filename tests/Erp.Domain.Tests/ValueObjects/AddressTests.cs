@@ -1,7 +1,7 @@
 ﻿using Erp.Domain.Common;
 using Erp.Domain.ValueObjects;
 
-namespace Erp.Domain.Tests.Common;
+namespace Erp.Domain.Tests.ValueObjects;
 
 public sealed class AddressTests
 {

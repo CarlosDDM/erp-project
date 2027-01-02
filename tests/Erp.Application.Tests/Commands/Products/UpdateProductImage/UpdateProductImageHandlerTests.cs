@@ -6,7 +6,7 @@ using Erp.Application.Tests.Factories;
 using Erp.Domain.Entities;
 using Erp.Domain.Interfaces;
 
-namespace Erp.Application.Tests.Commands.UpdateProductImage;
+namespace Erp.Application.Tests.Commands.Products.UpdateProductImage;
 
 public sealed class UpdateProductImageHandlerTests
 {
